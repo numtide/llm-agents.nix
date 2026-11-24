@@ -1,4 +1,9 @@
 {
   "version": "0.29.28",
-  "hash": "sha256-E4MP24V+u7QmqnBkjIIx5bCYTMcfB9yI7XI/84aKB+I="
+  "hash": "sha256-E4MP24V+u7QmqnBkjIIx5bCYTMcfB9yI7XI/84aKB+I=",
+  "patchedDependencies": {
+    "@opencode-ai/sdk@1.19.3": "patches/@opencode-ai%2Fsdk@1.19.3.patch",
+    "@pierre/diffs@1.7.2": "patches/@pierre%2Fdiffs@1.7.2.patch",
+    "@pierre/trees@1.0.0": "patches/@pierre%2Ftrees@1.0.0.patch"
+  }
 }
