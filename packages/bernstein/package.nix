@@ -96,6 +96,7 @@ python3.pkgs.buildPythonApplication rec {
   ];
 
   pythonRelaxDeps = [
+    "cbor2"
     "click"
     "cryptography"
     "fastapi"
@@ -106,6 +107,7 @@ python3.pkgs.buildPythonApplication rec {
     "opentelemetry-exporter-otlp"
     "opentelemetry-sdk"
     "pillow"
+    "pydantic"
     "pydantic-settings"
     "python-dotenv"
     "reportlab"
