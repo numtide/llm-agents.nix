@@ -44,7 +44,11 @@ python3.pkgs.buildPythonApplication (finalAttrs: {
   ];
 
   # websockets<17 pin; the sync client apm uses is unchanged in 17.
-  pythonRelaxDeps = [ "websockets" ];
+  # truststore>=0.10.5; nixpkgs has 0.10.4.
+  pythonRelaxDeps = [
+    "truststore"
+    "websockets"
+  ];
 
   # apm never imports these: the optional `llm` runtime is an executable it
   # looks up on PATH, like copilot or codex.
