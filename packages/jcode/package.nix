@@ -55,6 +55,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # fine for tarball builds.
   env = {
     JCODE_RELEASE_BUILD = "1";
+    # Cargo.toml lags behind the release tags.
+    JCODE_BUILD_SEMVER = finalAttrs.version;
     AWS_LC_SYS_USE_SYSTEM = "1";
     LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
     RUSTONIG_SYSTEM_LIBONIG = "1";
