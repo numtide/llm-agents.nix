@@ -9,14 +9,14 @@
 
 python3.pkgs.buildPythonApplication (finalAttrs: {
   pname = "apm";
-  version = "0.38.1";
+  version = "0.39.1";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "microsoft";
     repo = "apm";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-2yWBQ2S6OAvCgeeBnGakwpxO0ZeswwnhqhwYdsEiEHc=";
+    hash = "sha256-UYyt2Akj/xnynkD0E/3bzPrghHlSD8vdu/xJ4+q8uUE=";
   };
 
   build-system = with python3.pkgs; [
@@ -44,7 +44,11 @@ python3.pkgs.buildPythonApplication (finalAttrs: {
   ];
 
   # websockets<17 pin; the sync client apm uses is unchanged in 17.
-  pythonRelaxDeps = [ "websockets" ];
+  # truststore>=0.10.5; nixpkgs has 0.10.4.
+  pythonRelaxDeps = [
+    "truststore"
+    "websockets"
+  ];
 
   # apm never imports these: the optional `llm` runtime is an executable it
   # looks up on PATH, like copilot or codex.
