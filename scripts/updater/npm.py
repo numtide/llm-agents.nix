@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -186,6 +187,27 @@ def _supplement_mispinned_bundled_deps(lockfile: Path) -> None:
     lockfile.write_text(json.dumps(lock, indent=2) + "\n")
 
 
+def _unbundle_root_dependencies(package_dir: Path) -> None:
+    """Make npm lock the package's own bundled dependencies from the registry.
+
+    npm locks them as ``inBundle`` without ``resolved``/``integrity``, but
+    ``npm ci`` removes the bundled copies and then cannot install them offline.
+    Mirror this with a matching ``del(.bundleDependencies)`` in the derivation.
+    """
+    package_json = package_dir / "package.json"
+    manifest = json.loads(package_json.read_text())
+    bundled = [
+        manifest.pop(key)
+        for key in ("bundleDependencies", "bundledDependencies")
+        if key in manifest
+    ]
+    if not bundled:
+        return
+    package_json.write_text(json.dumps(manifest, indent=2) + "\n")
+    shutil.rmtree(package_dir / "node_modules", ignore_errors=True)
+    print("Unbundled the package's own bundled dependencies")
+
+
 def extract_or_generate_lockfile(
     tarball_url: str,
     output_path: Path,
@@ -253,6 +275,8 @@ def extract_or_generate_lockfile(
             if manifest.pop("devDependencies", None) is not None:
                 package_json.write_text(json.dumps(manifest, indent=2) + "\n")
                 print("Stripped devDependencies before generating lockfile")
+
+        _unbundle_root_dependencies(package_dir)
 
         run_env = {**os.environ, **(env or {})}
 

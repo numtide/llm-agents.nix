@@ -8,7 +8,11 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from updater.npm import _can_prefetch_npm_lockfile, _mispinned_bundled_deps
+from updater.npm import (
+    _can_prefetch_npm_lockfile,
+    _mispinned_bundled_deps,
+    _unbundle_root_dependencies,
+)
 
 
 def _entry(name: str, version: str) -> dict[str, str]:
@@ -17,6 +21,28 @@ def _entry(name: str, version: str) -> dict[str, str]:
         "resolved": f"https://registry.npmjs.org/{name}/-/{name}-{version}.tgz",
         "integrity": "sha512-aaaa",
     }
+
+
+class TestUnbundleRootDependencies(unittest.TestCase):
+    def test_drops_the_bundle_list_and_the_bundled_copies(self) -> None:
+        # @openchamber/web 2.8.1 bundles zod; npm then locks it as inBundle
+        # without an integrity, and `npm ci` cannot install it offline.
+        with tempfile.TemporaryDirectory() as tmpdir:
+            package_dir = Path(tmpdir)
+            manifest = package_dir / "package.json"
+            manifest.write_text(
+                json.dumps(
+                    {"dependencies": {"zod": "^4"}, "bundleDependencies": ["zod"]}
+                )
+            )
+            (package_dir / "node_modules/zod").mkdir(parents=True)
+
+            _unbundle_root_dependencies(package_dir)
+
+            self.assertEqual(
+                json.loads(manifest.read_text()), {"dependencies": {"zod": "^4"}}
+            )
+            self.assertFalse((package_dir / "node_modules").exists())
 
 
 class TestCanPrefetchNpmLockfile(unittest.TestCase):

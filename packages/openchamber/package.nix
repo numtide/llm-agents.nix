@@ -18,7 +18,8 @@ let
   inherit (versionData) version;
 
   # The npm tarball ships a prebuilt UI but no lockfile. The vendored lock
-  # omits devDependencies and scripts (prepack needs the monorepo).
+  # omits devDependencies and scripts (prepack needs the monorepo), and takes
+  # the bundled dependencies from the registry.
   srcWithLock = runCommand "openchamber-src-with-lock" { nativeBuildInputs = [ jq ]; } ''
     mkdir -p $out
     tar -xzf ${
@@ -27,7 +28,8 @@ let
         hash = versionData.sourceHash;
       }
     } -C $out --strip-components=1
-    jq 'del(.devDependencies) | del(.scripts)' $out/package.json > $out/package.json.tmp
+    jq 'del(.devDependencies) | del(.scripts) | del(.bundleDependencies)' $out/package.json > $out/package.json.tmp
+    rm -r $out/node_modules
     mv $out/package.json.tmp $out/package.json
     cp ${./package-lock.json} $out/package-lock.json
   '';
