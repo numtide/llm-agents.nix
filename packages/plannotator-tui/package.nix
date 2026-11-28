@@ -3,6 +3,8 @@
   fetchFromGitHub,
   rustPlatform,
   pkg-config,
+  procps,
+  coreutils,
   git,
   sqlite,
   versionCheckHook,
@@ -24,7 +26,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   buildInputs = [ sqlite ];
 
-  nativeCheckInputs = [ git ];
+  # finds stopped git children with ps
+  nativeCheckInputs = [
+    git
+    procps
+  ];
 
   env.LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
 
@@ -36,6 +42,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
   postPatch = ''
     substituteInPlace crates/plannotator-tui/tests/terminal.rs \
       --replace-fail ' ü-' ' u-'
+    # the fixed test PATH has neither git nor cat in the sandbox
+    substituteInPlace crates/plannotator-tui/tests/rex_hc_review.rs \
+      --replace-fail '{}:/usr/bin:/bin' '{}:${
+        lib.makeBinPath [
+          coreutils
+          git
+        ]
+      }'
   '';
 
   preCheck = ''
