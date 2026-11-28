@@ -22,8 +22,8 @@ let
   };
   # Mirrors upstream package.json; reading it from src would need IFD.
   patchedDependencies = {
-    "@xterm/xterm@6.0.0" = "@xterm%2Fxterm@6.0.0.patch";
     "@legendapp/list@3.3.5" = "@legendapp%2Flist@3.3.5.patch";
+    "@tanstack/highlight@1.0.0" = "@tanstack%2Fhighlight@1.0.0.patch";
   };
   # fetchBunDeps ignores overrides for packages absent from bun.nix, which would drop a patch silently.
   missingPatched = lib.filter (name: !(bunPackages ? ${name})) (lib.attrNames patchedDependencies);
