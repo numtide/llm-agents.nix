@@ -114,6 +114,10 @@ buildRustPackageCached (
       "codex-cli"
       "--package"
       "codex-code-mode-host"
+      "--bin"
+      "codex"
+      "--bin"
+      "codex-code-mode-host"
     ];
 
     nativeBuildInputs = [
@@ -183,8 +187,7 @@ buildRustPackageCached (
     # around its executable (#9887).
     postFixup = ''
       mkdir -p $out/libexec/codex/{bin,codex-path,codex-resources}
-      mv $out/bin/codex $out/bin/codex-code-mode-host $out/bin/logs_client \
-        $out/libexec/codex/bin/
+      mv $out/bin/codex $out/bin/codex-code-mode-host $out/libexec/codex/bin/
       ln -s ${lib.getExe ripgrep} $out/libexec/codex/codex-path/rg
       printf '%s\n' ${lib.escapeShellArg packageManifest} \
         > $out/libexec/codex/codex-package.json
@@ -194,7 +197,6 @@ buildRustPackageCached (
       ''}
       ln -s ../libexec/codex/bin/codex $out/bin/codex
       ln -s ../libexec/codex/bin/codex-code-mode-host $out/bin/codex-code-mode-host
-      ln -s ../libexec/codex/bin/logs_client $out/bin/logs_client
     '';
 
     doCheck = false;
