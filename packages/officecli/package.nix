@@ -10,13 +10,13 @@
 
 buildDotnetModule rec {
   pname = "officecli";
-  version = "1.0.159";
+  version = "1.0.163";
 
   src = fetchFromGitHub {
     owner = "iOfficeAI";
     repo = "OfficeCLI";
     tag = "v${version}";
-    hash = "sha256-lShztlCyaAsJQV2nf19kJdoX+idrZ82ChqQwuziitlU=";
+    hash = "sha256-JozZh4SkLSRN9wOGQJqytYYRtI6APzM2TEUGWZ5kWkE=";
   };
 
   dotnet-sdk = dotnetCorePackages.sdk_10_0;
