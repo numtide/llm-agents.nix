@@ -18,16 +18,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "jcode";
-  version = "1.0.0";
+  version = "1.1.7";
 
   src = fetchFromGitHub {
     owner = "1jehuang";
     repo = "jcode";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Iui5yqSFc+7Jc+rJAorGz0mcrPTWnRnG0BZdDKDVnQI=";
+    hash = "sha256-c0FUu6NDwNFBN2jdRsilulLx0nR7r2/5pkxvTXVPIik=";
   };
 
-  cargoHash = "sha256-jqecPMahg6sTN50ZfQmPwwo46R2KWEYwkLPcvJLT5cs=";
+  cargoHash = "sha256-9R+w0/E9iXnFYDaw0+IUiyHhXs5J54+Fj1GL+Yr70Ng=";
 
   # .cargo/config.toml caps builds at 4 jobs; let Nix parallelism decide.
   postPatch = ''
@@ -55,6 +55,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # fine for tarball builds.
   env = {
     JCODE_RELEASE_BUILD = "1";
+    # Cargo.toml lags behind the release tags.
+    JCODE_BUILD_SEMVER = finalAttrs.version;
     AWS_LC_SYS_USE_SYSTEM = "1";
     LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
     RUSTONIG_SYSTEM_LIBONIG = "1";
