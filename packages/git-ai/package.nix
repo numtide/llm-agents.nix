@@ -15,16 +15,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "git-ai";
-  version = "1.7.6";
+  version = "1.7.7";
 
   src = fetchFromGitHub {
     owner = "git-ai-project";
     repo = "git-ai";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-k2+X31apa1D9GBkdWNGvF06Sia0j2tZIGjYeQOFAFHE=";
+    hash = "sha256-+kzunJB/pJ+Ew/Pt5JVk5l5siyodK3tKkWqj40gZDcY=";
   };
 
-  cargoHash = "sha256-hoVm5IFXmGlEqEPrmsANkNUeavCmWjrJVLK6aknReyA=";
+  cargoHash = "sha256-3B3k7Z2uCTZdAqk07Ts9OLRmGzw0brpz7Ux09vYWYTY=";
 
   nativeBuildInputs = [
     installAgentSkills
