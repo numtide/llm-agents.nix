@@ -43,66 +43,122 @@ let
   };
 in
 {
-  package = pkgs.treefmt;
+  runtimeInputs = [
+    pkgs.ast-grep
+    pkgs.deadnix
+    pkgs.mdformat
+    pkgs.nixfmt
+    pkgs.ruff
+    pkgs.shellcheck
+    pkgs.shfmt
+    pkgs.taplo
+    pkgs.yamlfmt
+  ];
 
-  projectRootFile = "flake.lock";
+  settings.tree-root-file = "flake.lock";
 
-  programs.deadnix.enable = true;
-  programs.nixfmt.enable = true;
+  settings.formatter = {
+    deadnix = {
+      command = "deadnix";
+      options = [ "--edit" ];
+      includes = [ "*.nix" ];
+      pipeline = "nix";
+      priority = 1;
+    };
+    nixfmt = {
+      command = "nixfmt";
+      includes = [ "*.nix" ];
+      pipeline = "nix";
+      priority = 2;
+    };
 
-  programs.mdformat.enable = true;
+    mdformat = {
+      command = "mdformat";
+      includes = [ "*.md" ];
+    };
 
-  programs.shellcheck.enable = true;
-  programs.shfmt.enable = true;
-  programs.shfmt.indent_size = 2;
+    shellcheck = {
+      command = "shellcheck";
+      includes = [
+        "*.sh"
+        "*.envrc"
+      ];
+      pipeline = "shell";
+      priority = 1;
+    };
+    shfmt = {
+      command = "shfmt";
+      options = [
+        "-w"
+        "-i"
+        "2"
+      ];
+      includes = [
+        "*.sh"
+        "*.envrc"
+      ];
+      pipeline = "shell";
+      priority = 2;
+    };
 
-  programs.taplo.enable = true;
-  programs.yamlfmt.enable = true;
+    taplo = {
+      command = "taplo";
+      options = [ "format" ];
+      includes = [ "*.toml" ];
+    };
+    yamlfmt = {
+      command = "yamlfmt";
+      includes = [
+        "*.yaml"
+        "*.yml"
+      ];
+    };
 
-  # Python formatting and linting
-  programs.ruff-format.enable = true;
-  programs.ruff-check.enable = true;
+    # Python formatting and linting
+    ruff-check = {
+      command = "ruff";
+      options = [
+        "check"
+        "--fix"
+      ];
+      includes = [ "*.py" ];
+      pipeline = "python";
+      priority = 1;
+    };
+    ruff-format = {
+      command = "ruff";
+      options = [ "format" ];
+      includes = [ "*.py" ];
+      pipeline = "python";
+      priority = 2;
+    };
 
-  settings.formatter.deadnix.pipeline = "nix";
-  settings.formatter.deadnix.priority = 1;
-  settings.formatter.nixfmt.pipeline = "nix";
-  settings.formatter.nixfmt.priority = 2;
+    # ast-grep lint rules (../../rules via sgconfig.yml at project root) for
+    # anti-patterns Nix evaluation won't reject; check-only, no rewrites.
+    ast-grep-check = {
+      command = "ast-grep";
+      options = [
+        "scan"
+        "--error"
+      ];
+      includes = [
+        "*.nix"
+        "*.py"
+      ];
+    };
 
-  settings.formatter.shellcheck.pipeline = "shell";
-  settings.formatter.shellcheck.priority = 1;
-  settings.formatter.shfmt.pipeline = "shell";
-  settings.formatter.shfmt.priority = 2;
+    # Custom mypy check that handles our update.py scripts correctly
+    mypy-check = {
+      command = "${mypy-check}/bin/mypy-check";
+      includes = [ "*.py" ];
+      pipeline = "python";
+      priority = 3;
+    };
 
-  settings.formatter.ruff-check.pipeline = "python";
-  settings.formatter.ruff-check.priority = 1;
-  settings.formatter.ruff-format.pipeline = "python";
-  settings.formatter.ruff-format.priority = 2;
-
-  # ast-grep lint rules (../../rules via sgconfig.yml at project root) for
-  # anti-patterns Nix evaluation won't reject; check-only, no rewrites.
-  settings.formatter.ast-grep-check = {
-    command = lib.getExe pkgs.ast-grep;
-    options = [
-      "scan"
-      "--error"
-    ];
-    includes = [
-      "*.nix"
-      "*.py"
-    ];
-  };
-
-  # Custom mypy check that handles our update.py scripts correctly
-  settings.formatter.mypy-check = {
-    command = "${mypy-check}/bin/mypy-check";
-    includes = [ "*.py" ];
-    pipeline = "python";
-    priority = 3;
-  };
-
-  # Nushell has no mature formatter yet, so parse-check only
-  settings.formatter.nu-check = {
-    command = "${nu-parse-check}/bin/nu-parse-check";
-    includes = [ "*.nu" ];
+    # Nushell has no mature formatter yet, so parse-check only
+    nu-check = {
+      command = "${nu-parse-check}/bin/nu-parse-check";
+      includes = [ "*.nu" ];
+    };
   };
 }

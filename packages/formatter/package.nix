@@ -1,14 +1,10 @@
 {
   flake,
-  inputs,
   pkgs,
 }:
 # treefmt with config
 let
-  formatter = inputs."treefmt-nix".lib.mkWrapper pkgs {
-    _file = __curPos.file;
-    imports = [ ./treefmt.nix ];
-  };
+  formatter = pkgs.treefmt.withConfig ./treefmt.nix;
 
   check =
     pkgs.runCommand "format-check"
@@ -36,12 +32,11 @@ let
         touch $out
       '';
 in
-formatter
-// {
-  passthru = formatter.passthru // {
+formatter.overrideAttrs (old: {
+  passthru = old.passthru // {
     hideFromDocs = true;
     tests = {
       check = check;
     };
   };
-}
+})
