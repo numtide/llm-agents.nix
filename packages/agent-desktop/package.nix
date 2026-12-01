@@ -10,16 +10,16 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "agent-desktop";
-  version = "1.3.1";
+  version = "1.4.0";
 
   src = fetchFromGitHub {
     owner = "vercel-labs";
     repo = "agent-desktop";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-/SZ2AR1ww8pcUeffEk1Np24M3roiS1yXNQyCle82T5Q=";
+    hash = "sha256-+b065EVMFINFK8BYqu0Wrk4KqYtS2Che5RCEhAccBrw=";
   };
 
-  cargoHash = "sha256-VlPyMlUtTm7v3AHbCiippZLAOGM4yH3+Oc2B9ZAOJ1g=";
+  cargoHash = "sha256-CJRybiu7UWjubMY+BMLWZEGyWe9kS3BxcnuHzT1VELA=";
 
   nativeBuildInputs = [
     installAgentSkills
