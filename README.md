@@ -886,6 +886,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>proton-lumo</strong> - Desktop app for Lumo, Proton's AI assistant</summary>
+
+- **Source**: source
+- **License**: GPL-3.0-only
+- **Homepage**: https://proton.me/lumo
+- **Usage**: `nix run github:numtide/llm-agents.nix#proton-lumo -- --help`
+- **Nix**: [packages/proton-lumo/package.nix](packages/proton-lumo/package.nix)
+
+</details>
+<details>
 <summary><strong>vessel-browser</strong> - Agent-oriented browser with durable state and MCP control</summary>
 
 - **Source**: source
