@@ -99,6 +99,9 @@ stdenv.mkDerivation {
   env = {
     # smallvec's `specialization` feature needs nightly features on stable rustc
     RUSTC_BOOTSTRAP = 1;
+    # upstream's .cargo/config.toml sets `trim-paths` on its profiles, which
+    # stable cargo rejects unless the unstable feature is enabled.
+    CARGO_UNSTABLE_TRIM_PATHS = "true";
     # upstream's release profile is fat LTO with one codegen unit; that final
     # link runs silently for 10+ minutes and CI builders kill it. Use the
     # settings of upstream's own `ci` profile instead.
