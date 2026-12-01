@@ -1,8 +1,8 @@
 {
-  "version": "2026.11.22-e9042b2",
+  "version": "2026.12.01-2cce722",
   "hashes": {
-    "x86_64-linux": "sha256-dmOxxdG1bgle+OI77zjWbfbP1mXEhzRwIU4OQR8Pl7M=",
-    "aarch64-darwin": "sha256-kvOeRIIYiXU4vYAc2wHWkQarN6hqrz3A5rVRWcebdeI=",
-    "aarch64-linux": "sha256-e33QAg+5oqnh5+Pzni+fUS0d2VdxdOzaiqgqwx28lWU="
+    "aarch64-darwin": "sha256-EMPsh4KSI4tB7YgwtXGypT4pnp7xS+gpfFiVSZa0/2o=",
+    "aarch64-linux": "sha256-sOZ+XE0MPyGy05cb5e7Au0i474ux39QLiBYJiMMMS+E=",
+    "x86_64-linux": "sha256-xOtYgGshr/wOhPUlAfNCnFrMPH2TBygueSTxaXU5bLY="
   }
 }
