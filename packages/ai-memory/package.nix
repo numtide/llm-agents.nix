@@ -35,16 +35,16 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "ai-memory";
-  version = "3.6.5";
+  version = "3.6.6";
 
   src = fetchFromGitHub {
     owner = "akitaonrails";
     repo = "ai-memory";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-f5+kdubQ6cN0/fFqjMoyfHjWMaW5FDzQuorkrZ+jnTc=";
+    hash = "sha256-gSh26hY523UqC9aRyaTvYAJ5D0yLOJ05QmVxVoxRA3g=";
   };
 
-  cargoHash = "sha256-6RtAL6p1mM8Dhz4U4+4tyHBaVaWh29G/PA3IH6pBuj0=";
+  cargoHash = "sha256-1TaVjy4yyGJG9UYfaTMSsa0U8hc1jnCBuigPPz/vmW8=";
 
   cargoBuildFlags = [
     "--package"
