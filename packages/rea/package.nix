@@ -28,16 +28,16 @@ let
 in
 buildNpmPackage (finalAttrs: {
   pname = "rea";
-  version = "6.10.1";
+  version = "7.0.0";
 
   src = fetchFromGitHub {
     owner = "morluto";
     repo = "rea";
     tag = "rea-agents-${finalAttrs.version}";
-    hash = "sha256-2ulhZ2GXe1xOHKLNuJo9mTivy4OTiWP9VLHEXnpn5YI=";
+    hash = "sha256-+DA+CxBJEP01art536xBq9KLHjry7EulyO2Y1nPtB1k=";
   };
 
-  npmDepsHash = "sha256-57wz8OWJETNirJqCB1bjBZffTbpPdVUQVphrnrAuyXU=";
+  npmDepsHash = "sha256-Niwut4Mcg0Yw5qiy5qnVAeJFIRt2MyuhgOkZd+WHsK4=";
   npmDepsFetcherVersion = 2;
   # frida's install script downloads its binding; fetched separately below.
   npmFlags = [ "--ignore-scripts" ];
