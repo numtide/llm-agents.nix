@@ -9,14 +9,14 @@
 
 python3.pkgs.buildPythonApplication (finalAttrs: {
   pname = "apm";
-  version = "0.39.1";
+  version = "0.39.2";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "microsoft";
     repo = "apm";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-UYyt2Akj/xnynkD0E/3bzPrghHlSD8vdu/xJ4+q8uUE=";
+    hash = "sha256-a7c3efjZAtkH4sGrC45Atl0u5KZwLTqmdZJAeYdGbKs=";
   };
 
   build-system = with python3.pkgs; [
