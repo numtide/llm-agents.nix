@@ -53,18 +53,25 @@ def main() -> None:
         print("Already up to date")
         return
 
-    text = VERSION_RE.sub(rf"\g<1>{latest}\g<3>", text, count=1)
-    text, replaced = REV_RE.subn(rf"\g<1>{rev}\g<2>", text, count=1)
+    updated = VERSION_RE.sub(rf"\g<1>{latest}\g<3>", text, count=1)
+    updated, replaced = REV_RE.subn(rf"\g<1>{rev}\g<2>", updated, count=1)
     if replaced != 1:
         msg = f"no 40-character rev attribute found in {PACKAGE_NIX}"
         raise ValueError(msg)
-    PACKAGE_NIX.write_text(text)
 
-    # version=skip keeps the pins above and only recomputes src, cargo and npm hashes.
-    subprocess.run(
-        ["nix-update", "--flake", "proton-lumo", "--version=skip"],
-        check=True,
-    )
+    try:
+        PACKAGE_NIX.write_text(updated)
+        # version=skip keeps the pins above and only recomputes the src, cargo and
+        # npm hashes.
+        subprocess.run(
+            ["nix-update", "--flake", "proton-lumo", "--version=skip"],
+            check=True,
+        )
+    except BaseException:
+        # New pins with the old hashes would make the next run report "Already up
+        # to date" and never repair them.
+        PACKAGE_NIX.write_text(text)
+        raise
     print(f"Updated to {latest}")
 
 
