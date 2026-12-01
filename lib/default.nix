@@ -364,6 +364,11 @@ inputs."nixpkgs".lib.extend (
         githubId = 1804871;
         name = "Serhii Zhuravel";
       };
+      hackardoX = {
+        github = "hackardoX";
+        githubId = 10788630;
+        name = "Andrea Accardo";
+      };
       j4n-r = {
         github = "j4n-r";
         githubId = 101867832;
