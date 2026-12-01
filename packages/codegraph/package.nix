@@ -9,16 +9,16 @@
 buildNpmPackage rec {
   npmDepsFetcherVersion = 2;
   pname = "codegraph";
-  version = "1.6.6";
+  version = "1.6.7";
 
   src = fetchFromGitHub {
     owner = "colbymchenry";
     repo = "codegraph";
     tag = "v${version}";
-    hash = "sha256-Oql9DGWFNwvMmXoWy/z7eH/BEmVKpP97A6HpfWUyamM=";
+    hash = "sha256-5F5H2RlEI7uf7ZEXG1woxoRGTSBwL7gIP3tvUdeTuAI=";
   };
 
-  npmDepsHash = "sha256-6GVeKFWMnFEPkk+0YYsgO7daraSiTtRgVtxDDgXSNqM=";
+  npmDepsHash = "sha256-FEaIRONYD1O1/jES36iPtVFMlX1q42Egy56gEdQpGaQ=";
   makeCacheWritable = true;
 
   # The ui workspace is only needed at build time (emitted to dist/viewer) and
