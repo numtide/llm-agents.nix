@@ -390,37 +390,37 @@
     url = "https://registry.npmjs.org/@clack/prompts/-/prompts-1.8.1.tgz";
     hash = "sha512-dlT1m5e/0yUL0kRNcQn7yGLVThkgbB0Ga/1AmfDDC/8ik6AIiSf2QLQO2zPYvefsHP0aFgxO93cVLCCfDp7kzQ==";
   };
-  "@code-yeongyu/senpi-agent-core@2026.11.30-3" = fetchurl {
-    url = "https://registry.npmjs.org/@code-yeongyu/senpi-agent-core/-/senpi-agent-core-2026.11.30-3.tgz";
-    hash = "sha512-XlcBKBQ/Tle0JeprnEcWTClDWXWUytuMOSHbUMo8+h6jmX7XCngOk4k07HrxXRmzOG3BcspokZ5w/11aXOAGSA==";
+  "@code-yeongyu/senpi-agent-core@2026.12.1-6" = fetchurl {
+    url = "https://registry.npmjs.org/@code-yeongyu/senpi-agent-core/-/senpi-agent-core-2026.12.1-6.tgz";
+    hash = "sha512-wo9bRluHRiRqldKUirfJ92X3m1GwVnCyVdVpQATPkDaRdMZtVLvcyKSRkELXOxcFJY0MDJmVwhCchhRQ01u9fw==";
   };
-  "@code-yeongyu/senpi-ai@2026.11.30-3" = fetchurl {
-    url = "https://registry.npmjs.org/@code-yeongyu/senpi-ai/-/senpi-ai-2026.11.30-3.tgz";
-    hash = "sha512-JAQnYuAfPswj1ngBvaYSfYdAogXDE5wkGiDGjG7VEMEJMwvRCL/obaNe3OJCWW+o7W4yS0HrExjGSFDMxotB4Q==";
+  "@code-yeongyu/senpi-ai@2026.12.1-6" = fetchurl {
+    url = "https://registry.npmjs.org/@code-yeongyu/senpi-ai/-/senpi-ai-2026.12.1-6.tgz";
+    hash = "sha512-CmvGM4ZCHM0PLmz8aNnh6dxASZw1xW7q3zjeZSLHdwLvN2bl6pA0UtHLue/K9mztOjhh79I4Aw6dDparc+hnnQ==";
   };
-  "@code-yeongyu/senpi-codemode@2026.11.30-3" = fetchurl {
-    url = "https://registry.npmjs.org/@code-yeongyu/senpi-codemode/-/senpi-codemode-2026.11.30-3.tgz";
-    hash = "sha512-z+W/eZtXzi+r8zSDq8fBCFYlqf7XPw98CjQLmPDTdUoMj1SAsRJMIZJBifDsRUIA43izMQemdo/BJRlbmnSNYQ==";
+  "@code-yeongyu/senpi-codemode@2026.12.1-6" = fetchurl {
+    url = "https://registry.npmjs.org/@code-yeongyu/senpi-codemode/-/senpi-codemode-2026.12.1-6.tgz";
+    hash = "sha512-G6OM2jvL4sPsjQHHZqtlNAJJzEtJSdgfcP42QgYBCCVRLP+ejcq6XC0Vtih2BYFdEZ82JDYr1iwqIOeHIx3hDA==";
   };
-  "@code-yeongyu/senpi-pty@2026.11.30-3" = fetchurl {
-    url = "https://registry.npmjs.org/@code-yeongyu/senpi-pty/-/senpi-pty-2026.11.30-3.tgz";
-    hash = "sha512-rZUtQtJc3MwC0Ps0dNdzBoT/IkNri17XRzyWo73N+6Wae6jXggbDXthWkyXquvDzYAeMGT0JpX65kW3whkdNPA==";
+  "@code-yeongyu/senpi-pty@2026.12.1-6" = fetchurl {
+    url = "https://registry.npmjs.org/@code-yeongyu/senpi-pty/-/senpi-pty-2026.12.1-6.tgz";
+    hash = "sha512-m2g4vCUgzR5mEVcKSe5JcMXg47vyY+XB/9l0NTu8bIOkMyZcOH8+Y6qwR8CV6IrEcEBAp9TbMvHaCKINfBPCWA==";
   };
-  "@code-yeongyu/senpi-realm-registry@2026.11.30-3" = fetchurl {
-    url = "https://registry.npmjs.org/@code-yeongyu/senpi-realm-registry/-/senpi-realm-registry-2026.11.30-3.tgz";
-    hash = "sha512-RFzhPfgf7RroFyzKn4MOrf3sPlhXW7VW+31+Qj3/uFCcCMF79vqncy1bQRI/TxOdT+EveTTA4h4F3C+zRRWMmg==";
+  "@code-yeongyu/senpi-realm-registry@2026.12.1-6" = fetchurl {
+    url = "https://registry.npmjs.org/@code-yeongyu/senpi-realm-registry/-/senpi-realm-registry-2026.12.1-6.tgz";
+    hash = "sha512-CXg6uf1SJLgaDEOGRv6Rt0TO48Q55PJdi+wIb24x3KMAKlINyUcwiVfkrBs9wbmk+w/PazOzLvW+ZTRGX1CdYA==";
   };
-  "@code-yeongyu/senpi-telemetry@2026.11.30-3" = fetchurl {
-    url = "https://registry.npmjs.org/@code-yeongyu/senpi-telemetry/-/senpi-telemetry-2026.11.30-3.tgz";
-    hash = "sha512-dbneRwT4hDQxr2piHVScuZKabV/u8irp3iJMKmxxCQ19hKMbPGnpCIoy1Jx3nXd0Ws2zBs/7J4pOhQu9UcC3uw==";
+  "@code-yeongyu/senpi-telemetry@2026.12.1-6" = fetchurl {
+    url = "https://registry.npmjs.org/@code-yeongyu/senpi-telemetry/-/senpi-telemetry-2026.12.1-6.tgz";
+    hash = "sha512-F+7BLou9KMxE5DfJtbhqMKu9pjfBdzUqJOEc2TFO9taqafcAw6wbP9R+cYAZGhCQZz7VzTR4XDCe6kiWWOzTOQ==";
   };
-  "@code-yeongyu/senpi-tui@2026.11.30-3" = fetchurl {
-    url = "https://registry.npmjs.org/@code-yeongyu/senpi-tui/-/senpi-tui-2026.11.30-3.tgz";
-    hash = "sha512-LOcAr8ky9pTe1O4GvufOQWdoWbKhRIc2sBzSySvwvpeJcPQtKjvasn1hMntgso/OuoZl5PNON7FtszoXM0DMhw==";
+  "@code-yeongyu/senpi-tui@2026.12.1-6" = fetchurl {
+    url = "https://registry.npmjs.org/@code-yeongyu/senpi-tui/-/senpi-tui-2026.12.1-6.tgz";
+    hash = "sha512-6SyDZxcWMQ/W3tT16FzBvD5tU5ySucIWZh/bkZQVZioACDfdNVeb1US6mHgWtIb/f2E2cLxAKYs3dQJMH8KB9A==";
   };
-  "@code-yeongyu/senpi@2026.11.30-3" = fetchurl {
-    url = "https://registry.npmjs.org/@code-yeongyu/senpi/-/senpi-2026.11.30-3.tgz";
-    hash = "sha512-SNpEOOTkxkwOwytMaNLSJuvY1/rxKtBnK4DvkPLm7QU2vpXp/DzP70x+kYx7VLoSqAB1gavEmoun/LINydaUaQ==";
+  "@code-yeongyu/senpi@2026.12.1-6" = fetchurl {
+    url = "https://registry.npmjs.org/@code-yeongyu/senpi/-/senpi-2026.12.1-6.tgz";
+    hash = "sha512-YVAO9nx2GNMUr0lJGBfgzigf6CaQnVnK+p2naLKU4T1I6JkGZyysn54AkkdqOAdKOvF5z0qjNlVjriqbPfH0Jg==";
   };
   "@earendil-works/chord@0.99.1" = fetchurl {
     url = "https://registry.npmjs.org/@earendil-works/chord/-/chord-0.99.1.tgz";
@@ -2558,9 +2558,9 @@
     url = "https://registry.npmjs.org/obug/-/obug-2.2.1.tgz";
     hash = "sha512-XrsrhT5sybtKI6wakr2SPOlGZWWYbUXZ7a0jT8/QOeAPau+1X/bSegNe5YR75oJmEZQbKningirmGOEJCIk61Q==";
   };
-  "omowright@0.3.13" = fetchurl {
-    url = "https://registry.npmjs.org/omowright/-/omowright-0.3.13.tgz";
-    hash = "sha512-E6IPTtqDGxwFN6pQqVcug+mlLUKw8id1aGx/TT8amuuLuAYNVAzVX2mClfyanef4Eno5RCZj0nBKLooZLacPLg==";
+  "omowright@0.3.15" = fetchurl {
+    url = "https://registry.npmjs.org/omowright/-/omowright-0.3.15.tgz";
+    hash = "sha512-BZmF9NbrQZXLAD4c80gywruX9cShqFvXhXGmQiH9Ns9zJdSCKtPL6obCRvDga3ZoqfloEcuSsD71XZqmcqOQTg==";
   };
   "on-finished@2.4.1" = fetchurl {
     url = "https://registry.npmjs.org/on-finished/-/on-finished-2.4.1.tgz";
