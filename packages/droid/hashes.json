@@ -1,13 +1,13 @@
 {
-  "version": "1.24.0",
+  "version": "1.25.0",
   "droid": {
-    "aarch64-darwin": "sha256-fOMzGTXwBwCfySIl7lxNfGJ8Oj1YIIA3LeGRZ8A4YYQ=",
-    "aarch64-linux": "sha256-k9/P43oYtC3mnwpqjpKnEwxF3cvEH3K5wYeJ0nRBEPg=",
-    "x86_64-linux": "sha256-ChH9XKeMDYKMPahw0NX9jznKZ4BMi1ilbA83btkEIhk="
+    "aarch64-darwin": "sha256-4QUC8N7JDV4+c5zoP1qj2RPogGpjVZ7tQBdWD7mjclA=",
+    "x86_64-linux": "sha256-aykP0kvHyyVlUivnC6MYfNg78tzCCwf7NhQy3aMJ3H8=",
+    "aarch64-linux": "sha256-O2cO8A5Jg8FrEUgsTPkY785QZXe2Kp+tigHiR6+SzXQ="
   },
   "ripgrep": {
-    "aarch64-linux": "sha256-Js5szrF6xxDuclPEnqglxhjU+eSaE11StO3OM2xA9iA=",
+    "aarch64-darwin": "sha256-Jz6MZQpCvuwShJEOGCW2Gj5698DOH87BN/4dbMcd77c=",
     "x86_64-linux": "sha256-viR2yXY0K5IWYRtKhMG8LsZIjsXHkeoBmhMnJ2RO8Zw=",
-    "aarch64-darwin": "sha256-Jz6MZQpCvuwShJEOGCW2Gj5698DOH87BN/4dbMcd77c="
+    "aarch64-linux": "sha256-Js5szrF6xxDuclPEnqglxhjU+eSaE11StO3OM2xA9iA="
   }
 }
