@@ -8,13 +8,13 @@
 }:
 
 let
-  version = "2.1.2";
+  version = "2.2.0";
 
   src = fetchFromGitHub {
     owner = "Willxup";
     repo = "cpa-usage-keeper";
     tag = "v${version}";
-    hash = "sha256-3dJvoMoJcFJchO2aJ2fL2gdfSGaUxrMLSPmsDMSiCiU=";
+    hash = "sha256-bewi6FRF+ihaZsrR9JkRzpJAs3ICJaNEOEp/8ikxAUw=";
   };
 
   frontend = buildNpmPackage {
@@ -35,7 +35,7 @@ buildGoModule {
   pname = "cpa-usage-keeper";
   inherit version src;
 
-  vendorHash = "sha256-kUPQ41UsZX86WNdeYGy914G3Pk/v/WcOfVw8Unb9SE4=";
+  vendorHash = "sha256-7u4MZSWB5MmVZ/sJYvJZdeDUgvqjs0Kfx0kOQDUsVgM=";
 
   subPackages = [ "cmd/server" ];
 
