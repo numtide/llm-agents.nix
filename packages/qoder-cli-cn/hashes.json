@@ -1,17 +1,17 @@
 {
-  "version": "1.1.104",
+  "version": "1.1.105",
   "platforms": {
     "aarch64-darwin": {
-      "url": "https://static.qoder.com.cn/qoder-cli-cn/releases/1.1.104/qoderclicn-darwin-arm64.tar.gz",
-      "hash": "sha256-6NrQMnwBOSgu0mwgWECfN7Nc7nYK+c8vIJCCfFzeKcI="
+      "url": "https://static.qoder.com.cn/qoder-cli-cn/releases/1.1.105/qoderclicn-darwin-arm64.tar.gz",
+      "hash": "sha256-yCQXCnTCA8Vz8zr8sS+K8V7q1FjZVoDwhPuY4hc5hso="
     },
     "aarch64-linux": {
-      "url": "https://static.qoder.com.cn/qoder-cli-cn/releases/1.1.104/qoderclicn-linux-arm64.tar.gz",
-      "hash": "sha256-jzdDfazVmxGWhDyVrO63DYv47dydRVUtJaeo45AGor4="
+      "url": "https://static.qoder.com.cn/qoder-cli-cn/releases/1.1.105/qoderclicn-linux-arm64.tar.gz",
+      "hash": "sha256-WWa6059Hg7zQPMy9OcnOxSJY0FFl2ee27hwHRvMVB+I="
     },
     "x86_64-linux": {
-      "url": "https://static.qoder.com.cn/qoder-cli-cn/releases/1.1.104/qoderclicn-linux-x64.tar.gz",
-      "hash": "sha256-KmDWz9XbgrJTIbvnn+aFiPlEhkcabDcGBUy4CgjE2fo="
+      "url": "https://static.qoder.com.cn/qoder-cli-cn/releases/1.1.105/qoderclicn-linux-x64.tar.gz",
+      "hash": "sha256-uehuE7gI0PXmiot6WvQ0WPAX1ZoN2Ij73ODIABVP+NE="
     }
   }
 }
