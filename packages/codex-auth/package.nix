@@ -13,13 +13,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "codex-auth";
-  version = "0.4.0";
+  version = "0.4.1";
 
   src = fetchFromGitHub {
     owner = "loongphy";
     repo = "codex-auth";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Xgu4fclDvFbNUnzP0TZuwfVKdGBk98BIvPmY+U3XB10=";
+    hash = "sha256-s3pmuZm5r2vXLiljgWtr91hKHJAA9F6EMUJub3cmtyk=";
   };
 
   nativeBuildInputs = [
