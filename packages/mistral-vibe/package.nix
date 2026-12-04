@@ -100,6 +100,9 @@ let
       agent-client-protocol = callPackage ./agent-client-protocol.nix { python3 = python; };
 
       # Not in nixpkgs yet.
+      mistralai-otel-observability = callPackage ./mistralai-otel-observability.nix {
+        python3 = python;
+      };
       opentelemetry-exporter-http-transport = callPackage ./opentelemetry-exporter-http-transport.nix {
         python3 = python;
       };
@@ -147,6 +150,7 @@ python.pkgs.buildPythonApplication {
     cachetools
     croniter
     cryptography
+    filelock
     gitpython
     giturlparse
     google-auth
@@ -161,6 +165,7 @@ python.pkgs.buildPythonApplication {
     mcp-types
     miniaudio
     mistralai
+    mistralai-otel-observability
     opentelemetry-api
     opentelemetry-exporter-http-transport
     opentelemetry-exporter-otlp-common
@@ -183,6 +188,7 @@ python.pkgs.buildPythonApplication {
     socksio
     textual
     textual-speedups
+    tomlkit
     tomli-w
     tree-sitter
     tree-sitter-bash
@@ -197,7 +203,10 @@ python.pkgs.buildPythonApplication {
   # are newer but compatible.
   pythonRelaxDeps = true;
 
-  # proprietary binary wheel (and its dependencies) that 3.1.3 does not import
+  # Declared but never imported: the wheel vendors its own harness under
+  # `mistralai_vibe_local_harness` and imports nothing from the external
+  # (proprietary, binary) `mistralai-vibe-harness` wheel, `structlog` or
+  # `tenacity`. Re-check when bumping.
   pythonRemoveDeps = [
     "mistralai-vibe-harness"
     "structlog"
