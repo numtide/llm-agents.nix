@@ -6,13 +6,13 @@
 }:
 
 let
-  version = "0.1.21";
+  version = "0.1.22";
 
   src = fetchFromGitHub {
     owner = "nodecode-ai";
     repo = "nodecode";
     tag = "v${version}";
-    hash = "sha256-Q+SkPXGjzkvqLi4GMZpgnl/Iz+psm3werkrMWccAgCU=";
+    hash = "sha256-62Dts7NuN+kaFv/HSKbgziQJbmLGfgCn1EPgfUCcZ0A=";
   };
 
   # Upstream ships no Nix packaging; upstream-package.nix is maintained here.
