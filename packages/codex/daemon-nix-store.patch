@@ -1,8 +1,8 @@
 diff --git a/app-server-daemon/src/prepare_install.rs b/app-server-daemon/src/prepare_install.rs
-index ef09b6d..52680f4 100644
+index 31670c3..e2a3133 100644
 --- a/app-server-daemon/src/prepare_install.rs
 +++ b/app-server-daemon/src/prepare_install.rs
-@@ -78,6 +78,8 @@ pub async fn update_from_cli(
+@@ -79,6 +79,8 @@ pub async fn update_from_cli(
      }))
  }
  
@@ -11,7 +11,7 @@ index ef09b6d..52680f4 100644
  #[derive(Clone, Copy, PartialEq, Eq)]
  enum InstallMode {
      Missing,
-@@ -110,9 +112,14 @@ async fn prepare_from_package(
+@@ -111,6 +113,13 @@ async fn prepare_from_package(
          {
              return Ok(true);
          }
@@ -23,12 +23,9 @@ index ef09b6d..52680f4 100644
 +            std::fs::remove_file(root.join("current"))?;
 +        }
          if !matches!(root.join("current").symlink_metadata(), Err(error) if error.kind() == std::io::ErrorKind::NotFound)
--            || ["daemon.pid", "daemon.stderr.log", "daemon-updater.pid", "daemon-updater.stderr.log"]
--                .iter().any(|name| !matches!(home.join("app-server-daemon").join(name).symlink_metadata(), Err(error) if error.kind() == std::io::ErrorKind::NotFound))
          {
              daemon.ensure_managed_codex_bin()?;
-             return Ok(true);
-@@ -226,7 +233,12 @@ async fn prepare_from_package(
+@@ -237,7 +246,12 @@ async fn prepare_from_package(
          "daemon running state changed while awaiting confirmation; retry the command"
      );
      let backend = current_backend;
@@ -42,7 +39,7 @@ index ef09b6d..52680f4 100644
      let releases = root.join("releases");
      std::fs::create_dir_all(&releases)?;
      let stage = tempfile::Builder::new()
-@@ -318,6 +330,7 @@ async fn prepare_from_package(
+@@ -384,6 +398,7 @@ async fn prepare_from_package(
          #[cfg(not(windows))]
          std::fs::rename(stage.path(), &release)?;
      }
@@ -50,7 +47,7 @@ index ef09b6d..52680f4 100644
      let release = release.canonicalize()?;
      let standalone = home.join("packages/standalone");
      let canonical_source = source.canonicalize()?;
-@@ -394,6 +407,15 @@ async fn prepare_from_package(
+@@ -458,6 +473,15 @@ async fn prepare_from_package(
              let link = temporary.path().join("current");
              std::os::unix::fs::symlink(&release, &link)?;
              std::fs::rename(link, root.join("current"))?;
