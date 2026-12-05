@@ -3,7 +3,7 @@
   lib,
   fetchFromGitHub,
   fetchurl,
-  rustPlatform,
+  rust_1_100,
   pkg-config,
   stdenv,
   aws-lc,
@@ -19,26 +19,30 @@ let
   # build.rs resolves that URL from nodes.litellm.locked in the tagged tree's
   # flake.lock, so the pin must match it exactly or we embed different prices
   # than upstream ships. update.py re-reads it from the tag on every bump.
-  litellmRev = "f96200bcea3a08adcd08ad4eb5ad169d226cdda5";
+  litellmRev = "6627d4f61848a467a11931acda439426273bffc4";
   litellm-pricing = fetchurl {
     url = "https://raw.githubusercontent.com/BerriAI/litellm/${litellmRev}/model_prices_and_context_window.json";
-    hash = "sha256-yNDB8oJhPmh0ZUuJ2JBMg8sqAno/ejCeqWtdMdCLkus=";
+    hash = "sha256-nJVcU6ybLHlK/Vl7q1YK+KY6myOyEzQIPsUiAcBp9go=";
   };
+
+  # Upstream pins Rust 1.100 and uses str::trim_suffix, which is unstable in
+  # the 1.99 that nixpkgs builds with by default.
+  inherit (rust_1_100.packages.stable) rustPlatform;
 in
 rustPlatform.buildRustPackage rec {
   pname = "ccusage";
-  version = "20.0.45";
+  version = "20.1.2";
 
   src = fetchFromGitHub {
     owner = "ccusage";
     repo = "ccusage";
     tag = "v${version}";
-    hash = "sha256-4nFUpdXNtWOLJuYfxjb0hkT/y1Q3x6HUy7b8bxMmdYg=";
+    hash = "sha256-a9R/y5KhceB33hDF1AMqi99tB3jpamQ4QqmAhaqAdU0=";
   };
 
   sourceRoot = "${src.name}/rust";
 
-  cargoHash = "sha256-YcNmxK/+aOI7G0tK4VN1suc7oG4Q9AsT0eBLjk4zUgE=";
+  cargoHash = "sha256-y+fmOGBsWVZRG3woMY5xa9PJgTSHDGzO8nwRVHaLxWg=";
 
   cargoBuildFlags = [
     "-p"
