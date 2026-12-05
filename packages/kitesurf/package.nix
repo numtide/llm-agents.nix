@@ -33,6 +33,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   checkFlags = map (t: "--skip=${t}") [
     # These load the engine's scene-host Wasm, which upstream builds with Bazel outside this crate.
     "font_cache::tests::duplicate_hashes_for_one_font_path_fetch_and_resolve_once"
+    "playback::tests::a_scene_streamed_before_the_navigate_reply_is_painted"
     "playback::tests::partial_replay_composites_without_a_display_and_recovers_a_lost_base"
     "playback::tests::partial_replay_preserves_full_rgba_dimensions_and_terminal_placement"
     "playback::tests::retained_replay_reports_corrupt_full_scenes"
