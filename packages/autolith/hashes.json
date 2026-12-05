@@ -1,7 +1,7 @@
 {
-  "version": "0.73.3",
-  "rev": "b729d1cdc173abc76821ad69875d14276c545259",
-  "narHash": "sha256-TLShMdiEtk1mGqLu3OtV2+uEmeCWRN6AT5Gp5R1EB2I=",
+  "version": "0.74.0",
+  "rev": "40b52efb58789883c340219a2bd8d2f96d59d984",
+  "narHash": "sha256-LD5ozfQWd5xGEUlY7BpPubq7J0p1KgSsSdgcTkWnpto=",
   "crane": {
     "rev": "bd63bf1d0a0f6dcacd7549c714a671ee63b0db6a",
     "narHash": "sha256-cN0Mgk+sQtCJcGWs9H4M0CnLRAuC4I8aCwiBTcBJs6E="
