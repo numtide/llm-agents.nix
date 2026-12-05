@@ -14,21 +14,20 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "opencode-browse";
-  version = "0.1.5";
+  version = "0.3.1";
 
   src = fetchFromGitHub {
     owner = "anomalyco";
     repo = "browse";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-BIzCe/atioMcWg+UvuXeEpijh6CHIXe5tPpR5L0JYcU=";
+    hash = "sha256-1+x9vsPeYaKLt+O5v+lwhvW1gha0F9C5V0DRrCZ/GMY=";
   };
 
   cargoRoot = "rust";
   buildAndTestSubdir = "rust";
-  cargoHash = "sha256-IDAIKwDYSnNjqS6bUV7b+vS4wjYa1UNOGChIhYK/MHA=";
+  cargoHash = "sha256-vTe7lTjFYm82V5g8HmB+7SuseCyKsRp1a9X87vHZj24=";
 
   patches = [
-    ./relay-read-unread-body.patch
     ./package-update-tests-on-arm64.patch
     ./package-update-tests-without-home.patch
   ];
@@ -36,6 +35,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoBuildFlags = [
     "-p"
     "browse"
+  ];
+
+  checkFlags = [
+    # compares browsers against divergences pinned to Chrome 148
+    "--skip=conformance_sweep"
   ];
 
   nativeBuildInputs = [ makeWrapper ];
@@ -69,7 +73,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
     version="$($out/bin/browse --version)"
     test "$version" = "${finalAttrs.version}"
-    $out/bin/browse --help | grep -F "browse lets your AI agents use your real Chrome-family browser"
+    $out/bin/browse --help | grep -F "browse lets your AI agents use your real browser"
     $out/bin/browse tools | grep -E '^  execute +'
     $out/bin/browse tools | grep -E '^  status +'
     $out/bin/browse tools | grep -E '^  tabs +'
