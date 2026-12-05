@@ -82,19 +82,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
     cp -r ${finalAttrs.passthru.ui} ui/dist
     substituteInPlace $(grep -rl '#!/bin/sh' src) \
       --replace-fail '#!/bin/sh' '#!${bash}/bin/sh'
-    substituteInPlace src/commands/up.rs \
-      --replace-fail '"sh",' '"${bash}/bin/sh",'
     # its fixed PATH has no cat in the sandbox
     substituteInPlace src/process.rs \
       --replace-fail '"/usr/bin:/bin:/run/current-system/sw/bin"' '"${coreutils}/bin:/usr/bin:/bin:/run/current-system/sw/bin"'
-    substituteInPlace src/local/opencode_signin.rs \
-      --replace-fail '"/bin/sleep"' '"${coreutils}/bin/sleep"'
-    # the test PATH has no cat, tar or python in the sandbox;
-    # the nested orx-host build must not inherit CARGO_BUILD_TARGET
+    # the test PATH has no cat, tar or python in the sandbox
     substituteInPlace tests/support/src/lib.rs \
-      --replace-fail '"/usr/bin:/bin")' '"${testPath}")' \
-      --replace-fail '{}:/usr/bin:/bin:/usr/sbin:/sbin' '{}:${testPath}' \
-      --replace-fail '.env("CARGO_PROFILE_DEV_DEBUG", "0")' '.env_remove("CARGO_BUILD_TARGET").env("CARGO_PROFILE_DEV_DEBUG", "0")'
+      --replace-fail '"/usr/bin:/bin")' '"${testPath}")'
+    substituteInPlace tests/common/home.rs \
+      --replace-fail '"/usr/bin:/bin:/usr/sbin:/sbin"' '"${testPath}"'
   '';
 
   preCheck = ''
