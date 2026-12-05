@@ -1,18 +1,18 @@
 {
-  "version": "18.19841.1",
+  "version": "18.35363.2",
   "versions": {
-    "x86_64-linux": "18.19841.1",
-    "aarch64-linux": "18.19841.1",
-    "aarch64-darwin": "18.35363.0"
+    "x86_64-linux": "18.35363.2",
+    "aarch64-linux": "18.35363.2",
+    "aarch64-darwin": "18.35363.2"
   },
   "urls": {
-    "x86_64-linux": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.19841.1_amd64.deb",
-    "aarch64-linux": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.19841.1_arm64.deb",
-    "aarch64-darwin": "https://downloads.claude.ai/releases/darwin/universal/18.35363.0/Claude-a0139420853e30026650186c4e4b89bcad9e6f90.zip"
+    "x86_64-linux": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.35363.2_amd64.deb",
+    "aarch64-linux": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.35363.2_arm64.deb",
+    "aarch64-darwin": "https://downloads.claude.ai/releases/darwin/universal/18.35363.2/Claude-46c892d3651cef29a7cebafbbdd8b13e91f4be30.zip"
   },
   "hashes": {
-    "x86_64-linux": "sha256-4oakiXFUuHA/8/+Cy6CaQM+eyKgJcGSwahXOqfTiSVk=",
-    "aarch64-linux": "sha256-3jSz6N10KBPTU7+Ef/bu4VDkeffwjBL49pkXyQnFUhs=",
-    "aarch64-darwin": "sha256-guAPOrOz2idvTuC5NHsqYNa+j7jbzfLtJqbTp7gVHgg="
+    "x86_64-linux": "sha256-Uk8SNfPVtJvNc1FWne91xXRBVdgdtPHC0FxC6U9A6kA=",
+    "aarch64-linux": "sha256-eMlL7gpKMF3Mx+rvWPdGxS8tPbljEQXjNdUJppc5Fck=",
+    "aarch64-darwin": "sha256-yhVP3MVUfyUgyaYjX7mU0vTMJZIH/L41DzGbEonrI64="
   }
 }
