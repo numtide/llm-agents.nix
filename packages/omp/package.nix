@@ -219,6 +219,11 @@ stdenv.mkDerivation {
     bun ${./normalize-embedded-client.ts} \
       packages/stats/src/embedded-client.generated.txt
 
+    # Exported sessions load this viewer from upstream's release assets and
+    # pin it by hash; the manifest is imported by the binary bundle.
+    echo "Generating export viewer..."
+    bun packages/collab-web/scripts/build-export-viewer.ts
+
     # compile-standalone.ts drives upstream's compile-binary.ts helper because
     # `bun build --compile` cannot load the required virtual-module plugin.
     # omp needs bun >= 1.4.4, which nixpkgs may lag behind.
