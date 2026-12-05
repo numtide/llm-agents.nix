@@ -3,7 +3,7 @@
   lib,
   fetchFromGitHub,
   fetchurl,
-  rustPlatform,
+  rust_1_100,
   pkg-config,
   stdenv,
   aws-lc,
@@ -24,6 +24,10 @@ let
     url = "https://raw.githubusercontent.com/BerriAI/litellm/${litellmRev}/model_prices_and_context_window.json";
     hash = "sha256-nJVcU6ybLHlK/Vl7q1YK+KY6myOyEzQIPsUiAcBp9go=";
   };
+
+  # Upstream pins Rust 1.100 and uses str::trim_suffix, which is unstable in
+  # the 1.99 that nixpkgs builds with by default.
+  inherit (rust_1_100.packages.stable) rustPlatform;
 in
 rustPlatform.buildRustPackage rec {
   pname = "ccusage";
