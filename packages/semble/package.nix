@@ -198,14 +198,14 @@ let
 in
 python3.pkgs.buildPythonApplication rec {
   pname = "semble";
-  version = "0.8.0";
+  version = "0.9.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "MinishLab";
     repo = "semble";
     tag = "v${version}";
-    hash = "sha256-v+GxdALtU+Xi/AcXZ1OlsjsvyKJm55DXGYPZabbbc1g=";
+    hash = "sha256-LRRH3I+aCRIq5qqY1NEExxqgD+Jq3k6D27h5+5x3Y4g=";
   };
 
   build-system = with python3.pkgs; [
