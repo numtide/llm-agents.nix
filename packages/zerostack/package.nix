@@ -4,6 +4,7 @@
   fetchFromGitHub,
   pkg-config,
   aws-lc,
+  cacert,
   gitMinimal,
   versionCheckHook,
 }:
@@ -40,8 +41,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "multithread"
   ];
 
-  # Worktree/session tests shell out to git.
-  nativeCheckInputs = [ gitMinimal ];
+  # Worktree/session tests shell out to git; the provider tests build
+  # reqwest clients, which load the native roots.
+  nativeCheckInputs = [
+    cacert
+    gitMinimal
+  ];
 
   # buildRustPackage exports RUST_LOG="", which EnvFilter::try_from_default_env
   # accepts as an empty filter, breaking the default "warn" filter test.
