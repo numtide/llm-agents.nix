@@ -48,6 +48,35 @@ let
     };
   };
 
+  text2date = python3Packages.buildPythonPackage rec {
+    pname = "text2date";
+    version = "0.1.3";
+    pyproject = true;
+
+    # The model weights are only in the sdist, not in the git repository.
+    src = fetchPypi {
+      inherit pname version;
+      hash = "sha256-e9kEq7kimXuJcqJv+eJ7d2uO7z2teBuQ1lJjkrDiWrs=";
+    };
+
+    build-system = [ python3Packages.hatchling ];
+
+    dependencies = with python3Packages; [
+      numpy
+      threadpoolctl
+      tzdata
+    ];
+
+    pythonImportsCheck = [ "text2date" ];
+
+    meta = with lib; {
+      description = "Finds the date ranges in a question with a small numpy model";
+      homepage = "https://github.com/hindsightai/text2date";
+      license = licenses.mit;
+      maintainers = with flake.lib.maintainers; [ wanderer ];
+    };
+  };
+
   github-copilot-sdk = python3Packages.buildPythonPackage rec {
     pname = "github-copilot-sdk";
     version = "1.0.13";
@@ -81,13 +110,13 @@ let
 in
 python3Packages.buildPythonApplication rec {
   pname = "hindsight";
-  version = "1.3.0";
+  version = "1.3.1";
 
   src = fetchFromGitHub {
     owner = "vectorize-io";
     repo = "hindsight";
     tag = "v${version}";
-    hash = "sha256-a02cE7GOXHuu57XBRFl9Oq5KIW0+/9dm8wo9EmY3pVw=";
+    hash = "sha256-8sRDvbhM2fR+OVvSm8r4EQoRcfEubZNUMAEXiXzWcaQ=";
   };
 
   sourceRoot = "${src.name}/hindsight-api-slim";
@@ -150,6 +179,7 @@ python3Packages.buildPythonApplication rec {
       github-copilot-sdk
       croniter
       numpy
+      text2date
     ]
     ++ fastapi.optional-dependencies.standard
     ++ lib.concatMap (extra: markitdown.optional-dependencies.${extra}) [
