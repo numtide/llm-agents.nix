@@ -17,17 +17,17 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "goose-cli";
-  version = "1.61.1";
+  version = "1.62.0";
 
   src = fetchFromGitHub {
     # Upstream moved from block/goose to aaif-goose/goose.
     owner = "aaif-goose";
     repo = "goose";
     tag = "v${version}";
-    hash = "sha256-Sxfq4fw/HiCCVWwomAeB9UW5wtYFGUFF1hp0x8cdKYY=";
+    hash = "sha256-of4C5l3j94lv4WUS5tXt2wT+Tqr/aVJN9+o/ImI4z/M=";
   };
 
-  cargoHash = "sha256-Ss6SBPMpQw3wnhHb8bbWm530UsbrGRAzLlKd3jAKMmg=";
+  cargoHash = "sha256-9mFVplIz6tWhDupRfULdPZrkC3i41HwMxLYTdrc36C4=";
 
   nativeBuildInputs = [
     pkg-config
