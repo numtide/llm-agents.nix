@@ -78,14 +78,16 @@ index 31670c3..b1841c5 100644
      let releases = root.join("releases");
      std::fs::create_dir_all(&releases)?;
      let stage = tempfile::Builder::new()
-@@ -323,6 +337,7 @@ async fn prepare_from_package(
+@@ -323,7 +337,8 @@ async fn prepare_from_package(
          name = format!("local-{alternate}-{target}");
          release = releases.join(&name);
      }
 +    }
-     if !installed {
+-    if !installed {
++    if !installed || (mode == InstallMode::Missing && stale_nix_link) {
          if mode == InstallMode::Replace {
              crate::update_policy::ensure_allowed(daemon).await?;
+         }
 @@ -368,6 +383,8 @@ async fn prepare_from_package(
      }
      #[cfg(windows)]
