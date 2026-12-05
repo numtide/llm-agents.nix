@@ -7,6 +7,7 @@ commands::up::api_v2::tests::dashboard_connect_clears_the_engine_breaker_and_res
 commands::up_remote::tests::an_attachment_keeps_the_hosts_alphaxiv_token_current
 compute_cli::slurm_supervisor_survives_connection_and_accounting_loss
 compute_cli::ssh_supervisor_survives_proxy_output_without_skipping_logs
+engine::adapters::api_tests::each_provider_replays_signal_rows_and_spend_without_double_counting
 engine::adapters::api_tests::hf_logs_reopen_a_stream_sending_only_keep_alives_and_survive_a_failed_reopen
 engine::adapters::api_tests::k8s_a_forbidden_deadline_patch_fails_the_run_and_frees_the_job
 engine::adapters::api_tests::k8s_pull_errors_that_may_have_cleared_keep_the_run_queued
@@ -34,6 +35,8 @@ interactive_key_counts_one_batch_probe_and_askpass_unlocks_it
 jobs::managed_env::tests::ensure_falls_back_to_uv_without_ensurepip
 jobs::managed_env::tests::ensure_without_ensurepip_or_uv_names_both_fixes
 jobs::rental::tests::remote_launch_survives_exec_cleanup_without_waiting_for_the_supervisor
+jobs::ssh::cleanup::tests::remote_cleanup_reclaims_abandoned_signal_config_writes
+jobs::ssh::cleanup::tests::remote_cleanup_reports_a_run_directory_removal_failure
 jobs::ssh::container::tests::engine_run_sh_runs_the_payload_inside_the_container_with_its_source
 jobs::ssh::tests::host_cancel_escalates_to_kill_when_the_leader_is_gone
 jobs::ssh::tests::host_probe_waits_for_live_group_members
