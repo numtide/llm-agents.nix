@@ -72,6 +72,9 @@ buildGo127Module rec {
           # mcp-proxy polls stdin with no requested events; darwin then never
           # reports POLLHUP, so EOF behind backpressure goes unnoticed
           "TestMCPProxyEOFWithInputBackpressure"
+          # sleep is the coreutils multicall binary, so tmux reports "coreutils"
+          "TestDashboardHostLifecycle_RealTmux"
+          "TestSessionFork_TheForkRecordsItsLaunchedTool" # no pi socket export in the darwin sandbox
         ]
         ++ lib.optionals stdenv.hostPlatform.isLinux [
           # the fake vault runs under the hardcoded PATH /usr/local/bin:/usr/bin:/bin,
