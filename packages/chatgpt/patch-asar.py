@@ -24,30 +24,26 @@ SKIP_PROCESS_REPORT = (
 
 # The app copies bundled plugins to ~/.codex with fs.cp, which preserves the
 # store's read-only modes, and then fails to rewrite manifests there. `exec` is
-# the promisified execFile helper from the darwin `ditto` branch; hoisting
-# `platform` into a local and GNU `cp -T` stay inside the byte budget. The local
-# must not shadow `r` or `n`, which the rest of the function uses.
+# the promisified execFile helper from the darwin `ditto` branch; dropping
+# `void`, GNU `cp -T` and `+w` for `u+w` stay inside the byte budget.
 COPY_PLUGINS_WRITABLE = re.compile(
-    rb"(?P<fn>async function(?: [\w$]+)?\(e,t\)\{)"
-    rb'if\("darwin"===(?P<plat>[\w$]+\(\)\.platform)\)'
-    rb'(?P<ditto>return void await (?P<exec>[\w$]+)\("/usr/bin/ditto",\["--noqtn",e,t\]\);)'
-    rb'if\("win32"!==(?P=plat)\)'
-    rb"return void await [\w$]+\(\)\.cp\(e,t,\{recursive:!0,verbatimSymlinks:!0\}\);"
+    rb"(?P<head>async function(?: [\w$]+)?\(e,t\)\{"
+    rb'if\("darwin"===(?P<plat>[\w$]+\(\)\.platform)\)\{'
+    rb'let [\w$]+=\(\)=>(?P<exec>[\w$]+)\("/usr/bin/ditto",\["--noqtn",e,t\]\);'
+    rb"try\{.{0,200}?\}return\}"
+    rb'if\("win32"!==(?P=plat)\)return )'
+    rb"void await [\w$]+\(\)\.cp\(e,t,\{recursive:!0,verbatimSymlinks:!0\}\);"
 )
 
 
 def _copy_writable(m: re.Match[bytes]) -> bytes:
     return (
-        m["fn"]
-        + b"let o="
-        + m["plat"]
-        + b';if("darwin"===o)'
-        + m["ditto"]
-        + b'if("win32"!==o)return await '
+        m["head"]
+        + b"await "
         + m["exec"]
         + b'("cp",["-rT",e,t]),await '
         + m["exec"]
-        + b'("chmod",["-R","u+w",t]);'
+        + b'("chmod",["-R","+w",t]);'
     )
 
 
