@@ -17,6 +17,7 @@
   gawk,
   git,
   gnused,
+  cargoDefaultProfileHook,
   versionCheckHook,
   versionCheckHomeHook,
 }:
@@ -82,6 +83,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   '';
 
   nativeBuildInputs = [
+    cargoDefaultProfileHook
     installShellFiles
     makeBinaryWrapper
     pkg-config

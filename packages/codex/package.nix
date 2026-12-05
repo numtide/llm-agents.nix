@@ -21,6 +21,7 @@
   callPackage,
   mkRustyV8Archive ? callPackage ../../lib/rusty-v8.nix { },
   buildRustPackageCached,
+  cargoDefaultProfileHook,
   versionData ? builtins.fromJSON (builtins.readFile ./hashes.json),
   version ? versionData.version,
   hash ? versionData.hash,
@@ -32,15 +33,8 @@
     cargoHash = versionData.cargoHash;
   },
   preBuild ? ''
-    # Upstream's ThinLTO + codegen-units=4 make late-stage rustc peak at
-    # ~12 GiB and the whole build crawl; fall back to cargo defaults like
-    # nixpkgs does. Line tables for codex-core/codex-tui add more memory
-    # and the aarch64 builders OOM-kill rustc when many big crates compile
-    # in parallel, so drop debuginfo and cap cargo's job count.
-    substituteInPlace Cargo.toml \
-      --replace-fail 'lto = "thin"' "" \
-      --replace-fail 'codegen-units = 4' "" \
-      --replace-fail 'debug = "line-tables-only"' 'debug = "none"'
+    # The aarch64 builders OOM-kill rustc when many big crates compile in
+    # parallel, so cap cargo's job count.
     if [ "$NIX_BUILD_CORES" -gt 8 ]; then
       export NIX_BUILD_CORES=8
     fi
@@ -121,6 +115,7 @@ buildRustPackageCached (
     ];
 
     nativeBuildInputs = [
+      cargoDefaultProfileHook
       installShellFiles
       pkg-config
       rust-bindgen
@@ -145,6 +140,9 @@ buildRustPackageCached (
       LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
       RUSTONIG_SYSTEM_LIBONIG = "1";
       ZSTD_SYS_USE_PKG_CONFIG = "1";
+      # Line tables for codex-core/codex-tui push late-stage rustc towards
+      # its ~12 GiB peak.
+      CARGO_PROFILE_RELEASE_DEBUG = "none";
     }
     // lib.optionalAttrs (librusty_v8 ? srcBinding) {
       # rusty_v8 >= 150 include!s this instead of running bindgen.
