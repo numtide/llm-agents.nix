@@ -7,6 +7,7 @@
   openssl,
   sqlite,
   zstd,
+  cargoDefaultProfileHook,
   versionCheckHook,
 }:
 
@@ -25,15 +26,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   env = {
     OPENSSL_NO_VENDOR = 1;
-    # Upstream's fat LTO with codegen-units=1 is a single-threaded link that
-    # exceeds the aarch64 builder's 1200s timeout.
-    CARGO_PROFILE_RELEASE_LTO = "off";
-    CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
     LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
     ZSTD_SYS_USE_PKG_CONFIG = "1";
   };
 
-  nativeBuildInputs = [ pkg-config ];
+  nativeBuildInputs = [
+    cargoDefaultProfileHook
+    pkg-config
+  ];
   buildInputs = [
     openssl
     sqlite

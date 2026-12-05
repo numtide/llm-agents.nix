@@ -12,6 +12,7 @@
   openssl,
   sqlite,
   zstd,
+  cargoDefaultProfileHook,
   versionCheckHook,
   versionCheckHomeHook,
 }:
@@ -37,6 +38,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoHash = "sha256-dPmhZ/uClLPtZt9JlFlgrYukR2Szllucv6jITUtjXJQ=";
 
   nativeBuildInputs = [
+    cargoDefaultProfileHook
     cmake
     pkg-config
   ];
@@ -51,11 +53,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # aws-lc-sys can find it through pkg-config.
   ++ lib.optionals awsLcPrefixed [ aws-lc ];
 
-  # Upstream's fat LTO with codegen-units=1 is a single-threaded link that
-  # exceeds the aarch64 builder's 1200s timeout.
   env = {
-    CARGO_PROFILE_RELEASE_LTO = "off";
-    CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
     LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
     OPENSSL_NO_VENDOR = "1";
     ZSTD_SYS_USE_PKG_CONFIG = "1";
