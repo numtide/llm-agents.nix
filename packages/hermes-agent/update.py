@@ -5,6 +5,7 @@ satisfies the agent's pyproject constraint, since upstream raises the lower
 bound regularly.
 """
 
+import json
 import re
 import subprocess
 import sys
@@ -31,6 +32,7 @@ STABLE_VERSION_RE = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
 # Calendar tags (v2026.M.D) outrank semver, so require a short major.
 AGENT_TAG_RE = r"v\d{1,3}\.\d+\.\d+"
 PACKAGE_NIX = Path(__file__).parent / "unwrapped.nix"
+PNPM_PIN = Path(__file__).parent / "pnpm-pin.json"
 
 
 NEMO_RELAY_REQ_RE = re.compile(r"nemo-relay\s*([<>=!,.\d\s]+)")
@@ -122,6 +124,12 @@ def main() -> None:
     print(f"Current: {current}, Latest stable: {latest}")
 
     if should_update(current, latest):
+        # The candidate's lockfile must be fetched with its matching pnpm.
+        lock_url = f"https://raw.githubusercontent.com/{OWNER}/{REPO}/v{latest}/pm/lock.json"
+        lock = json.loads(fetch_text(lock_url))
+        PNPM_PIN.write_text(
+            json.dumps(lock["packages"]["pnpm"], indent=2, sort_keys=True) + "\n"
+        )
         subprocess.run(
             [
                 "nix-update",
