@@ -39,6 +39,11 @@ inputs."nixpkgs".lib.extend (
         githubId = 99616188;
         name = "vshulcz";
       };
+      akshatagarwl = {
+        github = "akshatagarwl";
+        githubId = 51334444;
+        name = "Akshat Agarwal";
+      };
       ak2k = {
         github = "ak2k";
         githubId = 19240940;
