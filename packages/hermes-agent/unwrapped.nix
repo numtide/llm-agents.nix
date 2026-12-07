@@ -604,6 +604,7 @@ python3.pkgs.buildPythonApplication {
     # nixpkgs moved past upstream's == pins
     "croniter"
     "exa-py"
+    "firecrawl-anydoc"
     "markdown"
     "pillow"
     "prompt_toolkit"
