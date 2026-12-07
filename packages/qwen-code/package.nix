@@ -19,13 +19,13 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "qwen-code";
-  version = "0.29.4";
+  version = "0.29.5";
 
   src = fetchFromGitHub {
     owner = "QwenLM";
     repo = "qwen-code";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-HaAK8poF1mAh5hnAcdkBDCNX3x4vVv2kXFbxIYAxKeU=";
+    hash = "sha256-inW5hBeQ+OchQF3gQKbAo4fRu2K7vWGYflhs7dwYfNQ=";
   };
 
   npmDeps = null;
@@ -33,7 +33,7 @@ buildNpmPackage (finalAttrs: {
     inherit (finalAttrs) pname version src;
     pnpm = pnpm_11;
     fetcherVersion = 4;
-    hash = "sha256-9PNegyUykB4E2Gd6nzz7JIDKC8Pq3RKIrScUgqH29zw=";
+    hash = "sha256-RC+NaY7ok3asLGQeznn6SBiwwcWgUf0UVz5+MGllKyw=";
   };
   npmConfigHook = pnpmConfigHook;
   dontNpmPrune = true;
