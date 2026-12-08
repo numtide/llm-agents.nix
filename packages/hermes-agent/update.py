@@ -125,7 +125,9 @@ def main() -> None:
 
     if should_update(current, latest):
         # The candidate's lockfile must be fetched with its matching pnpm.
-        lock_url = f"https://raw.githubusercontent.com/{OWNER}/{REPO}/v{latest}/pm/lock.json"
+        lock_url = (
+            f"https://raw.githubusercontent.com/{OWNER}/{REPO}/v{latest}/pm/lock.json"
+        )
         lock = json.loads(fetch_text(lock_url))
         PNPM_PIN.write_text(
             json.dumps(lock["packages"]["pnpm"], indent=2, sort_keys=True) + "\n"

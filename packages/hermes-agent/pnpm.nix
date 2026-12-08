@@ -2,7 +2,7 @@
   lib,
   stdenv,
   fetchurl,
-  autoPatchelfHook,
+  formatelf,
   nodejs-slim,
 }:
 let
@@ -17,7 +17,8 @@ let
   system = stdenv.hostPlatform.system;
   target = platforms.${system} or (throw "Hermes pnpm has no binary for ${system}");
   artifacts = pin.artifacts.${target};
-  fetchArtifact = prefix:
+  fetchArtifact =
+    prefix:
     fetchurl (
       lib.findSingle (artifact: lib.hasPrefix prefix artifact.url)
         (throw "Hermes pnpm pin is missing ${prefix} for ${target}")
@@ -32,7 +33,7 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchArtifact "https://registry.npmjs.org/@pnpm/exe.${target}/";
   launcher = fetchArtifact "https://registry.npmjs.org/pnpm/";
 
-  nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [ autoPatchelfHook ];
+  nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [ formatelf ];
   buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ stdenv.cc.cc.lib ];
 
   dontConfigure = true;
