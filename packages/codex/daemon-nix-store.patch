@@ -1,8 +1,22 @@
 diff --git a/app-server-daemon/src/prepare_install.rs b/app-server-daemon/src/prepare_install.rs
-index 31670c3..e2a3133 100644
+index 31670c3..b1841c5 100644
 --- a/app-server-daemon/src/prepare_install.rs
 +++ b/app-server-daemon/src/prepare_install.rs
-@@ -79,6 +79,8 @@ pub async fn update_from_cli(
+@@ -2,6 +2,8 @@
+ //! existing selections; explicit replacements migrate to dedicated packages and stay pinned.
+ //! WinGet sources are verified in their original layout before staging a canonical daemon package.
+ 
++#![allow(unused)]
++
+ use std::collections::BTreeMap;
+ use std::path::Path;
+ use std::path::PathBuf;
+@@ -75,10 +77,12 @@ pub async fn update_from_cli(
+             .ok()
+             .map(|info| info.app_server_version),
+         managed_codex_path,
+-        message: "The CLI package is selected and pinned. Run `codex app-server daemon update` to return to production updates.".to_string(),
++        message: "The CLI package is selected and pinned. Update it through Nix.".to_string(),
      }))
  }
  
@@ -11,20 +25,45 @@ index 31670c3..e2a3133 100644
  #[derive(Clone, Copy, PartialEq, Eq)]
  enum InstallMode {
      Missing,
-@@ -111,6 +113,13 @@ async fn prepare_from_package(
+@@ -104,6 +108,11 @@ async fn prepare_from_package(
+         daemon.managed_codex_bin.starts_with(&previous_root),
+         "daemon package location changed; retry the command"
+     );
++    // Nix: an earlier store build stays selected until this one replaces it
++    // below, so a start that fails keeps the old selection.
++    let stale_nix_link = std::fs::read_link(root.join("current")).is_ok_and(|target| {
++        target.starts_with("@storeDir@") && target != Path::new(NIX_PACKAGE)
++    });
+     if mode == InstallMode::Missing {
+         if previous_root != root
+             || daemon.running_backend_instance(settings).await?.is_some()
+@@ -111,7 +120,7 @@ async fn prepare_from_package(
          {
              return Ok(true);
          }
-+        // Nix: no daemon is running, so drop a link to another or a
-+        // garbage-collected build and select this one below.
-+        if std::fs::read_link(root.join("current")).is_ok_and(|target| {
-+            target.starts_with("@storeDir@") && target != Path::new(NIX_PACKAGE)
-+        }) {
-+            std::fs::remove_file(root.join("current"))?;
-+        }
-         if !matches!(root.join("current").symlink_metadata(), Err(error) if error.kind() == std::io::ErrorKind::NotFound)
+-        if !matches!(root.join("current").symlink_metadata(), Err(error) if error.kind() == std::io::ErrorKind::NotFound)
++        if !stale_nix_link && !matches!(root.join("current").symlink_metadata(), Err(error) if error.kind() == std::io::ErrorKind::NotFound)
          {
              daemon.ensure_managed_codex_bin()?;
+             return Ok(true);
+@@ -152,7 +161,7 @@ async fn prepare_from_package(
+         }
+     }
+     anyhow::ensure!(
+-        mode == InstallMode::Replace || (previous_link.is_none() && !installed),
++        mode == InstallMode::Replace || stale_nix_link || (previous_link.is_none() && !installed),
+         "daemon selection changed; retry the command"
+     );
+     let source = source.context(
+@@ -224,7 +233,7 @@ async fn prepare_from_package(
+         managed_install::package_root(home) == previous_root,
+         "daemon package location changed; retry the command"
+     );
+-    if mode == InstallMode::Missing && managed_install::managed_codex_bin(home).is_file() {
++    if mode == InstallMode::Missing && !stale_nix_link && managed_install::managed_codex_bin(home).is_file() {
+         return Ok(true);
+     }
+     anyhow::ensure!(
 @@ -237,7 +246,12 @@ async fn prepare_from_package(
          "daemon running state changed while awaiting confirmation; retry the command"
      );
@@ -39,7 +78,26 @@ index 31670c3..e2a3133 100644
      let releases = root.join("releases");
      std::fs::create_dir_all(&releases)?;
      let stage = tempfile::Builder::new()
-@@ -384,6 +398,7 @@ async fn prepare_from_package(
+@@ -323,7 +337,8 @@ async fn prepare_from_package(
+         name = format!("local-{alternate}-{target}");
+         release = releases.join(&name);
+     }
++    }
+-    if !installed {
++    if !installed || (mode == InstallMode::Missing && stale_nix_link) {
+         if mode == InstallMode::Replace {
+             crate::update_policy::ensure_allowed(daemon).await?;
+         }
+@@ -368,6 +383,8 @@ async fn prepare_from_package(
+     }
+     #[cfg(windows)]
+     windows::validate_selection(&root)?;
++    #[cfg(any())]
++    {
+     if release.try_exists()? {
+         anyhow::ensure!(
+             !release.symlink_metadata()?.file_type().is_symlink()
+@@ -384,6 +401,7 @@ async fn prepare_from_package(
          #[cfg(not(windows))]
          std::fs::rename(stage.path(), &release)?;
      }
@@ -47,7 +105,7 @@ index 31670c3..e2a3133 100644
      let release = release.canonicalize()?;
      let standalone = home.join("packages/standalone");
      let canonical_source = source.canonicalize()?;
-@@ -458,6 +473,15 @@ async fn prepare_from_package(
+@@ -458,6 +476,15 @@ async fn prepare_from_package(
              let link = temporary.path().join("current");
              std::os::unix::fs::symlink(&release, &link)?;
              std::fs::rename(link, root.join("current"))?;
@@ -63,3 +121,29 @@ index 31670c3..e2a3133 100644
          }
          #[cfg(windows)]
          windows::select_release(&root, &release)?;
+diff --git a/cli/src/daemon_install.rs b/cli/src/daemon_install.rs
+index cf1b450..e01860c 100644
+--- a/cli/src/daemon_install.rs
++++ b/cli/src/daemon_install.rs
+@@ -23,7 +23,7 @@ pub(crate) fn confirm_install(request: &InstallRequest, yes: bool) -> Result<boo
+ 
+ fn describe_install(request: &InstallRequest) -> String {
+     let mut message = format!(
+-        "Replace installed daemon version {} with CLI version {} from {}.\nThe daemon package will be installed in {}.\nThe selected package will be pinned. Run `codex app-server daemon update` to return to production updates.",
++        "Replace installed daemon version {} with CLI version {} from {}.\nThe daemon package will be installed in {}.\nThe selected package will be pinned. Update it through Nix.",
+         request.installed_version.as_deref().unwrap_or("unknown"),
+         request.version,
+         request.source.display(),
+diff --git a/cli/src/daemon_install_tests.rs b/cli/src/daemon_install_tests.rs
+index 700c237..184d392 100644
+--- a/cli/src/daemon_install_tests.rs
++++ b/cli/src/daemon_install_tests.rs
+@@ -12,7 +12,7 @@ fn running_daemon_replacement_prompt() {
+     insta::assert_snapshot!(describe_install(&request), @r"
+     Replace installed daemon version 0.152.0 with CLI version 0.0.0 from /cli/package.
+     The daemon package will be installed in /home/packages/app-server-daemon.
+-    The selected package will be pinned. Run `codex app-server daemon update` to return to production updates.
++    The selected package will be pinned. Update it through Nix.
+     The running daemon will restart; active or queued work may be interrupted.
+     ");
+ }
