@@ -285,7 +285,7 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 - **Source**: binary
 - **License**: unfree
-- **Homepage**: https://x.ai
+- **Homepage**: https://grok.com/product/build
 - **Usage**: `nix run github:numtide/llm-agents.nix#grok -- --help`
 - **Nix**: [packages/grok/package.nix](packages/grok/package.nix)
 

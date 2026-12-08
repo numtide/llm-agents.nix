@@ -5,7 +5,6 @@
   stdenv,
   platformSource,
   makeWrapper,
-  wrapBuddy,
   versionCheckHook,
   versionCheckHomeHook,
   codesignCheckHook,
@@ -21,7 +20,7 @@ let
       aarch64-linux = "linux-aarch64";
       aarch64-darwin = "macos-aarch64";
     };
-    urlTemplate = "https://storage.googleapis.com/grok-build-public-artifacts/cli/grok-{version}-{platform}";
+    urlTemplate = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-{version}-{platform}";
   };
   inherit (source) version;
   teamId = "5Y6N3AJ54S";
@@ -33,12 +32,7 @@ stdenv.mkDerivation {
 
   dontUnpack = true;
 
-  nativeBuildInputs = [
-    makeWrapper
-  ]
-  ++ lib.optionals stdenv.hostPlatform.isLinux [
-    wrapBuddy
-  ];
+  nativeBuildInputs = [ makeWrapper ];
 
   dontStrip = true;
 
@@ -57,6 +51,11 @@ stdenv.mkDerivation {
       --argv0 agent \
       --set GROK_DISABLE_AUTOUPDATER 1
 
+    # The unified build replaces the Cursor CLI and answers to its name too.
+    makeWrapper $out/libexec/grok/grok $out/libexec/grok/cursor-agent-launcher \
+      --argv0 cursor-agent \
+      --set GROK_DISABLE_AUTOUPDATER 1
+
     # bin → launcher on all platforms. A former Linux-only bubblewrap shim
     # faked /bin/{bash,zsh} for older Grok builds that hardcoded those paths
     # (#4912 / #4913). Current Grok resolves the shell via $SHELL / PATH, and
@@ -65,6 +64,7 @@ stdenv.mkDerivation {
     install -d $out/bin
     ln -s $out/libexec/grok/grok-launcher $out/bin/grok
     ln -s $out/libexec/grok/agent-launcher $out/bin/agent
+    ln -s $out/libexec/grok/cursor-agent-launcher $out/bin/cursor-agent
 
     runHook postInstall
   '';
@@ -80,8 +80,10 @@ stdenv.mkDerivation {
   postInstallCheck = ''
     grep -q GROK_DISABLE_AUTOUPDATER $out/libexec/grok/grok-launcher
     grep -q GROK_DISABLE_AUTOUPDATER $out/libexec/grok/agent-launcher
+    grep -q GROK_DISABLE_AUTOUPDATER $out/libexec/grok/cursor-agent-launcher
     $out/bin/grok --no-auto-update --version
     $out/bin/agent --no-auto-update --version
+    $out/bin/cursor-agent --no-auto-update --version
   '';
 
   passthru.category = "AI Coding Agents";
@@ -95,15 +97,15 @@ stdenv.mkDerivation {
     // {
       versionSource = {
         type = "text";
-        url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/stable";
+        url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/latest";
       };
     }
   );
 
   meta = with lib; {
     description = "Grok Build, xAI's agentic coding tool";
-    homepage = "https://x.ai";
-    changelog = "https://x.ai";
+    homepage = "https://grok.com/product/build";
+    changelog = "https://grok.com/product/build/changelog";
     license = flake.lib.licenses.unfree;
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
     maintainers = with maintainers; [ ryoppippi ];
