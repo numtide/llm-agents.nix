@@ -12,19 +12,19 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "cc-switch-cli";
-  version = "5.11.4";
+  version = "5.12.0";
 
   src = fetchFromGitHub {
     owner = "SaladDay";
     repo = "cc-switch-cli";
     tag = "v${version}";
-    hash = "sha256-qrkvHhvKLQVkCfcwsHr/IPPXL9Jp7fFjR6oel65K/Do=";
+    hash = "sha256-ozJX+Nm8hFka+PuJ50odmUGylA4sDIbnlNrayNUHUBc=";
   };
 
   cargoRoot = "src-tauri";
   buildAndTestSubdir = "src-tauri";
 
-  cargoHash = "sha256-2shi1FVCTmVY/9oJuXWj9QX/ATGG9Fs4T1TmNLMgb8o=";
+  cargoHash = "sha256-ebgjIWeQhJMZgh9mFw6M0j+HOudovSSXqJn8D+Cn5/w=";
 
   nativeBuildInputs = [ pkg-config ];
 
