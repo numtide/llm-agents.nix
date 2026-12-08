@@ -949,6 +949,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>claude-history</strong> - Fuzzy-search Claude Code conversation history from the terminal</summary>
+
+- **Source**: source
+- **License**: MIT
+- **Homepage**: https://github.com/raine/claude-history
+- **Usage**: `nix run github:numtide/llm-agents.nix#claude-history -- --help`
+- **Nix**: [packages/claude-history/package.nix](packages/claude-history/package.nix)
+
+</details>
+<details>
 <summary><strong>clauth</strong> - Claude Code multi-account manager and usage monitor (CLI, TUI and MCP cross-account delegation)</summary>
 
 - **Source**: source
