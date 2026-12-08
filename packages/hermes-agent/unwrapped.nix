@@ -286,13 +286,15 @@ let
     pnpmDeps = fetchPnpmDeps {
       pname = "hermes-frontend";
       inherit src pnpm;
-      fetcherVersion = 4;
-      hash = "sha256-8JPO+5OnNHoz6gW6bgaCWo59i1wy2sqFY2yQoRudU/k=";
+      # Do not archive the materialized virtual store and its local bin shims.
+      fetcherVersion = 5;
+      hash = "sha256-7tRJBM8xn/wFlDhKu9taq4rEtWp2Gv2RQa6mkdhOr3w=";
       prePnpmInstall = ''
         export PATH=${nodejs_26}/bin:$PATH
         export NIX_NPM_REGISTRY="''${NIX_NPM_REGISTRY:-https://registry.npmjs.org/}"
       '';
     };
+    passthru = { inherit pnpm; };
     env = {
       ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
       NIX_NPM_REGISTRY = "https://registry.npmjs.org/";
