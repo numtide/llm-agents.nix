@@ -1,8 +1,0 @@
-{
-  "version": "2026.12.15-99da7c2",
-  "hashes": {
-    "aarch64-darwin": "sha256-0rOhWHdv8ygXZyzOKOUWv5oNDlicfuN+k/9cfPbxqd0=",
-    "x86_64-linux": "sha256-r2d3DOiOIL2Scaz59y8rc0qoobTS07VXaRNYztHEY0M=",
-    "aarch64-linux": "sha256-mgBG7PEmmz9Y4iVKwjKfJpTkDG7MGClDRZfwv4vzfDw="
-  }
-}
