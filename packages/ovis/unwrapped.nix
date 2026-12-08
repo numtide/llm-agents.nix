@@ -90,6 +90,8 @@ stdenv.mkDerivation {
     runHook preInstall
     mkdir -p $out/share/ovis/bin
     cp -r server shared dist node_modules package.json $out/share/ovis/
+    # server/approvals/cmd.ts imports these as text.
+    install -Dm644 -t $out/share/ovis/integrations integrations/cmd-chat.ts integrations/cmd-session.ts
     # For pi's and GJC's extension directories; the server itself never loads them.
     install -Dm644 $HOME/.pi/agent/extensions/herdr-web-ui.js $out/share/ovis/integrations/pi/herdr-web-ui.js
     install -Dm644 $HOME/.gjc/agent/extensions/herdr-web-ui.js $out/share/ovis/integrations/gjc/herdr-web-ui.js
