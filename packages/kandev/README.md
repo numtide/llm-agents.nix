@@ -22,7 +22,6 @@ kandev.override {
   copilotSupport = true;
   hermesSupport = true;
   ampSupport = true;
-  cursorSupport = true;
   droidSupport = true;
   grokSupport = true;
   kilocodeSupport = true;

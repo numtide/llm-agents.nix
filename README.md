@@ -190,16 +190,6 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
-<summary><strong>cursor-agent</strong> - Cursor Agent - CLI tool for Cursor AI code editor</summary>
-
-- **Source**: binary
-- **License**: unfree
-- **Homepage**: https://cursor.com/
-- **Usage**: `nix run github:numtide/llm-agents.nix#cursor-agent -- --help`
-- **Nix**: [packages/cursor-agent/package.nix](packages/cursor-agent/package.nix)
-
-</details>
-<details>
 <summary><strong>droid</strong> - Factory AI's Droid - AI-powered development agent for your terminal</summary>
 
 - **Source**: binary

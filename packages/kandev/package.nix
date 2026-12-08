@@ -19,7 +19,6 @@
   copilot-cli,
   hermes-agent,
   amp,
-  cursor-agent,
   droid,
   grok,
   kilocode-cli,
@@ -35,7 +34,6 @@
   copilotSupport ? false,
   hermesSupport ? false,
   ampSupport ? false,
-  cursorSupport ? false,
   droidSupport ? false,
   grokSupport ? false,
   kilocodeSupport ? false,
@@ -80,7 +78,6 @@ let
     ++ lib.optional copilotSupport copilot-cli
     ++ lib.optional hermesSupport hermes-agent
     ++ lib.optional ampSupport amp
-    ++ lib.optional cursorSupport cursor-agent
     ++ lib.optional droidSupport droid
     ++ lib.optional grokSupport grok
     ++ lib.optional kilocodeSupport kilocode-cli
@@ -103,7 +100,6 @@ let
   ++ lib.optional copilotSupport "copilot"
   ++ lib.optional hermesSupport "hermes"
   ++ lib.optional ampSupport "amp"
-  ++ lib.optional cursorSupport "cursor-agent"
   ++ lib.optional droidSupport "droid"
   ++ lib.optional grokSupport "grok"
   ++ lib.optional kilocodeSupport "kilocode"
@@ -340,7 +336,6 @@ buildGoModule (_finalAttrs: {
         copilotSupport
         hermesSupport
         ampSupport
-        cursorSupport
         droidSupport
         grokSupport
         kilocodeSupport
