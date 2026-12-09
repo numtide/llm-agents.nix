@@ -33,7 +33,7 @@
 
 let
   pname = "t3code";
-  version = "0.1.14";
+  version = "0.1.15";
   # Upstream's lockfile has a direct `catalog:` dependency that a version-selector
   # override also covers (`"undici@^8": "catalog:"`). Only pnpm 11.28.12+ and
   # 12.20.0+ apply such overrides to catalog dependencies (pnpm/pnpm#17922), so
@@ -50,7 +50,7 @@ let
     owner = "pingdotgg";
     repo = "t3code";
     tag = "v${version}";
-    hash = "sha256-sR8dtnMN4GgSDIxpHf184n5LmclPPLGXsw+twSI/IlE=";
+    hash = "sha256-Xuey54cYbOaXg3RCbqgC+3+DKx/f56zhJ5CGxtPRR+I=";
   };
 
   # The web build's third-party-licenses vite plugin downloads SPDX license
@@ -169,7 +169,7 @@ stdenv.mkDerivation {
       pnpmWorkspaces
       ;
     fetcherVersion = 4;
-    hash = "sha256-K7j5WuvXwTOWtK1o17e1Eh540BZtIm/8tvA8g1FHDnM=";
+    hash = "sha256-DS+bEMG64ETE8oJPLJbD2OcPMnK7KK59sN8Z+CsEJt0=";
   };
 
   nativeBuildInputs = [
