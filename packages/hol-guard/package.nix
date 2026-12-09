@@ -8,7 +8,7 @@
 
 python3.pkgs.buildPythonApplication rec {
   pname = "hol-guard";
-  version = "3.61.0";
+  version = "3.62.0";
   format = "wheel";
 
   # PyPI stopped shipping an sdist with 3.41.0; use the pure-Python wheel.
@@ -17,7 +17,7 @@ python3.pkgs.buildPythonApplication rec {
     inherit version format;
     dist = "py3";
     python = "py3";
-    hash = "sha256-hW9iyXoSowv/1px8dvEbW9x1FsWLceKVNbunZHVbz7U=";
+    hash = "sha256-rt7oKnXShKs1zaFHsgIXdQRw+uvcOO8m+h7ydo1Ope0=";
   };
 
   dependencies = with python3.pkgs; [
