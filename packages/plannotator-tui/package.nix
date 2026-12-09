@@ -11,16 +11,16 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "plannotator-tui";
-  version = "0.21.0";
+  version = "0.21.1";
 
   src = fetchFromGitHub {
     owner = "plannotator";
     repo = "plannotator-tui";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-f9Qba/M90ohheJv7WDR8lUlYqSuKdZyMEyQlFUqkcro=";
+    hash = "sha256-YsHtxpg1KRNYwEqdu9NNfXpj2Jq0l7CMDljyjeRlecc=";
   };
 
-  cargoHash = "sha256-VXSP2+i/SKTAYPELRfcyDNuaSJWCNuhTPEnHefZrijY=";
+  cargoHash = "sha256-Rqj+Im+3rniCUJFbS+fJRiL86EsNY1Wp5FyQR2YYzJ0=";
 
   nativeBuildInputs = [ pkg-config ];
 
