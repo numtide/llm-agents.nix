@@ -4,6 +4,7 @@
   stdenv,
   fetchFromGitHub,
   fetchPnpmDeps,
+  fetchurl,
   pnpm_11,
   pnpmConfigHook,
   pnpmBuildHook,
@@ -33,7 +34,17 @@
 let
   pname = "t3code";
   version = "0.1.14";
-  pnpm = pnpm_11;
+  # Upstream's lockfile has a direct `catalog:` dependency that a version-selector
+  # override also covers (`"undici@^8": "catalog:"`). Only pnpm 11.28.12+ and
+  # 12.20.0+ apply such overrides to catalog dependencies (pnpm/pnpm#17922), so
+  # nixpkgs' pnpm 11.27.0 rejects the lockfile with ERR_PNPM_OUTDATED_LOCKFILE.
+  pnpm = pnpm_11.overrideAttrs (_: {
+    version = "11.29.0";
+    src = fetchurl {
+      url = "https://registry.npmjs.org/pnpm/-/pnpm-11.29.0.tgz";
+      hash = "sha256-KRC2QNZQT2gqEbSzvKlmj/gS1B3XojzRWWlExEIU23E=";
+    };
+  });
 
   src = fetchFromGitHub {
     owner = "pingdotgg";
