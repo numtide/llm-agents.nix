@@ -17,13 +17,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "mcporter";
-  version = "0.17.2";
+  version = "0.18.0";
 
   src = fetchFromGitHub {
     owner = "openclaw";
     repo = "mcporter";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-ePBIM1jC93lCf22OALEUJBncKNtsyAXnvwbs4uVpn+k=";
+    hash = "sha256-Ka/jBjOoQsOmZPi3uN0Qp+S/6S5AiMe5yzxcnYuj+NU=";
   };
 
   # Upstream's lockfile was generated before the pnpm.overrides entry for vite
