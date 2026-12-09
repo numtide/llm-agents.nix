@@ -6,14 +6,14 @@
 
 python3.pkgs.buildPythonApplication rec {
   pname = "spec-kit";
-  version = "1.4.8";
+  version = "1.4.9";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "github";
     repo = "spec-kit";
     tag = "v${version}";
-    hash = "sha256-vPu9CoNGFe9cHzJK5ceROUYxb8JM4m5qOe1Dq+0BKwQ=";
+    hash = "sha256-DhBGjuP65lG1zE8nEJa1yZWOfOv/WM+wvFH00RpHe0k=";
   };
 
   build-system = with python3.pkgs; [
