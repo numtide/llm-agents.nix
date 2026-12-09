@@ -10,13 +10,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "fx";
-  version = "0.0.18";
+  version = "0.0.19";
 
   src = fetchFromGitHub {
     owner = "vercel-labs";
     repo = "fx";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-4fO/tDl1BwP1ZMFx2s9GK/vBd74dGe8KDdN6B5/+A2E=";
+    hash = "sha256-royOAv2l2m/IhCZqHAV1E5VuC0TDCzJyMowmgZ7alu4=";
   };
 
   nativeBuildInputs = [ zig_0_17.hook ];
