@@ -7,14 +7,14 @@
 
 python3.pkgs.buildPythonApplication rec {
   pname = "mcptoon";
-  version = "0.8.45";
+  version = "0.8.48";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "activeing123";
     repo = "mcptoon";
     tag = "v${version}";
-    hash = "sha256-ouDENasyinx3g6Yv6UNT7bYe37C9/dpRk06XGLU4faU=";
+    hash = "sha256-qopKu5Xyyqq1DAxsMT5JB8JLpSdRZcXozaC1rbeLqrw=";
   };
 
   # Upstream tags releases without bumping __version__ (v0.2.2 still
