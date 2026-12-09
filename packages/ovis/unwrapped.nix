@@ -89,7 +89,7 @@ stdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
     mkdir -p $out/share/ovis/bin
-    cp -r server shared dist node_modules package.json $out/share/ovis/
+    cp -r server shared dist node_modules package.json bunfig.toml $out/share/ovis/
     # server/approvals/cmd.ts imports these as text.
     install -Dm644 -t $out/share/ovis/integrations integrations/cmd-chat.ts integrations/cmd-session.ts
     # For pi's and GJC's extension directories; the server itself never loads them.
