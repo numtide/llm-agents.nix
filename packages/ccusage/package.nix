@@ -19,10 +19,10 @@ let
   # build.rs resolves that URL from nodes.litellm.locked in the tagged tree's
   # flake.lock, so the pin must match it exactly or we embed different prices
   # than upstream ships. update.py re-reads it from the tag on every bump.
-  litellmRev = "6627d4f61848a467a11931acda439426273bffc4";
+  litellmRev = "8474787998fce29acd336d870283ad9fc8911aef";
   litellm-pricing = fetchurl {
     url = "https://raw.githubusercontent.com/BerriAI/litellm/${litellmRev}/model_prices_and_context_window.json";
-    hash = "sha256-nJVcU6ybLHlK/Vl7q1YK+KY6myOyEzQIPsUiAcBp9go=";
+    hash = "sha256-TQ3vfjzDTaZuNe75TPOFgq28uh06QwceUofH4jKw32s=";
   };
 
   # Upstream pins Rust 1.100 and uses str::trim_suffix, which is unstable in
@@ -31,18 +31,18 @@ let
 in
 rustPlatform.buildRustPackage rec {
   pname = "ccusage";
-  version = "20.1.2";
+  version = "20.1.3";
 
   src = fetchFromGitHub {
     owner = "ccusage";
     repo = "ccusage";
     tag = "v${version}";
-    hash = "sha256-a9R/y5KhceB33hDF1AMqi99tB3jpamQ4QqmAhaqAdU0=";
+    hash = "sha256-pa/8XWlrH9avauDNmafJ74Zd50P38ML1kX9gophVvN0=";
   };
 
   sourceRoot = "${src.name}/rust";
 
-  cargoHash = "sha256-y+fmOGBsWVZRG3woMY5xa9PJgTSHDGzO8nwRVHaLxWg=";
+  cargoHash = "sha256-BDud5hFAyU2ifcksBy/EfD34OaN24Egnl8t10vN3UEo=";
 
   cargoBuildFlags = [
     "-p"
