@@ -10,16 +10,16 @@
 buildNpmPackage rec {
   npmDepsFetcherVersion = 2;
   pname = "pi-acp";
-  version = "0.0.35";
+  version = "0.0.36";
 
   src = fetchFromGitHub {
     owner = "svkozak";
     repo = "pi-acp";
     tag = "v${version}";
-    hash = "sha256-/5ga4YEi5GZ95ru+9gDpXp9iWVqmLeInIHddskO4uXg=";
+    hash = "sha256-a/96CITPWY0EablzibxhbD3H4QYusWFBbo1nSz0YZKs=";
   };
 
-  npmDepsHash = "sha256-tONtExK3DypjZJFnKfkeGpxd1bHJzc02sCdsBxv6XvU=";
+  npmDepsHash = "sha256-wxtMbJwOnQ0O6tqP5Mm3+WfCichFQf/FxPEtBtktKgg=";
 
   nativeBuildInputs = [ makeWrapper ];
 
