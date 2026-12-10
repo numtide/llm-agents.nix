@@ -1482,9 +1482,9 @@
     url = "https://registry.npmjs.org/@plannotator/markdown-editor/-/markdown-editor-0.5.0.tgz";
     hash = "sha512-H6UO9h9ls7Q1FQCgDDOiltDYxi8GosM9BXuXkb4oBcBCAyap39RebeF/B3tAqvqZEmo9zsbOaqTy813AWiLSqQ==";
   };
-  "@plannotator/sem-jiff@0.2.3" = fetchurl {
-    url = "https://registry.npmjs.org/@plannotator/sem-jiff/-/sem-jiff-0.2.3.tgz";
-    hash = "sha512-SJ3/B84gDvihydwlrIdsOImfplzwf/2CQ//OnerzWDQGKjh1sru6vbzYe0tyyOeiyzeClXq4U9JRXLccAAWLHg==";
+  "@plannotator/sem-jiff@0.2.6" = fetchurl {
+    url = "https://registry.npmjs.org/@plannotator/sem-jiff/-/sem-jiff-0.2.6.tgz";
+    hash = "sha512-Lp5gj6sNuci5fP4qNHIxxQSG0nRHSqdJw2XFWOt7Y0O8jKUnEqvizfMXnud1/hmGsLvUA1U6up9exvSA5Kx0aw==";
   };
   "@plannotator/web-highlighter@0.8.2" = fetchurl {
     url = "https://registry.npmjs.org/@plannotator/web-highlighter/-/web-highlighter-0.8.2.tgz";
