@@ -29,7 +29,6 @@ assert
   map pkgs.lib.getName t3code.passthru.providerPackages == [
     "codex"
     "claude-code"
-    "cursor-agent"
     "grok"
     "opencode"
   ];
