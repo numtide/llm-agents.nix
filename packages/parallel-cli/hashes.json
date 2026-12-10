@@ -2,8 +2,8 @@
   "version": "1.1.0",
   "hash": "sha256-W6lJPjfp3ovhXg5NkNR7GC5dOZn5dRayXeEDV1ePAUA=",
   "parallelWeb": {
-    "version": "1.7.0",
-    "hash": "sha256-V9hykPPhiTYtoX4PTnV8ID6nTpiwCWv+nr24cRB4/Vg="
+    "version": "1.8.0",
+    "hash": "sha256-U0eCzn/kBxNaDNLthdEe8aIGUjgfrC6NRgrxb6ebCdw="
   },
   "sqlalchemyBigquery": {
     "version": "1.16.0",
