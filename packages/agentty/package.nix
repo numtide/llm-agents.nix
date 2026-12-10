@@ -16,13 +16,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "agentty";
-  version = "0.9.73";
+  version = "0.9.74";
 
   src = fetchFromGitHub {
     owner = "1ay1";
     repo = "agentty";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-i3K0inGhga0Rwhda0Ose/ffShhXGb6f3lWkW5RLLK2Y=";
+    hash = "sha256-AmJvHBdBveIb9CvhTH4hgueSTCBSkWP6egimwRSOCEU=";
     fetchSubmodules = true;
   };
 
