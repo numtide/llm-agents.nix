@@ -13,13 +13,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "mercat";
-  version = "0.3.9";
+  version = "0.4.0";
 
   src = fetchFromGitHub {
     owner = "tawago";
     repo = "mercat";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-sUSslJZvRDdv/zNMRkAcFr0Ej/hZDmIQ0AqHuXpXIu4=";
+    hash = "sha256-D0r4JI4y1HTsfP6RR3FppTuiD1s3T0vtY0siwMCCYLw=";
   };
 
   # All of mercat's dependencies (koino, vaxis, uucode) are lazy, so fetch
