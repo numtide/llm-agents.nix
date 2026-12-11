@@ -110,13 +110,13 @@ let
 in
 python3Packages.buildPythonApplication rec {
   pname = "hindsight";
-  version = "1.3.1";
+  version = "1.3.2";
 
   src = fetchFromGitHub {
     owner = "vectorize-io";
     repo = "hindsight";
     tag = "v${version}";
-    hash = "sha256-8sRDvbhM2fR+OVvSm8r4EQoRcfEubZNUMAEXiXzWcaQ=";
+    hash = "sha256-fDQmP7f7MBYgIRxwC6+5JR1ZAh+RQzCdBmoi9S1o9es=";
   };
 
   sourceRoot = "${src.name}/hindsight-api-slim";
