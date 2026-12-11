@@ -16,13 +16,13 @@
 
 buildGoModule rec {
   pname = "fence";
-  version = "0.1.68";
+  version = "0.1.69";
 
   src = fetchFromGitHub {
     owner = "fencesandbox";
     repo = "fence";
     tag = "v${version}";
-    hash = "sha256-uh2gHFtwkwEDkqgyh8n/fVvBuqVtHQ4XBdWo6sianI4=";
+    hash = "sha256-V52dlVPIB1rVeF/3+d8gJsJIHV8RMbuoZZfADvhhMGo=";
   };
 
   vendorHash = "sha256-b2706BO/xALZM2eQyRQX6vhNJ1kiaCJQiU3Y7r08FWU=";
