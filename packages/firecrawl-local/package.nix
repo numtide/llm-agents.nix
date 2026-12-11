@@ -12,6 +12,7 @@
   makeBinaryWrapper,
   versionCheckHook,
   versionCheckHomeHook,
+  withChromium ? stdenv.hostPlatform.isLinux,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -48,7 +49,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
           ":"
           (lib.makeBinPath ([ nodejs ] ++ lib.optional stdenv.hostPlatform.isLinux xdg-utils))
         ]
-        ++ lib.optionals stdenv.hostPlatform.isLinux [
+        ++ lib.optionals withChromium [
           "--set-default"
           "FIRECRAWL_CHROME_PATH"
           (lib.getExe chromium)
