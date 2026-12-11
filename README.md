@@ -1968,6 +1968,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>firecrawl-local</strong> - Scrape, crawl and map websites locally from one binary, with a Firecrawl v2 API and MCP server</summary>
+
+- **Source**: source
+- **License**: AGPL-3.0-only
+- **Homepage**: https://github.com/firecrawl/firecrawl/tree/main/apps/local
+- **Usage**: `nix run github:numtide/llm-agents.nix#firecrawl-local -- --help`
+- **Nix**: [packages/firecrawl-local/package.nix](packages/firecrawl-local/package.nix)
+
+</details>
+<details>
 <summary><strong>git-ai</strong> - Git extension for tracking AI-generated code in repositories</summary>
 
 - **Source**: source
