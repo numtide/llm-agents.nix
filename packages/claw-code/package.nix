@@ -12,13 +12,13 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "claw-code";
-  version = "0.1.17-unstable-2026-12-08";
+  version = "0.1.17-unstable-2026-12-10";
 
   src = fetchFromGitHub {
     owner = "ultraworkers";
     repo = "claw-code";
-    rev = "45e18d33340ea5ee70644b9df695d6ccf2199979";
-    hash = "sha256-mUFd+Pcq+w7j7kUrRKEQmb4m7N2Mj9E4cWNZetg45uk=";
+    rev = "584e554fce03aa95299ae2491b8cef1fbfc02ae0";
+    hash = "sha256-rK3YcfyBNwp5mAoOKZGWTkLlm32qEr+AtlJPHRzmTCQ=";
   };
 
   sourceRoot = "source/rust";
