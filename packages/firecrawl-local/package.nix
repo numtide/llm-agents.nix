@@ -1,10 +1,15 @@
 {
   lib,
+  stdenv,
   rustPlatform,
   fetchCrate,
   pkg-config,
   aws-lc,
   zstd,
+  chromium,
+  nodejs,
+  xdg-utils,
+  makeBinaryWrapper,
   versionCheckHook,
   versionCheckHomeHook,
 }:
@@ -20,7 +25,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoHash = "sha256-aX5ratj+E3t2lG0iHTzjjlGl/FgA+4vFuHWabLPYXdI=";
 
-  nativeBuildInputs = [ pkg-config ];
+  nativeBuildInputs = [
+    pkg-config
+    makeBinaryWrapper
+  ];
 
   buildInputs = [
     aws-lc
@@ -30,6 +38,24 @@ rustPlatform.buildRustPackage (finalAttrs: {
   env.ZSTD_SYS_USE_PKG_CONFIG = "1";
 
   doCheck = false;
+
+  postInstall = ''
+    wrapProgram $out/bin/firecrawl-local ${
+      lib.escapeShellArgs (
+        [
+          "--suffix"
+          "PATH"
+          ":"
+          (lib.makeBinPath ([ nodejs ] ++ lib.optional stdenv.hostPlatform.isLinux xdg-utils))
+        ]
+        ++ lib.optionals stdenv.hostPlatform.isLinux [
+          "--set-default"
+          "FIRECRAWL_CHROME_PATH"
+          (lib.getExe chromium)
+        ]
+      )
+    }
+  '';
 
   doInstallCheck = true;
   nativeInstallCheckInputs = [
