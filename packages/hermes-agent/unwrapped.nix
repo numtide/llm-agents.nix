@@ -261,15 +261,15 @@ let
     };
   };
 
-  version = "0.23.6";
+  version = "1.0.2";
   # The commit of the tag. Hermes ignores an install stamp without one.
-  rev = "a6d60eda2aa6d0bf59189a79647ca8e35600a141";
+  rev = "750c82d8c6ea29fe0d431cd71d4baef86692eb64";
 
   src = fetchFromGitHub {
     owner = "NousResearch";
     repo = "hermes-agent";
     tag = "v${version}";
-    hash = "sha256-JBD+DHrGYAkJBwvOeD2qgSGCYfSpTbxHUgYkW1hm+jA=";
+    hash = "sha256-T0oEpR37+kQ6WplZ9SuYYX6PaPf55V12LuNW3aykIrE=";
   };
 
   pnpm = callPackage ./pnpm.nix { };
@@ -288,7 +288,7 @@ let
       inherit src pnpm;
       # Do not archive the materialized virtual store and its local bin shims.
       fetcherVersion = 5;
-      hash = "sha256-7tRJBM8xn/wFlDhKu9taq4rEtWp2Gv2RQa6mkdhOr3w=";
+      hash = "sha256-ySPczbDXXviw5P7jTJEnPt+K2HXYM9P/cbp8iJKigOA=";
       prePnpmInstall = ''
         export PATH=${nodejs_26}/bin:$PATH
         export NIX_NPM_REGISTRY="''${NIX_NPM_REGISTRY:-https://registry.npmjs.org/}"
@@ -326,6 +326,7 @@ let
   coreDeps = with python3.pkgs; [
     openai
     qrcode
+    defusedxml
     certifi
     truststore
     python-dotenv
@@ -603,6 +604,7 @@ python3.pkgs.buildPythonApplication {
   pythonRelaxDeps = [
     "certifi"
     "cryptography"
+    "defusedxml"
     "firecrawl-py"
     "openai"
     "packaging"
