@@ -227,7 +227,16 @@ stdenv.mkDerivation {
       cp ${hermes-agent.installStamp} "$appDir/install-stamp.json"
 
       # External Electron points process.resourcesPath at its own installation.
-      substituteInPlace "$appDir/dist/electron-main.mjs" \
+      # 1.0 splits the main process across chunks, so rewrite every bundle that
+      # reads it rather than only the entry point.
+      mapfile -t resourcesUsers < <(
+        grep -rl --include='*.mjs' --include='*.js' 'process\.resourcesPath' "$appDir/dist"
+      )
+      if [[ "''${#resourcesUsers[@]}" -eq 0 ]]; then
+        echo "error: no bundle reads process.resourcesPath" >&2
+        exit 1
+      fi
+      substituteInPlace "''${resourcesUsers[@]}" \
         --replace-fail process.resourcesPath "'$appDir'"
 
       makeWrapper ${lib.getExe electron} $out/bin/hermes-desktop \
