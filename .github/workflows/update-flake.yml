@@ -52,7 +52,7 @@ jobs:
   update:
     needs: discover
     if: needs.discover.outputs.has-updates == 'true'
-    runs-on: ubuntu-slim
+    runs-on: ${{ matrix.type == 'package' && matrix.name == 'codex' && 'ubuntu-latest' || 'ubuntu-slim' }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.discover.outputs.matrix) }}
