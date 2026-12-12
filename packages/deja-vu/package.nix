@@ -11,13 +11,13 @@
 
 buildGoModule rec {
   pname = "deja-vu";
-  version = "0.25.5";
+  version = "0.25.6";
 
   src = fetchFromGitHub {
     owner = "vshulcz";
     repo = "deja-vu";
     tag = "v${version}";
-    hash = "sha256-adtMSKNaTflZ+dyTLFUrBDw3jg0BPMyXFaUVpRQVw8E=";
+    hash = "sha256-49dsgLxAsUHeOjjY6aM7iP8Uu35XZQkMZJEzmDdRdrw=";
   };
 
   # go.mod has no requirements and there is no go.sum.
