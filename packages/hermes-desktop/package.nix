@@ -126,7 +126,7 @@ stdenv.mkDerivation {
     export npm_config_nodedir=${electron.headers}
     export npm_config_runtime=electron
     export npm_config_target=${electron.version}
-    node ${pnpm}/dist/node_modules/node-gyp/bin/node-gyp.js rebuild \
+    node ${nodejs_26}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js rebuild \
       --directory="$ptySource" \
       --build-from-source \
       --runtime=electron \

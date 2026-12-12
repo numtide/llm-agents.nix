@@ -6,10 +6,10 @@
   rustPlatform,
   fetchFromGitHub,
   fetchPypi,
-  callPackage,
   fetchPnpmDeps,
   pnpmConfigHook,
   nodejs_26,
+  pnpm_12,
   pkg-config,
   aws-lc,
   olm,
@@ -272,7 +272,8 @@ let
     hash = "sha256-T0oEpR37+kQ6WplZ9SuYYX6PaPf55V12LuNW3aykIrE=";
   };
 
-  pnpm = callPackage ./pnpm.nix { };
+  # Use the major-pinned pnpm from nixpkgs, like the other pnpm packages here.
+  pnpm = pnpm_12;
 
   # All three frontends share the root pnpm workspace and lockfile.
   hermes-frontend = stdenv.mkDerivation {
@@ -288,7 +289,7 @@ let
       inherit src pnpm;
       # Do not archive the materialized virtual store and its local bin shims.
       fetcherVersion = 5;
-      hash = "sha256-ySPczbDXXviw5P7jTJEnPt+K2HXYM9P/cbp8iJKigOA=";
+      hash = "sha256-9aTiZhiaoV8KXW5SuUz0z56xE7/It2znnP5fboV/gKg=";
       prePnpmInstall = ''
         export PATH=${nodejs_26}/bin:$PATH
         export NIX_NPM_REGISTRY="''${NIX_NPM_REGISTRY:-https://registry.npmjs.org/}"
