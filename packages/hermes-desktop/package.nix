@@ -3,7 +3,9 @@
   stdenv,
   darwin,
   flake,
-  buildNpmPackage,
+  nodejs_26,
+  pnpmConfigHook,
+  python3,
   electron_44,
   hermes-agent,
   makeWrapper,
@@ -24,6 +26,7 @@
 let
   # Must match the major version upstream pins; node-pty is rebuilt against it.
   electron = electron_44;
+  inherit (hermes-agent.hermes-frontend) pnpm pnpmDeps;
 
   isLinux = stdenv.hostPlatform.isLinux;
   isDarwin = stdenv.hostPlatform.isDarwin;
@@ -59,27 +62,23 @@ let
   runtimePath = lib.makeBinPath runtimeTools;
   hermesExecutable = lib.getExe hermes-agent;
 in
-buildNpmPackage {
+stdenv.mkDerivation {
   pname = "hermes-desktop";
   inherit (hermes-agent) version src;
 
-  # Desktop, TUI and web share one root package-lock.json. Reuse the FOD that
-  # hermes-agent's frontend already fetched rather than storing the same npm
-  # graph under a second hash.
-  npmDeps = hermes-agent.hermes-frontend.npmDeps;
-  # Upstream .npmrc sets engine-strict and pins a bleeding-edge Node that
-  # nixpkgs does not cache; the offline install works fine with default nodejs.
-  npmFlags = [ "--engine-strict=false" ];
-
-  # npmConfigHook already installs with --ignore-scripts. Keep its automatic
-  # rebuild inert too: node-pty must be compiled manually for Electron's ABI,
-  # not the build Node ABI, and Electron must never download a binary.
-  npmRebuildFlags = [ "--ignore-scripts" ];
-  env.ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
-
-  dontNpmBuild = true;
+  # Desktop, TUI and web share one root pnpm workspace. The hook installs
+  # offline with scripts disabled; node-pty is rebuilt explicitly below.
+  inherit pnpmDeps;
+  env = {
+    ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
+    NIX_NPM_REGISTRY = "https://registry.npmjs.org/";
+  };
 
   nativeBuildInputs = [
+    nodejs_26
+    pnpm
+    pnpmConfigHook
+    python3
     makeWrapper
   ]
   ++ lib.optionals isLinux [
@@ -96,37 +95,39 @@ buildNpmPackage {
   buildPhase = ''
     runHook preBuild
 
-    upstream_electron_manifest=$(node -p "require('./apps/desktop/package.json').devDependencies.electron")
-    upstream_electron_lock=$(node -p "(p => (p['apps/desktop/node_modules/electron'] ?? p['node_modules/electron']).version)(require('./package-lock.json').packages)")
-    if [[ "''${upstream_electron_manifest%%.*}" != ${lib.versions.major electron.version} || "''${upstream_electron_lock%%.*}" != ${lib.versions.major electron.version} ]]; then
+    mkdir -p apps/desktop/build
+    pushd apps/desktop
+
+    # Check the manifest and the packages selected by the frozen pnpm install.
+    upstream_electron_manifest=$(node -p "require('./package.json').devDependencies.electron")
+    upstream_electron_installed=$(node -p "require('electron/package.json').version")
+    if [[ "''${upstream_electron_manifest%%.*}" != ${lib.versions.major electron.version} || "''${upstream_electron_installed%%.*}" != ${lib.versions.major electron.version} ]]; then
       echo "error: upstream Electron major differs from electron_${lib.versions.major electron.version}" >&2
-      echo "manifest=$upstream_electron_manifest lock=$upstream_electron_lock" >&2
+      echo "manifest=$upstream_electron_manifest installed=$upstream_electron_installed" >&2
       echo "Re-check Electron compatibility and update this package deliberately." >&2
       exit 1
     fi
 
-    upstream_node_pty_manifest=$(node -p "require('./apps/desktop/package.json').dependencies['node-pty']")
-    upstream_node_pty_lock=$(node -p "require('./package-lock.json').packages['node_modules/node-pty'].version")
-    if [[ "$upstream_node_pty_manifest" != 1.1.0 || "$upstream_node_pty_lock" != 1.1.0 ]]; then
+    upstream_node_pty_manifest=$(node -p "require('./package.json').dependencies['node-pty']")
+    upstream_node_pty_installed=$(node -p "require('node-pty/package.json').version")
+    if [[ "$upstream_node_pty_manifest" != 1.1.0 || "$upstream_node_pty_installed" != 1.1.0 ]]; then
       echo "error: upstream node-pty pins changed from the reviewed 1.1.0" >&2
-      echo "manifest=$upstream_node_pty_manifest lock=$upstream_node_pty_lock" >&2
+      echo "manifest=$upstream_node_pty_manifest installed=$upstream_node_pty_installed" >&2
       echo "Re-check native staging and Electron ABI compatibility." >&2
       exit 1
     fi
 
-    mkdir -p apps/desktop/build
-
-    pushd apps/desktop
 
     # Published prebuilds target other Node/Electron ABIs and are not usable on
     # NixOS. Force a native build using the headers for the Electron derivation
     # that the launcher below actually executes.
-    rm -rf ../../node_modules/node-pty/build ../../node_modules/node-pty/prebuilds
+    ptySource=$(node -p "require('node:path').dirname(require.resolve('node-pty/package.json'))")
+    rm -rf "$ptySource/build" "$ptySource/prebuilds"
     export npm_config_nodedir=${electron.headers}
     export npm_config_runtime=electron
     export npm_config_target=${electron.version}
-    node ../../node_modules/node-gyp/bin/node-gyp.js rebuild \
-      --directory=../../node_modules/node-pty \
+    node ${pnpm}/dist/node_modules/node-gyp/bin/node-gyp.js rebuild \
+      --directory="$ptySource" \
       --build-from-source \
       --runtime=electron \
       --target=${electron.version} \
@@ -137,7 +138,7 @@ buildNpmPackage {
     # Keep node-gyp dependency files out of both the initially staged tree and
     # electron-builder's beforePack restaging pass. The native addon and the
     # Darwin spawn-helper remain in Release/.
-    rm -rf ../../node_modules/node-pty/build/Release/{.deps,node-addon-api,obj.target}
+    rm -rf "$ptySource/build/Release"/{.deps,node-addon-api,obj.target}
 
     node scripts/stage-native-deps.mjs \
       --out "$TMPDIR/native-deps" --platform ${targetPlatform} --arch ${targetArch}
@@ -175,7 +176,7 @@ buildNpmPackage {
 
       # Upstream's run-electron-builder.mjs downloads Electron first.
       HERMES_PREPARED_NATIVE_DEPS="$TMPDIR/native-deps" \
-      node ../../node_modules/electron-builder/cli.js \
+      pnpm exec electron-builder \
         --config electron-builder.config.cjs \
         --publish never \
         -c.electronDist="$PWD/electron-dist" \
