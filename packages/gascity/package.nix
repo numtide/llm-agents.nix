@@ -19,16 +19,16 @@ assert lib.versionAtLeast dolt.version "2.1.0";
 
 (buildGoModule.override { go = go-bin; }) rec {
   pname = "gascity";
-  version = "1.5.1";
+  version = "1.5.2";
 
   src = fetchFromGitHub {
     owner = "gastownhall";
     repo = "gascity";
     tag = "v${version}";
-    hash = "sha256-ZvMkHGt6qG2CME1a+cE/lltB9tfG0nsKXpyExgYuiM4=";
+    hash = "sha256-ZPuepvHN5sY8c00OmD1300MbuJncLgC/tTMuvjo613Q=";
   };
 
-  vendorHash = "sha256-m5hgZE7DLwdpDSgt91A1PgJnRopzBXndppNT5hDywdo=";
+  vendorHash = "sha256-ZyXGL1ympx1RNI19rw2s4aafuoq0qYjEgdT8ihbOEFA=";
 
   env.CGO_ENABLED = "0";
 
