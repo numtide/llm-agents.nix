@@ -652,6 +652,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>ultimate</strong> - Local coding agent with a web UI that builds itself while it runs, on Pi Durable</summary>
+
+- **Source**: source
+- **License**: MIT
+- **Homepage**: https://github.com/HazAT/ultimate
+- **Usage**: `nix run github:numtide/llm-agents.nix#ultimate -- --help`
+- **Nix**: [packages/ultimate/package.nix](packages/ultimate/package.nix)
+
+</details>
+<details>
 <summary><strong>unreal-agent</strong> - Async-first agent harness</summary>
 
 - **Source**: source
