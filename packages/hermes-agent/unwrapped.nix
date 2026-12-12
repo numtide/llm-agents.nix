@@ -575,6 +575,13 @@ python3.pkgs.buildPythonApplication {
     substituteInPlace hermes_cli/gateway.py \
       --replace-fail 'return str(resolve_store_python(PROJECT_ROOT) or sys.executable)' \
         'return os.environ.get("HERMES_PYTHON") or str(resolve_store_python(PROJECT_ROOT) or sys.executable)'
+    # 1.0 picks the on-demand daemon's interpreter from the PM environment and
+    # falls back to the client's sys.executable when there is none. A Nix
+    # install has no PM environment, so fall through to get_python_path(),
+    # which the patch above already points at HERMES_PYTHON.
+    substituteInPlace hermes_cli/gateway_runtime_start.py \
+      --replace-fail 'if venv is None:' \
+        'if venv is None and not os.environ.get("HERMES_PYTHON"):'
   '';
 
   # setup.py refuses to build wheels/sdists unless it knows this is a Nix
