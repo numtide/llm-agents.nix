@@ -1585,6 +1585,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>hex</strong> - Local-first voice dictation</summary>
+
+- **Source**: source
+- **License**: MIT
+- **Homepage**: https://anoma.ly/hex/
+- **Usage**: `nix run github:numtide/llm-agents.nix#hex -- --help`
+- **Nix**: [packages/hex/package.nix](packages/hex/package.nix)
+
+</details>
+<details>
 <summary><strong>paseo-desktop</strong> - Voice-controlled desktop development environment for AI coding agents</summary>
 
 - **Source**: source
