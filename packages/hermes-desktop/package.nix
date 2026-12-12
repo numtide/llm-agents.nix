@@ -229,13 +229,12 @@ stdenv.mkDerivation {
       # External Electron points process.resourcesPath at its own installation.
       # 1.0 splits the main process across chunks, so rewrite every bundle that
       # reads it rather than only the entry point.
-      mapfile -t resourcesUsers < <(
-        grep -rl --include='*.mjs' --include='*.js' 'process\.resourcesPath' "$appDir/dist"
-      )
-      if [[ "''${#resourcesUsers[@]}" -eq 0 ]]; then
+      if ! grep -rl --include='*.mjs' --include='*.js' \
+        'process\.resourcesPath' "$appDir/dist" > "$TMPDIR/resources-users"; then
         echo "error: no bundle reads process.resourcesPath" >&2
         exit 1
       fi
+      mapfile -t resourcesUsers < "$TMPDIR/resources-users"
       substituteInPlace "''${resourcesUsers[@]}" \
         --replace-fail process.resourcesPath "'$appDir'"
 
