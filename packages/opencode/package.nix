@@ -107,11 +107,12 @@ stdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
 
-    mkdir -p $out/bin
-    install -m755 opencode $out/bin/opencode
+    install -Dm755 opencode $out/libexec/opencode/opencode
 
-    # Wrap to add fzf and ripgrep to PATH
-    wrapProgram $out/bin/opencode \
+    # Add fzf and ripgrep to PATH. Keep the real binary named opencode,
+    # unlike wrapProgram's .opencode-wrapped, so process monitors show it.
+    makeWrapper $out/libexec/opencode/opencode $out/bin/opencode \
+      --inherit-argv0 \
       --prefix PATH : ${
         lib.makeBinPath [
           fzf
