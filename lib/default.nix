@@ -19,6 +19,11 @@ inputs."nixpkgs".lib.extend (
         githubId = 188071249;
         name = "Mr. why";
       };
+      dachxy = {
+        github = "DACHXY";
+        githubId = 47590416;
+        name = "DACHXY";
+      };
       sleroq = {
         github = "sleroq";
         githubId = 52239427;
