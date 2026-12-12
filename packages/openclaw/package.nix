@@ -145,6 +145,7 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   passthru.category = "AI Assistants";
+  passthru.updateOnNixbot = true;
 
   meta = {
     description = "Your own personal AI assistant. Any OS. Any Platform. The lobster way";

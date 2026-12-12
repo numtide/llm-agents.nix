@@ -30,6 +30,7 @@ buildGoModule (finalAttrs: {
   nativeInstallCheckInputs = [ versionCheckHook ];
 
   passthru.category = "AI Assistants";
+  passthru.updateOnNixbot = true;
 
   meta = {
     description = "Command-line interface for the Multica platform";

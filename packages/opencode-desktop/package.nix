@@ -246,6 +246,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     ];
 
   passthru.category = "AI Coding Agents";
+  passthru.updateOnNixbot = true;
   passthru.updater = mkUpdater {
     kind = "github-source";
     purl = "pkg:github/anomalyco/opencode";
