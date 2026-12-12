@@ -211,6 +211,7 @@ buildRustPackageCached (
 
     passthru = {
       category = "AI Coding Agents";
+      updateOnNixbot = true;
       updater = mkUpdater { kind = "script"; };
       inherit mkRustyV8Archive;
       inherit librusty_v8;
