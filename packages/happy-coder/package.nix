@@ -119,6 +119,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   passthru.category = "Utilities";
+  passthru.updateOnNixbot = true;
 
   passthru.updater = mkUpdater { kind = "script"; };
 

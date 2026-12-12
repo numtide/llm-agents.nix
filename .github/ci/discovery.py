@@ -22,18 +22,22 @@ let
   flake = builtins.getFlake (toString ./.);
   pkgs = flake.packages.${config.system};
   shouldDiscover = pkg: !(pkg.passthru.skipUpdate or false);
+  onNixbot = name: pkgs.${name}.passthru.updateOnNixbot or false;
   getVersion = name:
     if pkgs ? ${name} && pkgs.${name} ? version && shouldDiscover pkgs.${name}
     then { inherit name; value = pkgs.${name}.version; }
     else null;
-in
-  if config.filter == null then
-    builtins.mapAttrs (name: pkg:
-      if pkg ? version && shouldDiscover pkg then pkg.version else null
-    ) pkgs
-  else
-    builtins.listToAttrs
-      (builtins.filter (x: x != null) (map getVersion config.filter))
+in {
+  versions =
+    if config.filter == null then
+      builtins.mapAttrs (name: pkg:
+        if pkg ? version && shouldDiscover pkg then pkg.version else null
+      ) pkgs
+    else
+      builtins.listToAttrs
+        (builtins.filter (x: x != null) (map getVersion config.filter));
+  nixbot = builtins.filter onNixbot (builtins.attrNames pkgs);
+}
 """
 
 
@@ -88,13 +92,15 @@ def discover_packages(
         log.error("Failed to evaluate packages: %s", result.stderr)
         return []
 
-    versions: dict[str, str | None] = json.loads(result.stdout)
-    # An explicit filter overrides companion handling.
+    discovered = json.loads(result.stdout)
+    versions: dict[str, str | None] = discovered["versions"]
+    # An explicit filter overrides companion and nixbot handling.
     companions = companion_packages() if packages_filter is None else set()
+    nixbot: set[str] = set(discovered["nixbot"]) if packages_filter is None else set()
     items = [
         MatrixItem(type="package", name=name, current_version=version)
         for name, version in sorted(versions.items())
-        if version is not None and name not in companions
+        if version is not None and name not in companions | nixbot
     ]
 
     if packages_filter is None:
@@ -103,6 +109,8 @@ def discover_packages(
                 log.info("Skipping %s (no version attribute)", name)
             elif name in companions:
                 log.info("Skipping %s (updated as a companion package)", name)
+            elif name in nixbot:
+                log.info("Skipping %s (updated by a nixbot effect)", name)
     else:
         found = set(versions.keys())
         for pkg in packages_filter:

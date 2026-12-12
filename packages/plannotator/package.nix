@@ -106,6 +106,7 @@ stdenv.mkDerivation {
   versionCheckProgramArg = [ "--version" ];
 
   passthru.category = "Code Review";
+  passthru.updateOnNixbot = true;
 
   passthru.updater = mkUpdater {
 
