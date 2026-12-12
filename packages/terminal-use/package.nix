@@ -9,16 +9,16 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "terminal-use";
-  version = "1.5.0";
+  version = "1.6.1";
 
   src = fetchFromGitHub {
     owner = "flipbit03";
     repo = "terminal-use";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-VEMm1/MWs+YIMjjcKgXsSSNCtciNzfxV2YzsTN860KU=";
+    hash = "sha256-xKWWAZNCCQQmatDN3y4r8J62b0R3FUwIzO4LChLFVis=";
   };
 
-  cargoHash = "sha256-ZeEmztSQ0VcySNafB8M/ZxX14gRMQsa6Z8geHOlaX1Q=";
+  cargoHash = "sha256-YyT8ElKuVf3KWIHBQ5MLVQsY6FWuLrn1vg5Db9biK50=";
 
   # `tu self update` rewrites its own binary (or shells out to `cargo install`),
   # which is wrong for a Nix-managed install. Make it refuse and defer to Nix.
