@@ -553,6 +553,9 @@ python3.pkgs.buildPythonApplication {
     substituteInPlace hermes_cli/gateway_runtime_start.py \
       --replace-fail 'command = [sys.executable, "-m", "hermes_cli.main"' \
         'command = [os.environ.get("HERMES_PYTHON", sys.executable), "-m", "hermes_cli.main"'
+    substituteInPlace hermes_cli/kanban_db_dispatch.py \
+      --replace-fail 'return [sys.executable, "-m", "hermes_cli.kanban_worker_client"]' \
+        'return [os.environ.get("HERMES_PYTHON", sys.executable), "-m", "hermes_cli.kanban_worker_client"]'
     # `hermes gateway install` writes this interpreter into the service unit.
     # A Python that PM installed into ~/.hermes/tools lacks Hermes' dependencies.
     substituteInPlace hermes_cli/gateway.py \
@@ -652,6 +655,26 @@ python3.pkgs.buildPythonApplication {
     # Slash workers run HERMES_PYTHON with PYTHONPATH=HERMES_PYTHON_SRC_ROOT.
     PYTHONPATH="$out/${python3.sitePackages}" \
       ${pythonEnv}/bin/python3 -c 'import tui_gateway.slash_worker, ruamel.yaml'
+    # Kanban workers must use the packaged Python, not the bare interpreter.
+    # Check the installed modules without importing from the build directory.
+    PYTHONSAFEPATH=1 HERMES_PYTHON="${pythonEnv}/bin/python3" \
+      PYTHONPATH="$out/${python3.sitePackages}" \
+      ${pythonEnv}/bin/python3 - <<'PY'
+    import os
+    import subprocess
+    import sys
+    from unittest.mock import patch
+
+    from hermes_cli.kanban_db_dispatch import _worker_argv
+
+    with patch.object(sys, "executable", "<bare interpreter>"):
+        python = _worker_argv(None, "default", None)[0]
+    assert python == os.environ["HERMES_PYTHON"], python
+    subprocess.run(
+        [python, "-c", "import hermes_cli.kanban_worker_client; from websockets.asyncio.client import connect"],
+        check=True,
+    )
+    PY
     # #7725: DaemonThreadPoolExecutor mirrors CPython ThreadPoolExecutor
     # internals; assert submit() actually executes work on this Python.
     PYTHONPATH="$out/${python3.sitePackages}" \
