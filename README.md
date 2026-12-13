@@ -2098,6 +2098,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>openface</strong> - Censorship-resistant BitTorrent archive, CLI and Hugging Face proxy for open-weight AI models</summary>
+
+- **Source**: source
+- **License**: MIT
+- **Homepage**: https://openface.co
+- **Usage**: `nix run github:numtide/llm-agents.nix#openface -- --help`
+- **Nix**: [packages/openface/package.nix](packages/openface/package.nix)
+
+</details>
+<details>
 <summary><strong>parallel-cli</strong> - AI-powered web search, extraction, and research CLI from Parallel</summary>
 
 - **Source**: source
