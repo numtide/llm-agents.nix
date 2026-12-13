@@ -655,26 +655,33 @@ python3.pkgs.buildPythonApplication {
     # Slash workers run HERMES_PYTHON with PYTHONPATH=HERMES_PYTHON_SRC_ROOT.
     PYTHONPATH="$out/${python3.sitePackages}" \
       ${pythonEnv}/bin/python3 -c 'import tui_gateway.slash_worker, ruamel.yaml'
-    # Kanban workers must use the packaged Python, not the bare interpreter.
-    # Check the installed modules without importing from the build directory.
-    PYTHONSAFEPATH=1 HERMES_PYTHON="${pythonEnv}/bin/python3" \
-      PYTHONPATH="$out/${python3.sitePackages}" \
-      ${pythonEnv}/bin/python3 - <<'PY'
+    # The unwrapped console script adds dependencies only to the parent.
+    # Run its bootstrap on bare Python, then probe the worker's actual interpreter.
+    pushd "$(mktemp -d)" >/dev/null
+    env -u PYTHONPATH PYTHONNOUSERSITE=1 PYTHONSAFEPATH=1 \
+      HERMES_HOME="$PWD" HERMES_PYTHON="${pythonEnv}/bin/python3" \
+      ${python3.interpreter} - "$out/bin/.hermes-wrapped" <<'PY'
     import os
+    from pathlib import Path
+    import runpy
     import subprocess
     import sys
-    from unittest.mock import patch
 
-    from hermes_cli.kanban_db_dispatch import _worker_argv
+    # Load the generated console script's dependency bootstrap without running main().
+    runpy.run_path(sys.argv[1])
+    from cron.scheduler_worker_env import pin_hermes_tree_on_pythonpath
+    from hermes_cli import kanban_db_dispatch
 
-    with patch.object(sys, "executable", "<bare interpreter>"):
-        python = _worker_argv(None, "default", None)[0]
-    assert python == os.environ["HERMES_PYTHON"], python
+    root = Path(kanban_db_dispatch.__file__).resolve().parent.parent
+    worker_env = pin_hermes_tree_on_pythonpath(os.environ.copy(), root)
+    python = kanban_db_dispatch._worker_argv(None, "default", None)[0]
     subprocess.run(
         [python, "-c", "import hermes_cli.kanban_worker_client; from websockets.asyncio.client import connect"],
+        env=worker_env,
         check=True,
     )
     PY
+    popd >/dev/null
     # #7725: DaemonThreadPoolExecutor mirrors CPython ThreadPoolExecutor
     # internals; assert submit() actually executes work on this Python.
     PYTHONPATH="$out/${python3.sitePackages}" \
