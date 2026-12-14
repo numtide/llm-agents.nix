@@ -71,7 +71,7 @@ buildNpmPackage (finalAttrs: {
     while IFS= read -r path; do
       [ -z "$path" ] && continue
       mkdir -p "$out/libexec/paseo/$(dirname "$path")"
-      cp -a "$path" "$out/libexec/paseo/$path"
+      cp -aT "$path" "$out/libexec/paseo/$path"
     done < daemon-files.txt
 
     cp package.json "$out/libexec/paseo/"
