@@ -14,16 +14,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "ctx";
-  version = "2.7.0";
+  version = "2.7.1";
 
   src = fetchFromGitHub {
     owner = "ctxrs";
     repo = "ctx";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-m8zMD2kShDlXLpXE+j7nVVEyMcwDRn/xTVxPk27A6HA=";
+    hash = "sha256-yr1FSsBhfnS9OX40Doz1ppt3qBzG0gIoinKgFPTAiAI=";
   };
 
-  cargoHash = "sha256-y5M/2QsIzjKcSa6bf0Qx3zD3ZOxFJ7JVQCglrISkVQY=";
+  cargoHash = "sha256-zZwzNu+XBKynhhpj2bAPNyFwDe8GczpZhuF/FDDRXFo=";
 
   cargoBuildFlags = [
     "--package"
