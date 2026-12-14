@@ -16,13 +16,13 @@
 }:
 let
   pname = "zeroclaw";
-  version = "0.9.0";
+  version = "0.9.1";
 
   src = fetchFromGitHub {
     owner = "zeroclaw-labs";
     repo = "zeroclaw";
     tag = "v${version}";
-    hash = "sha256-h5x5+ubEHLS6//Fge30wp2b+MBXSasXC/YNS3uk05bM=";
+    hash = "sha256-TlCqEdMa4Kkkha207Lsdi6UhvNXegHKvKmNEy4WnpC0=";
   };
 
   # fetchNpmDeps needs package-lock.json at the source root.
@@ -34,7 +34,7 @@ in
 rustPlatform.buildRustPackage {
   inherit pname version src;
 
-  cargoHash = "sha256-w0g8THP4Dg59dMPMVeK3hTQciZ2+1ldRZ8bBmFAIr9I=";
+  cargoHash = "sha256-jeCzc7uWIaUukUH1NZe8Ha1Kd192Y0xLtQdNcu3iCtM=";
 
   nativeBuildInputs = [
     nodejs
@@ -62,7 +62,7 @@ rustPlatform.buildRustPackage {
     inherit version;
     src = frontendSrc;
     name = "${pname}-${version}-npm-deps";
-    hash = "sha256-WFzU2a2Mbuc31yXmqCpzfKYud+3auWdSd8e6YEsDcN0=";
+    hash = "sha256-1saxNjIXx8JrQg5wnV51BUV0HnRKIF/msIkzgFHfmr4=";
     fetcherVersion = 2;
   };
   npmRoot = "web";
