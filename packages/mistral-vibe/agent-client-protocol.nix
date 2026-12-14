@@ -6,13 +6,13 @@
 
 python3.pkgs.buildPythonPackage rec {
   pname = "agent-client-protocol";
-  version = "0.10.1";
+  version = "0.11.0";
   pyproject = true;
 
   src = fetchPypi {
     pname = "agent_client_protocol";
     inherit version;
-    hash = "sha256-NVxlyhnwVoNEqvwsFVK3BmqPxJHfI6so5+JTxsmoWiU=";
+    hash = "sha256-iSCjsnvcyFL9fHMGb0erUyV9v75XtQXiCkDGn4ClORw=";
   };
 
   build-system = with python3.pkgs; [ pdm-backend ];

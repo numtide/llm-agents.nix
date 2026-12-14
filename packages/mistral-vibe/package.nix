@@ -220,6 +220,7 @@ python.pkgs.buildPythonApplication {
   pythonImportsCheck = [
     "vibe"
     "vibe.acp.entrypoint"
+    "vibe.acp.agent"
     "vibe.app_server.stdio"
     "vibe.app_server.local"
     "mistralai_vibe_local_harness.vibe.adapters.mistral"
