@@ -4,6 +4,7 @@
   stdenv,
   fetchFromGitHub,
   fetchPnpmDeps,
+  fetchurl,
   pnpm_11,
   pnpmConfigHook,
   pnpmBuildHook,
@@ -32,14 +33,22 @@
 
 let
   pname = "t3code";
-  version = "0.1.14";
-  pnpm = pnpm_11;
+  version = "0.1.16";
+  # Upstream's lockfile needs pnpm >= 11.28.12 (pnpm/pnpm#17922); nixpkgs'
+  # 11.27.0 rejects it with ERR_PNPM_OUTDATED_LOCKFILE.
+  pnpm = pnpm_11.overrideAttrs (_: {
+    version = "11.29.1";
+    src = fetchurl {
+      url = "https://registry.npmjs.org/pnpm/-/pnpm-11.29.1.tgz";
+      hash = "sha256-gNs8Vqk+kVJo6eD0TPmN9BvoEaABS8Abu5wacy/CEc8=";
+    };
+  });
 
   src = fetchFromGitHub {
     owner = "pingdotgg";
     repo = "t3code";
     tag = "v${version}";
-    hash = "sha256-sR8dtnMN4GgSDIxpHf184n5LmclPPLGXsw+twSI/IlE=";
+    hash = "sha256-g7iwYrCBnxcIZ/oOC7JmHyY3Z32dVq6R5j0+1MJtw8M=";
   };
 
   # The web build's third-party-licenses vite plugin downloads SPDX license
@@ -158,7 +167,7 @@ stdenv.mkDerivation {
       pnpmWorkspaces
       ;
     fetcherVersion = 4;
-    hash = "sha256-K7j5WuvXwTOWtK1o17e1Eh540BZtIm/8tvA8g1FHDnM=";
+    hash = "sha256-lFfft09I1X4vK5owe3flHzTedI3xmwzriyypshwDxRc=";
   };
 
   nativeBuildInputs = [
