@@ -18,16 +18,16 @@ let
 in
 buildNpmPackage rec {
   pname = "hermes-one";
-  version = "0.7.9";
+  version = "0.8.0";
 
   src = fetchFromGitHub {
     owner = "fathah";
     repo = "hermes-desktop";
     tag = "v${version}";
-    hash = "sha256-aGCdjaclptbNaaFdNnm5LdFyME0jvaPZUJ/bnWU0XUM=";
+    hash = "sha256-M1UZvEvm7UiPSpZAcSMRAGXI07dsSIPRpvPGR5nfpQI=";
   };
 
-  npmDepsHash = "sha256-bPq8QF39bczqF/97nSLpcIB+DAIauNTy3zhNqesS0so=";
+  npmDepsHash = "sha256-ExHyyDuFxZJbco5+z9iqwfr8ipLEa3imdeyxjXqnMO0=";
   npmDepsFetcherVersion = 2;
 
   # Upstream postinstall runs electron-builder install-app-deps and husky;
