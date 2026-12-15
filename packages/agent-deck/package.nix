@@ -83,6 +83,17 @@ buildGo127Module rec {
           "TestAskSecretAcceptanceEndToEnd"
           "TestAskSecretRefusesExistingNameWithoutReplace"
           "TestAskDeliverAcceptsMacAppStdinBytes"
+          # AGENT_DECK_HOME must sit under directories owned by the user or
+          # root, but the linux sandbox's / is owned by nobody (uid 65534)
+          "TestAgentDeckHome_StartupCheck"
+          "TestMigratePathsCommand_AgentDeckHomeHasNothingToMigrate"
+          "TestMigratePathsCommand_RefusesUnsafeAgentDeckHome"
+          "TestUninstallHomeOverride_DryRunNeverListsHomeOrUnrelatedFiles"
+          "TestUninstallHomeOverride_KeepDataRemovesNothingInHome"
+          "TestUninstallHomeOverride_NamesDefaultDeckLeftInPlace"
+          "TestUninstallHomeOverride_RealRunKeepsRecognizedNameUserDirs"
+          "TestUninstallHomeOverride_RemovesNothingInHome"
+          "TestVoiceHomeCachePath_FollowsAgentDeckHome"
         ]
       )
     )
