@@ -159,6 +159,7 @@ stdenv.mkDerivation {
   postPatch = ''
     # const VecDeque::is_empty is newer than nixpkgs' rustc.
     substituteInPlace crates/shell/src/bash/vm/proc.rs \
+      --replace-fail 'pub const fn has_code(&self)' 'pub fn has_code(&self)' \
       --replace-fail 'pub const fn has_work(&self)' 'pub fn has_work(&self)'
     # Only newer rustc lets a safe extern fn item satisfy an Fn bound.
     substituteInPlace crates/natives/src/desktop/macos/session.rs \
@@ -168,6 +169,16 @@ stdenv.mkDerivation {
     cat > packages/stats/src/embedded-client.generated.txt <<'PLACEHOLDER'
     export const EMBEDDED_CLIENT_ARCHIVE_TAR_GZ_BASE64 = "";
     PLACEHOLDER
+  '';
+
+  # nixbot kills a build that stays silent for 1200s, which the slow steps
+  # exceed on the aarch64 builders.
+  preBuild = ''
+    while sleep 300 >/dev/null 2>&1; do echo "still building" >&2; done &
+    heartbeat=$!
+  '';
+  preInstall = ''
+    kill $heartbeat
   '';
 
   buildPhase = ''
