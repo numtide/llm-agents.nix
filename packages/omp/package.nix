@@ -171,6 +171,16 @@ stdenv.mkDerivation {
     PLACEHOLDER
   '';
 
+  # nixbot kills a build that stays silent for 1200s, which the slow steps
+  # exceed on the aarch64 builders.
+  preBuild = ''
+    while sleep 300 >/dev/null 2>&1; do echo "still building" >&2; done &
+    heartbeat=$!
+  '';
+  preInstall = ''
+    kill $heartbeat
+  '';
+
   buildPhase = ''
     runHook preBuild
 
