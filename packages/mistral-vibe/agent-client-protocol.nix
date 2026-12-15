@@ -6,19 +6,20 @@
 
 python3.pkgs.buildPythonPackage rec {
   pname = "agent-client-protocol";
-  version = "0.10.1";
+  version = "1.0.0";
   pyproject = true;
 
   src = fetchPypi {
     pname = "agent_client_protocol";
     inherit version;
-    hash = "sha256-NVxlyhnwVoNEqvwsFVK3BmqPxJHfI6so5+JTxsmoWiU=";
+    hash = "sha256-JJFNmZaq7rCJMRkTgtDKECi4N0PieXzAXe05s7t1RCU=";
   };
 
   build-system = with python3.pkgs; [ pdm-backend ];
 
   dependencies = with python3.pkgs; [
     pydantic
+    pydantic-core
   ];
 
   pythonImportsCheck = [ "acp" ];
