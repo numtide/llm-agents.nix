@@ -11,18 +11,18 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "chock";
-  version = "0.1.0-unstable-20261129-5bef0d4";
+  version = "0.1.0-unstable-20261207-ebd36e7";
 
   src = fetchFromGitHub {
     owner = "LilithSemi";
     repo = "chock";
     tag = finalAttrs.version;
-    hash = "sha256-c/caKtk5MznIDYUFHboyLzi/LpoqfOsZbooH2HVPjLY=";
+    hash = "sha256-aO29dbrM00VlOL2nfHkesxMVrLpdwJkl+qON6PwBjqo=";
   };
 
   zigDeps = zig.fetchDeps {
     inherit (finalAttrs) src pname version;
-    hash = "sha256-MDdX0HcwBnfXM7DmlVVwctMHWfBE28ihJcjhld8TeHA=";
+    hash = "sha256-666Bc6+qAnPuEP0tgh76O60BtVJlCczPmVXJ3fQpJ2c=";
   };
 
   nativeBuildInputs = [
