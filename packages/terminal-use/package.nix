@@ -32,6 +32,15 @@ rustPlatform.buildRustPackage (finalAttrs: {
       --replace-fail 'version = "0.0.0"' 'version = "${finalAttrs.version}"'
   '';
 
+  # The daemon version tests fake other releases through TU_DEBUG_VERSION,
+  # which only debug builds read.
+  checkType = "debug";
+
+  checkFlags = [
+    # expects the unstamped 0.0.0 dev version
+    "--skip=newer_daemon_is_never_downgraded_and_dev_builds_restart_nothing"
+  ];
+
   buildInputs = lib.optionals stdenv.hostPlatform.isDarwin [
     (darwinMinVersionHook "11.0")
   ];
