@@ -3,6 +3,8 @@
   fetchFromGitHub,
   rustPlatform,
   pkg-config,
+  aws-lc,
+  symlinkJoin,
   installAgentSkills,
   bash,
   libgit2,
@@ -13,6 +15,11 @@
   versionCheckHook,
   flake,
 }:
+let
+  # aws-lc built with prefixed symbols (NixOS/nixpkgs#581545) installs its
+  # headers under include/aws-lc and ships no compat openssl.pc.
+  awsLcPrefixed = !(lib.elem "openssl" (aws-lc.meta.pkgConfigModules or [ ]));
+in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "tuicr";
   version = "0.31.0";
@@ -38,13 +45,27 @@ rustPlatform.buildRustPackage (finalAttrs: {
     oniguruma
     openssl
     zlib
-  ];
+  ]
+  # Without a compat openssl.pc, aws-lc no longer shadows openssl, so
+  # aws-lc-sys can find it through pkg-config.
+  ++ lib.optionals awsLcPrefixed [ aws-lc ];
 
   env = {
     LIBSSH2_SYS_USE_PKG_CONFIG = "1";
     LIBZ_SYS_STATIC = "0";
     OPENSSL_NO_VENDOR = "1";
     RUSTONIG_SYSTEM_LIBONIG = "1";
+  }
+  // lib.optionalAttrs (!awsLcPrefixed) {
+    # aws-lc's compat openssl.pc would shadow openssl for openssl-sys, so it
+    # is not in buildInputs; its own aws-lc.pc has no Cflags to detect it by.
+    AWS_LC_SYS_SYSTEM_DIR = symlinkJoin {
+      name = "aws-lc-prefix";
+      paths = [
+        (lib.getDev aws-lc)
+        (lib.getLib aws-lc)
+      ];
+    };
   };
 
   doCheck = false;
