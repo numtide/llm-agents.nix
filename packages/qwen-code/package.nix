@@ -19,13 +19,13 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "qwen-code";
-  version = "0.29.10";
+  version = "0.30.1";
 
   src = fetchFromGitHub {
     owner = "QwenLM";
     repo = "qwen-code";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-6v9NIFjxZYI3k1+slfM+o81zJwMIRoW9YOppewUgn8s=";
+    hash = "sha256-Imgia/nla8Z3qvVMjhEer3G/T6q9xmBKzipUDBoDKgk=";
   };
 
   npmDeps = null;
