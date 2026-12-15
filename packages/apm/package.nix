@@ -2,11 +2,40 @@
   lib,
   python3,
   fetchFromGitHub,
+  fetchPypi,
   installAgentSkills,
   versionCheckHook,
   versionCheckHomeHook,
 }:
 
+let
+  # apm requires the security fixes of filelock 4.3 and relies on it refusing
+  # symlinked lock paths. Its sdist needs build plugins nixpkgs lacks, so use
+  # the pure-Python wheel.
+  filelock' =
+    if lib.versionAtLeast python3.pkgs.filelock.version "4.3.3" then
+      python3.pkgs.filelock
+    else
+      python3.pkgs.buildPythonPackage rec {
+        pname = "filelock";
+        version = "4.3.3";
+        format = "wheel";
+
+        src = fetchPypi {
+          inherit pname version format;
+          dist = "py3";
+          python = "py3";
+          hash = "sha256-oDwdrFT/4kvQ6EeLN6oZ2PiRhqnMyQ4qysiK2Anes7M=";
+        };
+
+        pythonImportsCheck = [ "filelock" ];
+
+        meta = {
+          inherit (python3.pkgs.filelock.meta) description homepage license;
+          sourceProvenance = with lib.sourceTypes; [ fromSource ];
+        };
+      };
+in
 python3.pkgs.buildPythonApplication (finalAttrs: {
   pname = "apm";
   version = "0.41.0";
@@ -26,7 +55,7 @@ python3.pkgs.buildPythonApplication (finalAttrs: {
   dependencies = with python3.pkgs; [
     click
     colorama
-    filelock
+    filelock'
     gitpython
     python-frontmatter
     pyyaml
