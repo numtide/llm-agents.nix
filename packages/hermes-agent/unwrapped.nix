@@ -400,6 +400,8 @@ let
       tag = "0.9.0";
       hash = "sha256-8Xf2S85yNsP/HhpCw9UqdoDdeDHdggvYcnvJbilAVuU=";
     };
+    # nixpkgs rewrites a stale version string that 0.9.0 does not have.
+    postPatch = "";
     # 0.9.0 predates the tests/http suite that nixpkgs' expression disables.
     disabledTestPaths = [ ];
     disabledTests = (old.disabledTests or [ ]) ++ [
