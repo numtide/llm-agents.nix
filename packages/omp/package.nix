@@ -159,6 +159,7 @@ stdenv.mkDerivation {
   postPatch = ''
     # const VecDeque::is_empty is newer than nixpkgs' rustc.
     substituteInPlace crates/shell/src/bash/vm/proc.rs \
+      --replace-fail 'pub const fn has_code(&self)' 'pub fn has_code(&self)' \
       --replace-fail 'pub const fn has_work(&self)' 'pub fn has_work(&self)'
     # Only newer rustc lets a safe extern fn item satisfy an Fn bound.
     substituteInPlace crates/natives/src/desktop/macos/session.rs \
