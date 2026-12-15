@@ -4,6 +4,7 @@
   fetchFromGitHub,
   zig_0_17,
   git,
+  openssh,
   typescript,
 }:
 let
@@ -51,6 +52,9 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   zigCheckFlags = finalAttrs.zigBuildFlags;
+
+  # git verifies ssh-signed commits with ssh-keygen
+  nativeCheckInputs = [ openssh ];
 
   doCheck = true;
 
