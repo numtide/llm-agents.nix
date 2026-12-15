@@ -37,18 +37,18 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "paseo-desktop";
-  version = "0.21.3";
+  version = "0.21.4";
 
   src = fetchFromGitHub {
     owner = "getpaseo";
     repo = "paseo";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-mFcIvPrga7uQy8DCYXMCYx5Cn5HBoZEaVPnbFikZza4=";
+    hash = "sha256-9Na8pTrxKMnnfRfpbx5Qzu8R+bKSiQe9E5T4hQ8mM3g=";
   };
 
   nodejs = nodejs_22;
 
-  npmDepsHash = "sha256-49pKElP1j7KV/HbTSo6anLHRvrSGDEg1A3QyE6j8oEo=";
+  npmDepsHash = "sha256-24KpG25wTHNWKrYCGr+9tIJEk5tqMVY+5bYZHCbAC4w=";
   npmDepsFetcherVersion = 2;
 
   # Prevent onnxruntime-node's install script from running during automatic
