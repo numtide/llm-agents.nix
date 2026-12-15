@@ -40,6 +40,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
   checkFlags = [
     # compares browsers against divergences pinned to Chrome 148
     "--skip=conformance_sweep"
+    # tells the launcher from its target by inode, but `false` and `true` are
+    # the same multi-call coreutils binary
+    "--skip=a_scope_that_cant_be_created_falls_back_to_a_direct_start"
   ];
 
   nativeBuildInputs = [ makeWrapper ];
