@@ -2,7 +2,8 @@
   formatelf,
   bun,
   copyDesktopItems,
-  electron_43,
+  darwin,
+  electron_44,
   fetchFromGitHub,
   flake,
   lib,
@@ -11,13 +12,14 @@
   mkUpdater,
   models-dev,
   nodejs,
+  ripgrep,
   stdenv,
   stdenvNoCC,
   writableTmpDirAsHomeHook,
 }:
 
 let
-  electron = electron_43;
+  electron = electron_44;
   versionData = builtins.fromJSON (builtins.readFile ./hashes.json);
   inherit (versionData) version hash nodeModulesHash;
   nodePlatform = "${stdenvNoCC.hostPlatform.node.platform}-${stdenvNoCC.hostPlatform.node.arch}";
@@ -53,9 +55,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         --frozen-lockfile \
         --filter ./ \
         --filter ./packages/app \
+        --filter ./packages/cli \
         --filter ./packages/desktop \
-        --filter ./packages/opencode \
-        --filter ./packages/shared \
         --ignore-scripts \
         --no-progress \
         --os="*"
@@ -98,6 +99,13 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   ++ lib.optionals stdenvNoCC.hostPlatform.isLinux [
     formatelf
     copyDesktopItems
+  ]
+  ++ lib.optionals stdenvNoCC.hostPlatform.isDarwin [
+    # The build signs the bundled CLI ad hoc; the .app itself is left
+    # unsigned by electron-builder and signed by the hook.
+    darwin.cctools
+    darwin.sigtool
+    darwin.autoSignDarwinBinariesHook
   ];
 
   buildInputs = lib.optionals stdenvNoCC.hostPlatform.isLinux [
@@ -110,6 +118,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
     NODE_OPTIONS = "--max-old-space-size=4096";
     OPENCODE_CHANNEL = "prod";
+    OPENCODE_VERSION = finalAttrs.version;
     MODELS_DEV_API_JSON = "${models-dev}/dist/_api.json";
     OPENCODE_DISABLE_MODELS_FETCH = true;
   }
@@ -117,16 +126,25 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     CSC_IDENTITY_AUTO_DISCOVERY = "false";
   };
 
-  postPatch = ''
-    # The auto-updater would try to download and run an upstream binary that
-    # isn't patched for Nix. Disable it at source.
-    substituteInPlace packages/desktop/src/main/constants.ts \
-      --replace-fail 'app.isPackaged && CHANNEL !== "dev"' 'false'
+  # bun build --compile appends the CLI's bytecode to the executable.
+  dontStrip = true;
 
+  postPatch = ''
     # Relax Bun version check to be a warning instead of an error
     substituteInPlace packages/script/src/index.ts \
       --replace-fail 'throw new Error(`This script requires bun@''${expectedBunVersionRange}' \
                      'console.warn(`Warning: This script requires bun@''${expectedBunVersionRange}'
+
+    # Run the bundled CLI from the store: a copy staged in the user's profile
+    # outlives the libraries it was patched against.
+    substituteInPlace packages/desktop/src/main/service/desktop-cli.ts \
+      --replace-fail 'app.isPackaged || isolated ? yield* installCli(bundled, version) : bundled' 'bundled'
+  ''
+  # nixpkgs' electron reports its own resources directory, not the app's
+  # (electron/electron#31121); the .app bundle on darwin is unaffected.
+  + lib.optionalString stdenvNoCC.hostPlatform.isLinux ''
+    grep -rlF process.resourcesPath packages/desktop/src/main | xargs sed -i \
+      -e "s|process\.resourcesPath|'$out/opt/opencode-desktop/resources'|g"
   '';
 
   configurePhase = ''
@@ -168,19 +186,17 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   buildPhase = ''
     runHook preBuild
 
-    # Build the opencode node bundle (needed by the desktop sidecar)
-    cd packages/opencode
-    bun --bun ./script/build-node.ts --skip-install
-    cd ../..
+    # The desktop app bundles the CLI and talks to it as its server.
+    cd packages/cli
+    bun --bun ./script/build.ts --single --skip-install --skip-ripgrep
+    cd ../desktop
 
-    # Prepare desktop app
-    cd packages/desktop
+    # script/build.ts looks the CLI up under its npm package name, which is
+    # the baseline variant on x86_64.
+    cliPackage=$(bun -e 'import { getCurrentCli } from "./script/utils.ts"; console.log(getCurrentCli().package.replace("@opencode/", ""))')
+    [ -d "../cli/dist/$cliPackage" ] || mv ../cli/dist/cli-* "../cli/dist/$cliPackage"
 
-    # Copy prod icons
-    cp -R icons/prod resources/icons
-
-    # Build with electron-vite
-    node_modules/.bin/electron-vite build
+    bun run build
 
     # Package with electron-builder (unpacked directory mode)
     cp -r "${electron.dist}" $HOME/.electron-dist
@@ -190,8 +206,16 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       --config=electron-builder.config.ts \
       --config.electronDist="$HOME/.electron-dist" \
       --config.electronVersion=${electron.version} \
-      --config.asarUnpack='**/*.node' \
-      ${lib.optionalString stdenvNoCC.hostPlatform.isDarwin "--config.mac.identity=null"}
+      ${
+        # Compiling the Icon Composer icon needs Xcode's actool; use the ICNS.
+        # sigtool's codesign can't re-sign the bundle after the fuses are
+        # flipped; autoSignDarwinBinariesHook does that during fixup.
+        lib.optionalString stdenvNoCC.hostPlatform.isDarwin (toString [
+          "--config.mac.identity=null"
+          "--config.mac.icon=resources/icons/icon.icns"
+          "--config.electronFuses.resetAdHocDarwinSignature=false"
+        ])
+      }
 
     cd ../..
 
@@ -215,11 +239,15 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     lib.concatLines [
       ''
         runHook preInstall
+
+        # The app updates itself only when it finds its feed here.
+        find packages/desktop/dist -name app-update.yml -delete
       ''
       (lib.optionalString stdenvNoCC.hostPlatform.isDarwin ''
         mkdir -p $out/Applications $out/bin
         mv packages/desktop/dist/mac-*/OpenCode.app "$out/Applications/OpenCode.app"
-        ln -s "$out/Applications/OpenCode.app/Contents/MacOS/OpenCode" $out/bin/opencode-desktop
+        makeWrapper "$out/Applications/OpenCode.app/Contents/MacOS/OpenCode" $out/bin/opencode-desktop \
+          --suffix PATH : ${lib.makeBinPath [ ripgrep ]}
       '')
       (lib.optionalString stdenvNoCC.hostPlatform.isLinux ''
         mkdir -p $out/opt/opencode-desktop
@@ -238,12 +266,22 @@ stdenvNoCC.mkDerivation (finalAttrs: {
         makeWrapper ${lib.getExe electron} $out/bin/opencode-desktop \
           --inherit-argv0 \
           --set ELECTRON_FORCE_IS_PACKAGED 1 \
+          --suffix PATH : ${lib.makeBinPath [ ripgrep ]} \
           --add-flags $out/opt/opencode-desktop/resources/app.asar
       '')
       ''
         runHook postInstall
       ''
     ];
+
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    resources=$(dirname "$(find $out -name opencode-cli)")
+    test ! -e "$resources/app-update.yml"
+    test "$("$resources/opencode-cli" --version)" = "opencode v${finalAttrs.version}"
+    runHook postInstallCheck
+  '';
 
   passthru.category = "AI Coding Agents";
   passthru.updater = mkUpdater {
