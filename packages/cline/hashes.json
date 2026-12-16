@@ -1,9 +1,9 @@
 {
-  "version": "3.0.76",
-  "launcherHash": "sha256-NKo7RYA5rbzrycD0hkg9+Z051rRyOpVZ7wLqXExmEts=",
+  "version": "3.0.77",
+  "launcherHash": "sha256-WmmAqiqXD/EvqzfpFMJjNxrxc7mKfcZm10c7pzig5gU=",
   "hashes": {
-    "aarch64-darwin": "sha256-a2L9aSVXKlACfSCHQy7Dkk3JAPGZeKPFCBBBJn0iJ8c=",
-    "aarch64-linux": "sha256-+7/IHZqdaPbnWLNALNh7t5R7l6aGjwQyNQqyLrt0kOE=",
-    "x86_64-linux": "sha256-tzojQYLVRACgG2WlmwPwta5YJFkUgm7PRla013UpVDg="
+    "aarch64-darwin": "sha256-TbZ11zGr2UZ+RIEtSPl0zcdXWBxUJ8jay+7YmqoVwh8=",
+    "aarch64-linux": "sha256-cOaCeZdFPc9x3NxMbmyi9g/Ehu9B1QRqG49eQfluxgQ=",
+    "x86_64-linux": "sha256-b59uP3quKxpoof393PpZwTJpMenKjf2A6O8Mx6YOQ/I="
   }
 }
