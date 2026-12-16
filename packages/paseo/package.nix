@@ -16,18 +16,18 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "paseo";
-  version = "0.21.4";
+  version = "0.21.5";
 
   src = fetchFromGitHub {
     owner = "getpaseo";
     repo = "paseo";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-9Na8pTrxKMnnfRfpbx5Qzu8R+bKSiQe9E5T4hQ8mM3g=";
+    hash = "sha256-O6hag4+NOuojLfLJRrsfEHB1w5drHLS7buCqeFNIKS0=";
   };
 
   nodejs = nodejs_22;
 
-  npmDepsHash = "sha256-24KpG25wTHNWKrYCGr+9tIJEk5tqMVY+5bYZHCbAC4w=";
+  npmDepsHash = "sha256-snh+Jb/hkyJs1s4T/QYcYvR8HoQQl9UGq/97jbAzpNQ=";
   npmDepsFetcherVersion = 2;
 
   # Skip dependency install scripts that download binaries outside the sandbox.
