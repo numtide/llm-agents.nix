@@ -48,19 +48,20 @@
   git,
   bash,
   openssh,
+  python3,
   versionCheckHook,
   versionCheckHomeHook,
 }:
 
 let
   pname = "kandev";
-  version = "0.104.0";
+  version = "0.109.0";
 
   src = fetchFromGitHub {
     owner = "kdlbs";
     repo = "kandev";
     tag = "v${version}";
-    hash = "sha256-iF7Tn8GhNusy6BTknIscYzdEoNREiosGRqv5EXBlc80=";
+    hash = "sha256-khe/ZJgeSMN8sHERVp8aB1DoIErYdJSxJc+jfdoYJlM=";
   };
 
   runtimeTools = [
@@ -68,6 +69,9 @@ let
     git
     bash
     openssh
+    # The FreeHand remote-auth setup script runs on the host and shells out
+    # to python3 to update ~/.freehand/config.json.
+    python3
   ];
   agentRuntimePackages =
     runtimeTools
@@ -151,7 +155,7 @@ let
         ;
       inherit pnpm;
       fetcherVersion = 4;
-      hash = "sha256-jGb7hm5wxI0rmRmHkRlWoREZyyLrAGc9yIfTdXiZgoc=";
+      hash = "sha256-akbpCFpwJQLUUxVQiLzQ05S+jEyW7sLBWhsJzmA0KaY=";
     };
 
     nativeBuildInputs = [
@@ -178,7 +182,7 @@ buildGoModule (_finalAttrs: {
   inherit pname version src;
 
   modRoot = "apps/backend";
-  vendorHash = "sha256-3aimiKlWd8s5n1G5TWcJCw/ti4qr/P4TTjQIlkjVfAI=";
+  vendorHash = "sha256-GERKW+Z60zR7W2oBdOB1jCoJmAfta9rtgPQgfIguwKg=";
   # Keep the vendor FOD independent of our source patch so nix-update can
   # compute vendorHash even when the patch needs a rebase.
   overrideModAttrs = _: _: {
@@ -203,7 +207,7 @@ buildGoModule (_finalAttrs: {
 
   postPatch = ''
     # Install-script tests run sh with a fake curl first on an FHS PATH.
-    substituteInPlace apps/backend/internal/agent/agents/{devin,goose,muse}_acp_test.go \
+    substituteInPlace apps/backend/internal/agent/agents/{devin,goose,muse,freehand}_acp_test.go \
       --replace-fail '":/usr/bin:/bin"' '":" + os.Getenv("PATH")'
 
     # The auth setup script runs under an empty env; nix's bash has no default PATH.
@@ -268,6 +272,8 @@ buildGoModule (_finalAttrs: {
   '';
 
   doCheck = true;
+  # The FreeHand remote-auth setup script run by the tests shells out to python3.
+  nativeCheckInputs = [ python3 ];
   checkPhase = ''
     runHook preCheck
     # Fails without our patch too: the version is still read from oversized output.
