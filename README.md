@@ -9,16 +9,6 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 ### AI Coding Agents
 
 <details>
-<summary><strong>agentty</strong> - Terminal AI pair programmer written in C++</summary>
-
-- **Source**: source
-- **License**: MIT
-- **Homepage**: https://github.com/1ay1/agentty
-- **Usage**: `nix run github:numtide/llm-agents.nix#agentty -- --help`
-- **Nix**: [packages/agentty/package.nix](packages/agentty/package.nix)
-
-</details>
-<details>
 <summary><strong>amp</strong> - CLI for Amp, an agentic coding tool in research preview from Sourcegraph</summary>
 
 - **Source**: binary
@@ -669,6 +659,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 - **Homepage**: https://github.com/get-vix/vix
 - **Usage**: `nix run github:numtide/llm-agents.nix#vix -- --help`
 - **Nix**: [packages/vix/package.nix](packages/vix/package.nix)
+
+</details>
+<details>
+<summary><strong>xibe</strong> - Terminal AI pair programmer written in C++</summary>
+
+- **Source**: source
+- **License**: MIT
+- **Homepage**: https://xibe.ai
+- **Usage**: `nix run github:numtide/llm-agents.nix#xibe -- --help`
+- **Nix**: [packages/xibe/package.nix](packages/xibe/package.nix)
 
 </details>
 <details>
