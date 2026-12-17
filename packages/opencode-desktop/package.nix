@@ -1,68 +1,232 @@
 {
-  formatelf,
+  alsa-lib,
   bun,
+  cctools,
   copyDesktopItems,
   darwin,
-  electron_44,
   fetchFromGitHub,
+  fetchurl,
   flake,
+  fontconfig,
+  formatelf,
   lib,
+  libpulseaudio,
+  libx11,
+  libxcb,
+  libxkbcommon,
   makeBinaryWrapper,
   makeDesktopItem,
   mkUpdater,
   models-dev,
+  nasm,
   nodejs,
+  pkg-config,
   ripgrep,
+  rustPlatform,
+  sqlite,
   stdenv,
   stdenvNoCC,
+  vulkan-loader,
+  wayland,
   writableTmpDirAsHomeHook,
+  xcbuild,
+  xdg-utils,
+  zig_0_17,
+  zstd,
 }:
 
 let
-  electron = electron_44;
-  versionData = builtins.fromJSON (builtins.readFile ./hashes.json);
-  inherit (versionData) version hash nodeModulesHash;
-  nodePlatform = "${stdenvNoCC.hostPlatform.node.platform}-${stdenvNoCC.hostPlatform.node.arch}";
-in
-stdenvNoCC.mkDerivation (finalAttrs: {
-  pname = "opencode-desktop";
-  inherit version;
+  versionData = lib.importJSON ./hashes.json;
+  inherit (versionData) version;
+  inherit (stdenv.hostPlatform) isDarwin isLinux isx86_64;
 
   src = fetchFromGitHub {
     owner = "anomalyco";
     repo = "opencode";
-    tag = "v${finalAttrs.version}";
-    inherit hash;
+    tag = "v${version}";
+    inherit (versionData) hash;
   };
 
-  node_modules = stdenvNoCC.mkDerivation {
-    pname = "${finalAttrs.pname}-node_modules";
-    inherit (finalAttrs) version src;
+  # The desktop's terminal crate links a pinned libghostty-vt, which its
+  # build.rs would otherwise download and compile with its own Zig.
+  libghostty-vt = stdenv.mkDerivation (finalAttrs: {
+    pname = "opencode-libghostty-vt";
+    version = versionData.ghosttyVersion;
+
+    src = fetchurl {
+      url = "https://tip.files.ghostty.org/${versionData.ghosttyCommit}/libghostty-vt-source.tar.gz";
+      hash = versionData.ghosttyHash;
+    };
+
+    zigDeps = zig_0_17.fetchDeps {
+      inherit (finalAttrs) pname version src;
+      fetchAll = true;
+      hash = versionData.zigDepsHash;
+    };
+
+    nativeBuildInputs = [
+      zig_0_17
+    ]
+    ++ lib.optionals isDarwin [
+      # zig's macOS SDK detection shells out to xcode-select/xcrun, and
+      # libghostty-vt's CombineArchivesStep to libtool.
+      cctools
+      xcbuild
+    ];
+
+    # Bundled Zig runtimes cause overlapping FDEs with ld.bfd 2.46.
+    postPatch = lib.optionalString isLinux ''
+      substituteInPlace src/build/GhosttyLibVt.zig \
+        --replace-fail 'lib.bundle_compiler_rt = true;' 'lib.bundle_compiler_rt = false;' \
+        --replace-fail 'lib.bundle_ubsan_rt = true;' 'lib.bundle_ubsan_rt = false;'
+    '';
+
+    preBuild = ''
+      cp -rL ${finalAttrs.zigDeps} "$ZIG_GLOBAL_CACHE_DIR/p"
+      chmod -R u+w "$ZIG_GLOBAL_CACHE_DIR/p"
+    '';
+
+    # The flags of packages/desktop/crates/terminal/build.rs, without -Dtarget:
+    # zig would treat it as a cross target and miss the wrapped libc paths.
+    dontSetZigDefaultFlags = true;
+    zigBuildFlags = [
+      "-Demit-lib-vt=true"
+      "-Doptimize=ReleaseFast"
+      "-Dsimd=true"
+      "-Dcpu=baseline"
+      "-Dversion-string=${versionData.ghosttyVersion}"
+      "-Dapp-runtime=none"
+      "-Demit-xcframework=false"
+      "-Demit-themes=false"
+    ];
+  });
+
+  # The server the desktop app runs. It is built from the same source, because
+  # the app expects a CLI of its own version.
+  cli = stdenvNoCC.mkDerivation (finalAttrs: {
+    pname = "opencode-desktop-cli";
+    inherit version src;
+
+    node_modules = stdenvNoCC.mkDerivation {
+      pname = "${finalAttrs.pname}-node_modules";
+      inherit version src;
+
+      nativeBuildInputs = [
+        bun
+        writableTmpDirAsHomeHook
+      ];
+
+      dontConfigure = true;
+
+      buildPhase = ''
+        runHook preBuild
+
+        export BUN_INSTALL_CACHE_DIR=$(mktemp -d)
+        bun install \
+          --cpu="*" \
+          --frozen-lockfile \
+          --filter ./ \
+          --filter ./packages/cli \
+          --ignore-scripts \
+          --no-progress \
+          --os="*"
+
+        bun --bun ./nix/scripts/canonicalize-node-modules.ts
+        bun --bun ./nix/scripts/normalize-bun-binaries.ts
+
+        runHook postBuild
+      '';
+
+      installPhase = ''
+        runHook preInstall
+
+        mkdir -p $out
+        find . -type d -name node_modules -exec cp -R --parents {} $out \;
+
+        # Windows executables fetched via --os="*" are never used on the
+        # platforms we build for; drop them from the fixed output.
+        find $out -type f -name '*.exe' -delete
+
+        # Which musl packages bun skips depends on the host.
+        find $out -name '*musl*' -prune -exec rm -rf {} +
+        find $out -xtype l -delete
+
+        runHook postInstall
+      '';
+
+      dontFixup = true;
+
+      outputHash = versionData.nodeModulesHash;
+      outputHashAlgo = "sha256";
+      outputHashMode = "recursive";
+    };
 
     nativeBuildInputs = [
       bun
+      nodejs # for patchShebangs node_modules
       writableTmpDirAsHomeHook
+    ]
+    ++ lib.optionals isLinux [ formatelf ]
+    ++ lib.optionals isDarwin [
+      darwin.cctools
+      darwin.sigtool
+      darwin.autoSignDarwinBinariesHook
     ];
 
-    dontConfigure = true;
+    strictDeps = true;
+
+    env = {
+      MODELS_DEV_API_JSON = "${models-dev}/dist/_api.json";
+      NODE_OPTIONS = "--max-old-space-size=4096";
+      OPENCODE_CHANNEL = "prod";
+      OPENCODE_DISABLE_MODELS_FETCH = true;
+      OPENCODE_VERSION = version;
+    };
+
+    # bun build --compile appends the CLI's bytecode to the executable.
+    dontStrip = true;
+
+    postPatch = ''
+      # Relax Bun version check to be a warning instead of an error
+      substituteInPlace packages/script/src/index.ts \
+        --replace-fail 'throw new Error(`This script requires bun@''${expectedBunVersionRange}' \
+                       'console.warn(`Warning: This script requires bun@''${expectedBunVersionRange}'
+    '';
+
+    configurePhase = ''
+      runHook preConfigure
+
+      cp -R ${finalAttrs.node_modules}/. .
+      chmod -R u+w node_modules packages/*/node_modules
+      patchShebangs node_modules packages/*/node_modules
+
+      runHook postConfigure
+    '';
+
+    # The CLI unpacks its embedded PTY helper into the user's cache, where the
+    # prebuilt one can't start on NixOS. Embed a patched copy.
+    preBuild = lib.optionalString isLinux ''
+      ptyBin=$(echo node_modules/.bun/@opencode+pty-linux-${stdenv.hostPlatform.node.arch}-gnu@*/node_modules/@opencode/pty-linux-${stdenv.hostPlatform.node.arch}-gnu/bin/opencode-pty)
+      install -Dm755 "$ptyBin" "$TMPDIR/opencode-pty"
+      formatelf \
+        --set-interpreter ${stdenv.cc.bintools.dynamicLinker} \
+        --set-rpath ${
+          lib.makeLibraryPath [
+            stdenv.cc.libc
+            stdenv.cc.cc
+          ]
+        } \
+        "$TMPDIR/opencode-pty"
+      export OPENCODE_PTY_BIN="$TMPDIR/opencode-pty"
+    '';
 
     buildPhase = ''
       runHook preBuild
 
-      export BUN_INSTALL_CACHE_DIR=$(mktemp -d)
-      bun install \
-        --cpu="*" \
-        --frozen-lockfile \
-        --filter ./ \
-        --filter ./packages/app \
-        --filter ./packages/cli \
-        --filter ./packages/desktop \
-        --ignore-scripts \
-        --no-progress \
-        --os="*"
-
-      bun --bun ./nix/scripts/canonicalize-node-modules.ts
-      bun --bun ./nix/scripts/normalize-bun-binaries.ts
+      pushd packages/cli
+      # The web UI is a separate wasm build of the desktop app.
+      bun --bun ./script/build.ts --single --skip-install --skip-ripgrep --skip-web-ui
+      popd
 
       runHook postBuild
     '';
@@ -70,159 +234,104 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     installPhase = ''
       runHook preInstall
 
-      mkdir -p $out
-      find . -type d -name node_modules -exec cp -R --parents {} $out \;
-
-      # Windows executables fetched via --os="*" are never used on the
-      # platforms we build for; drop them from the fixed output.
-      find $out -type f -name '*.exe' -delete
-
-      # bun filters by libc on linux only, so darwin keeps musl packages
-      find $out -name '*fff-bin-linux-*-musl*' -prune -exec rm -rf {} +
+      install -Dm755 packages/cli/dist/cli-*/bin/opencode $out/bin/opencode-cli
 
       runHook postInstall
     '';
 
-    dontFixup = true;
+    # The native addons embedded in the Bun executable cannot be patched: the
+    # file watcher needs libstdc++ and OpenTUI dlopen()s libwayland-client and
+    # libxcb for the clipboard. Unlike DT_RUNPATH, the executable's DT_RPATH
+    # also applies to lookups made by the libraries it loads.
+    postFixup = lib.optionalString isLinux ''
+      formatelf --force-rpath --set-rpath ${
+        lib.makeLibraryPath [
+          stdenv.cc.cc
+          wayland
+          libxcb
+        ]
+      } $out/bin/opencode-cli
+    '';
 
-    outputHash = nodeModulesHash;
-    outputHashAlgo = "sha256";
-    outputHashMode = "recursive";
-  };
+    doInstallCheck = true;
+    installCheckPhase = ''
+      runHook preInstallCheck
+      test "$($out/bin/opencode-cli --version)" = "opencode v${version}"
+      runHook postInstallCheck
+    '';
+  });
+in
+rustPlatform.buildRustPackage (finalAttrs: {
+  pname = "opencode-desktop";
+  inherit version src;
+
+  sourceRoot = "${finalAttrs.src.name}/packages/desktop";
+
+  inherit (versionData) cargoHash;
+
+  cargoBuildFlags = [
+    "-p"
+    "opencode-desktop"
+  ];
 
   nativeBuildInputs = [
-    bun
-    nodejs # for patchShebangs node_modules
     makeBinaryWrapper
-    writableTmpDirAsHomeHook
+    pkg-config
   ]
-  ++ lib.optionals stdenvNoCC.hostPlatform.isLinux [
-    formatelf
+  ++ lib.optionals isx86_64 [ nasm ]
+  ++ lib.optionals isLinux [
     copyDesktopItems
+    formatelf
   ]
-  ++ lib.optionals stdenvNoCC.hostPlatform.isDarwin [
-    # The build signs the bundled CLI ad hoc; the .app itself is left
-    # unsigned by electron-builder and signed by the hook.
-    darwin.cctools
-    darwin.sigtool
-    darwin.autoSignDarwinBinariesHook
-  ];
+  ++ lib.optionals isDarwin [ darwin.autoSignDarwinBinariesHook ];
 
-  buildInputs = lib.optionals stdenvNoCC.hostPlatform.isLinux [
-    (lib.getLib stdenv.cc.cc)
-  ];
+  buildInputs = [
+    sqlite
+    zstd
+  ]
+  ++ lib.optionals isLinux [ stdenv.cc.cc.lib ];
+
+  # Opened with dlopen() by the app.
+  runtimeDependencies = map lib.getLib (
+    lib.optionals isLinux [
+      alsa-lib
+      fontconfig
+      libpulseaudio
+      libx11
+      libxcb
+      libxkbcommon
+      vulkan-loader
+      wayland
+    ]
+  );
 
   strictDeps = true;
 
   env = {
-    ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
-    NODE_OPTIONS = "--max-old-space-size=4096";
-    OPENCODE_CHANNEL = "prod";
-    OPENCODE_VERSION = finalAttrs.version;
-    MODELS_DEV_API_JSON = "${models-dev}/dist/_api.json";
-    OPENCODE_DISABLE_MODELS_FETCH = true;
-  }
-  // lib.optionalAttrs stdenvNoCC.hostPlatform.isDarwin {
-    CSC_IDENTITY_AUTO_DISCOVERY = "false";
+    GHOSTTY_VT_LIB = "${libghostty-vt}/lib/libghostty-vt.a";
+    OPENCODE_RUNE_BUILD_CHANNEL = "stable";
+    # The service file of the CLI's prod channel.
+    OPENCODE_RUNE_SERVICE_FILE = "service-prod.json";
+    OPENCODE_RUNE_VERSION = finalAttrs.version;
+    # Upstream's fat LTO needs more than 10 GB of memory, and thin LTO prints
+    # nothing for longer than the 20 minutes the aarch64 builders allow.
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
+    CARGO_PROFILE_RELEASE_LTO = "off";
   };
 
-  # bun build --compile appends the CLI's bytecode to the executable.
-  dontStrip = true;
-
   postPatch = ''
-    # Relax Bun version check to be a warning instead of an error
-    substituteInPlace packages/script/src/index.ts \
-      --replace-fail 'throw new Error(`This script requires bun@''${expectedBunVersionRange}' \
-                     'console.warn(`Warning: This script requires bun@''${expectedBunVersionRange}'
+    patchShebangs apps/desktop/scripts scripts
 
     # Run the bundled CLI from the store: a copy staged in the user's profile
     # outlives the libraries it was patched against.
-    substituteInPlace packages/desktop/src/main/service/desktop-cli.ts \
-      --replace-fail 'app.isPackaged || isolated ? yield* installCli(bundled, version) : bundled' 'bundled'
-  ''
-  # nixpkgs' electron reports its own resources directory, not the app's
-  # (electron/electron#31121); the .app bundle on darwin is unaffected.
-  + lib.optionalString stdenvNoCC.hostPlatform.isLinux ''
-    grep -rlF process.resourcesPath packages/desktop/src/main | xargs sed -i \
-      -e "s|process\.resourcesPath|'$out/opt/opencode-desktop/resources'|g"
+    substituteInPlace apps/desktop/src/workspace/servers/sidecar/cli.rs \
+      --replace-fail 'if packaged() || isolated {' 'if false && (packaged() || isolated) {'
   '';
 
-  configurePhase = ''
-    runHook preConfigure
+  # Upstream keeps no tests in packages/desktop.
+  doCheck = false;
 
-    cp -R ${finalAttrs.node_modules}/. .
-    chmod -R u+w node_modules packages/*/node_modules
-
-    # node_modules is fetched with --os/--cpu="*" so the FOD hash is platform
-    # independent; drop foreign native prebuilds here so electron-builder
-    # doesn't copy them into app.asar.
-    shopt -s nullglob
-    for p in node_modules/.bun/* {.,packages/*}/node_modules/{,@*/}*; do
-      name=''${p##*node_modules/}
-      case "''${name#.bun/}" in
-        *musl*) rm -rf "$p" ;;
-        *${nodePlatform}*) ;;
-        *darwin*|*linux*|*win32*|*android*|*freebsd*|*aix*) rm -rf "$p" ;;
-      esac
-    done
-    shopt -u nullglob
-    find node_modules packages/*/node_modules -xtype l -delete
-
-    patchShebangs node_modules
-    patchShebangs packages/*/node_modules
-
-    runHook postConfigure
-  '';
-
-  preBuild = lib.optionalString stdenvNoCC.hostPlatform.isDarwin ''
-    # Patch electron-builder to skip code signing on macOS.
-    for f in $(find node_modules -path "*/app-builder-lib/out/codeSign/macCodeSign.js" -type f 2>/dev/null); do
-      substituteInPlace "$f" \
-        --replace-fail "async function getValidIdentities" \
-        "async function getValidIdentities() { return []; }; async function getValidIdentities_DISABLED"
-    done
-  '';
-
-  buildPhase = ''
-    runHook preBuild
-
-    # The desktop app bundles the CLI and talks to it as its server.
-    cd packages/cli
-    bun --bun ./script/build.ts --single --skip-install --skip-ripgrep
-    cd ../desktop
-
-    # script/build.ts looks the CLI up under its npm package name, which is
-    # the baseline variant on x86_64.
-    cliPackage=$(bun -e 'import { getCurrentCli } from "./script/utils.ts"; console.log(getCurrentCli().package.replace("@opencode/", ""))')
-    [ -d "../cli/dist/$cliPackage" ] || mv ../cli/dist/cli-* "../cli/dist/$cliPackage"
-
-    bun run build
-
-    # Package with electron-builder (unpacked directory mode)
-    cp -r "${electron.dist}" $HOME/.electron-dist
-    chmod -R u+w $HOME/.electron-dist
-
-    node_modules/.bin/electron-builder --dir \
-      --config=electron-builder.config.ts \
-      --config.electronDist="$HOME/.electron-dist" \
-      --config.electronVersion=${electron.version} \
-      ${
-        # Compiling the Icon Composer icon needs Xcode's actool; use the ICNS.
-        # sigtool's codesign can't re-sign the bundle after the fuses are
-        # flipped; autoSignDarwinBinariesHook does that during fixup.
-        lib.optionalString stdenvNoCC.hostPlatform.isDarwin (toString [
-          "--config.mac.identity=null"
-          "--config.mac.icon=resources/icons/icon.icns"
-          "--config.electronFuses.resetAdHocDarwinSignature=false"
-        ])
-      }
-
-    cd ../..
-
-    runHook postBuild
-  '';
-
-  desktopItems = lib.optional stdenvNoCC.hostPlatform.isLinux (makeDesktopItem {
+  desktopItems = lib.optional isLinux (makeDesktopItem {
     name = "ai.opencode.desktop";
     desktopName = "OpenCode";
     exec = "opencode-desktop %U";
@@ -232,62 +341,66 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     mimeTypes = [ "x-scheme-handler/opencode" ];
   });
 
-  installPhase =
-    let
-      appDir = if stdenvNoCC.hostPlatform.isAarch64 then "linux-arm64-unpacked" else "linux-unpacked";
-    in
-    lib.concatLines [
-      ''
-        runHook preInstall
+  postInstall =
+    lib.optionalString isLinux ''
+      for size in 16 22 24 32 48 64 128 256; do
+        install -Dm644 "apps/desktop/assets/icon-prod/linux/$size.png" \
+          "$out/share/icons/hicolor/''${size}x''${size}/apps/opencode-desktop.png"
+      done
+      install -Dm644 apps/desktop/assets/icon-prod/art-512.png \
+        "$out/share/icons/hicolor/512x512/apps/opencode-desktop.png"
 
-        # The app updates itself only when it finds its feed here.
-        find packages/desktop/dist -name app-update.yml -delete
-      ''
-      (lib.optionalString stdenvNoCC.hostPlatform.isDarwin ''
-        mkdir -p $out/Applications $out/bin
-        mv packages/desktop/dist/mac-*/OpenCode.app "$out/Applications/OpenCode.app"
-        makeWrapper "$out/Applications/OpenCode.app/Contents/MacOS/OpenCode" $out/bin/opencode-desktop \
-          --suffix PATH : ${lib.makeBinPath [ ripgrep ]}
-      '')
-      (lib.optionalString stdenvNoCC.hostPlatform.isLinux ''
-        mkdir -p $out/opt/opencode-desktop
-        appDir="packages/desktop/dist/${appDir}"
-        [ -d "$appDir" ] || { echo "no electron-builder output dir found: $appDir"; exit 1; }
-        cp -r "$appDir/resources" $out/opt/opencode-desktop/
-
-        for size in 32 64 128; do
-          install -Dm644 \
-            packages/desktop/resources/icons/''${size}x''${size}.png \
-            $out/share/icons/hicolor/''${size}x''${size}/apps/opencode-desktop.png
-        done
-        install -Dm644 packages/desktop/resources/icons/128x128@2x.png \
-          $out/share/icons/hicolor/256x256/apps/opencode-desktop.png
-
-        makeWrapper ${lib.getExe electron} $out/bin/opencode-desktop \
-          --inherit-argv0 \
-          --set ELECTRON_FORCE_IS_PACKAGED 1 \
-          --suffix PATH : ${lib.makeBinPath [ ripgrep ]} \
-          --add-flags $out/opt/opencode-desktop/resources/app.asar
-      '')
-      ''
-        runHook postInstall
-      ''
-    ];
+      resources=$out/share/opencode
+    ''
+    # The app finds its CLI and icon relative to the bundle.
+    + lib.optionalString isDarwin ''
+      contents=$out/Applications/OpenCode.app/Contents
+      resources=$contents/Resources
+      mkdir -p "$contents/MacOS"
+      mv "$out/bin/opencode-desktop" "$contents/MacOS/OpenCode"
+      install -Dm644 apps/desktop/assets/icon-prod/icon.icns "$resources/icon.icns"
+      substitute ${./Info.plist} "$contents/Info.plist" \
+        --subst-var-by version ${finalAttrs.version}
+    ''
+    + ''
+      mkdir -p "$resources"
+      ln -s ${cli}/bin/opencode-cli "$resources/opencode-cli"
+      echo ${finalAttrs.version} > "$resources/opencode-cli.version"
+      install -Dm644 -t "$out/share/doc/opencode-desktop" LICENSE THIRD_PARTY_NOTICES.md
+    ''
+    + (
+      if isDarwin then
+        ''
+          makeWrapper "$contents/MacOS/OpenCode" "$out/bin/opencode-desktop" \
+            --suffix PATH : ${lib.makeBinPath [ ripgrep ]}
+        ''
+      else
+        ''
+          wrapProgram "$out/bin/opencode-desktop" \
+            --suffix PATH : ${
+              lib.makeBinPath [
+                ripgrep
+                xdg-utils
+              ]
+            }
+        ''
+    );
 
   doInstallCheck = true;
+  nativeInstallCheckInputs = [ writableTmpDirAsHomeHook ];
   installCheckPhase = ''
     runHook preInstallCheck
-    resources=$(dirname "$(find $out -name opencode-cli)")
-    test ! -e "$resources/app-update.yml"
-    test "$("$resources/opencode-cli" --version)" = "opencode v${finalAttrs.version}"
+    $out/bin/opencode-desktop --version | grep -F "${finalAttrs.version}"
+    cli=$(find $out -name opencode-cli)
+    test "$("$cli" --version)" = "opencode v${finalAttrs.version}"
     runHook postInstallCheck
   '';
 
-  passthru.category = "AI Coding Agents";
-  passthru.updater = mkUpdater {
-    kind = "github-source";
-    purl = "pkg:github/anomalyco/opencode";
-    depHashKey = "nodeModulesHash";
+  passthru = {
+    inherit cli libghostty-vt;
+    category = "AI Coding Agents";
+    # Several hashes, and the libghostty-vt pin, change with each version.
+    updater = mkUpdater { kind = "script"; };
   };
 
   meta = {

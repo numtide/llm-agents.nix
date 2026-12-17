@@ -1,5 +1,10 @@
 {
-  "version": "2.5.1",
-  "hash": "sha256-X+eH+8sXI22E69d5zDWLtISmPag/T/32Q8qt7euEM2c=",
-  "nodeModulesHash": "sha256-oNPT8/SwKR97Z8GcRlVUB+AXPXwK4B38BEWpyxu6OLE="
+  "version": "2.6.4",
+  "hash": "sha256-ZEY9ArUsUh+R+3W0oa65towQKpy74sgEuyYpKpNsfmc=",
+  "nodeModulesHash": "sha256-ShR5hUQ1EodeT+d/h5zvOOsE1ZcD3oBZb5m9HxRrypI=",
+  "cargoHash": "sha256-rsctEQaEr2H4wW1eHciJorWE962RkGhBqmwn16axpj0=",
+  "ghosttyVersion": "1.4.0-main+83fb956",
+  "ghosttyCommit": "83fb95624b0439ee660c2679b43b38c8b63769cd",
+  "ghosttyHash": "sha256-7Veum5VYHIjyYU6XbB0/FGwC1EOjwmE5IA653m5kXrQ=",
+  "zigDepsHash": "sha256-82Ife6Av0wfZLmovdEdJFgsG5MI4swCeOB3dbvgBDSU="
 }
