@@ -3,6 +3,8 @@ on:
   - pull_request_target
 jobs:
   auto-merge-dependency-updates:
+    # create_pr.py labels updates that touch a package's review-paths.
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'needs-review') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
