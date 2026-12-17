@@ -1,6 +1,7 @@
 {
   lib,
   stdenv,
+  buildPackages,
   rustPlatform,
   fetchFromGitHub,
   makeSetupHook,
@@ -18,29 +19,38 @@ let
     hash = "sha256-0Xm+KcrPidtFKF5TkNPVvMp0aYKPkXBStP4vrdVRXQY=";
   };
 
-  formatelf = rustPlatform.buildRustPackage {
-    pname = "formatelf";
-    inherit version src;
+  mkFormatelf =
+    rp:
+    rp.buildRustPackage {
+      pname = "formatelf";
+      inherit version src;
 
-    cargoHash = "sha256-agrxlg96UT5OVK+eBiq+BhRGVU9noi4D/jKPUvGZzNE=";
+      cargoHash = "sha256-agrxlg96UT5OVK+eBiq+BhRGVU9noi4D/jKPUvGZzNE=";
 
-    # The test suite needs zig-built fixtures and a reference patchelf, neither
-    # of which exists in the build sandbox.
-    doCheck = false;
+      # The test suite needs zig-built fixtures and a reference patchelf, neither
+      # of which exists in the build sandbox.
+      doCheck = false;
 
-    # auto-formatelf is the multi-call personality selected by argv[0].
-    postInstall = ''
-      ln -s formatelf $out/bin/auto-formatelf
-    '';
+      # auto-formatelf is the multi-call personality selected by argv[0].
+      postInstall = ''
+        ln -s formatelf $out/bin/auto-formatelf
+      '';
 
-    meta = {
-      description = "Modify the dynamic linker and RPATH of ELF executables";
-      homepage = "https://github.com/Mic92/formatelf";
-      license = lib.licenses.mit;
-      mainProgram = "formatelf";
-      platforms = lib.platforms.linux;
+      meta = {
+        description = "Modify the dynamic linker and RPATH of ELF executables";
+        homepage = "https://github.com/Mic92/formatelf";
+        license = lib.licenses.mit;
+        mainProgram = "formatelf";
+        platforms = lib.platforms.linux;
+      };
     };
-  };
+
+  formatelf = mkFormatelf rustPlatform;
+  buildFormatelf =
+    if stdenv.buildPlatform == stdenv.hostPlatform then
+      formatelf
+    else
+      mkFormatelf buildPackages.rustPlatform;
 
   # Drop-in equivalent of nixpkgs' autoPatchelfHook, backed by auto-formatelf.
   # The bintools dependency supplies $NIX_BINTOOLS, from which auto-formatelf
@@ -48,7 +58,7 @@ let
   hook = makeSetupHook {
     name = "auto-formatelf-hook";
     propagatedBuildInputs = [
-      formatelf
+      buildFormatelf
       stdenv.cc.bintools
     ];
     passthru.hideFromDocs = true;
