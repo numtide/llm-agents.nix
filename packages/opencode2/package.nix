@@ -61,7 +61,8 @@ stdenv.mkDerivation {
     # with the v1 `opencode` package.
     install -Dm755 bin/opencode $out/bin/opencode2
     wrapProgram $out/bin/opencode2 \
-      --prefix PATH : ${lib.makeBinPath [ ripgrep ]}
+      --prefix PATH : ${lib.makeBinPath [ ripgrep ]} \
+      --set OPENCODE_DISABLE_AUTOUPDATE 1
 
     runHook postInstall
   '';
