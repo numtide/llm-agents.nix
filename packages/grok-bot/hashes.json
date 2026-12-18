@@ -1,14 +1,14 @@
 {
-  "version": "1.12.1",
-  "buildId": "b7c6a05d82b157970fbf2382ac471b2de739bf00",
+  "version": "1.13.1",
+  "buildId": "18375552e40bd4e76c99b1e8d21b82c39d0a7ba6",
   "urls": {
-    "x86_64-linux": "https://downloads.cursor.com/grokbot/stable/b7c6a05d82b157970fbf2382ac471b2de739bf00/linux/x64/grok-bot_1.12.1_amd64.deb",
-    "aarch64-linux": "https://downloads.cursor.com/grokbot/stable/b7c6a05d82b157970fbf2382ac471b2de739bf00/linux/arm64/grok-bot_1.12.1_arm64.deb",
-    "aarch64-darwin": "https://downloads.cursor.com/grokbot/stable/darwin-arm64/1.12.1/Grok_Bot_1.12.1.zip"
+    "x86_64-linux": "https://downloads.cursor.com/grokbot/stable/18375552e40bd4e76c99b1e8d21b82c39d0a7ba6/linux/x64/grok-bot_1.13.1_amd64.deb",
+    "aarch64-linux": "https://downloads.cursor.com/grokbot/stable/18375552e40bd4e76c99b1e8d21b82c39d0a7ba6/linux/arm64/grok-bot_1.13.1_arm64.deb",
+    "aarch64-darwin": "https://downloads.cursor.com/grokbot/stable/darwin-arm64/1.13.1/Grok_Bot_1.13.1.zip"
   },
   "hashes": {
-    "x86_64-linux": "sha256-QS+VvQ6yH0KGnibusr0l8W/CAqanZ+pSUdCWtc7SBwk=",
-    "aarch64-linux": "sha256-crBs28Jt+mQpOTlWQvDbrvhDVmZVOGoO9A5tGLz1xcw=",
-    "aarch64-darwin": "sha256-gHTyV1HAkcR7ioYcGb3zmgeptG843SYmQ6DyeQYPncI="
+    "x86_64-linux": "sha256-pXfU+NK4cc0esOTFsrluBMoP2nftNxH1yxbdcsU5P+s=",
+    "aarch64-linux": "sha256-7yaOGyWx4gNgDM4nQ9AscdbcZWnEKSa90RGLoiqcm3Y=",
+    "aarch64-darwin": "sha256-Yx8Lti6eqAAcpj1PYKPMrbbC81BWkny1PHDrTBfJai0="
   }
 }
