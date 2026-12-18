@@ -261,15 +261,15 @@ let
     };
   };
 
-  version = "1.0.6";
+  version = "1.0.7";
   # The commit of the tag. Hermes ignores an install stamp without one.
-  rev = "bfc3c81caa2837c53baa6930c3c9a458b1c0acc0";
+  rev = "364f6582025d4c9c85690e1030924699f175b02d";
 
   src = fetchFromGitHub {
     owner = "NousResearch";
     repo = "hermes-agent";
     tag = "v${version}";
-    hash = "sha256-csMT4agRYng4+mhfCqMYVv3gJ0BJjN4A91GPjexxNxc=";
+    hash = "sha256-xIsPgLsek3ENd3+cc/o81KDv131vQP8DZAQv9eHuoTA=";
   };
 
   # Use the major-pinned pnpm from nixpkgs, like the other pnpm packages here.
@@ -289,7 +289,7 @@ let
       inherit src pnpm;
       # Do not archive the materialized virtual store and its local bin shims.
       fetcherVersion = 5;
-      hash = "sha256-lxVCh8muDd8T91VYhL/XeNvnVgMrz7XYxFhjeL91IyQ=";
+      hash = "sha256-62xj5QUhY7cAOi/B6xC/zn92jqaMSAF4rHsnxJ8Vuu4=";
       prePnpmInstall = ''
         export PATH=${nodejs_26}/bin:$PATH
         export NIX_NPM_REGISTRY="''${NIX_NPM_REGISTRY:-https://registry.npmjs.org/}"
