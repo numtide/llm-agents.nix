@@ -8,10 +8,6 @@
   makeBinaryWrapper,
   gccForLibs,
   e2fsprogs,
-  lz4,
-  xxhash,
-  zlib,
-  zstd,
   versionCheckHook,
   mkUpdater,
 }:
@@ -48,14 +44,8 @@ stdenvNoCC.mkDerivation {
     makeBinaryWrapper
   ];
 
-  # mkfs.erofs and libsailor.so are dynamically linked.
-  buildInputs = lib.optionals isLinux [
-    gccForLibs
-    lz4
-    xxhash
-    zlib
-    zstd
-  ];
+  # docker-docklet links libgcc_s.
+  buildInputs = lib.optionals isLinux [ gccForLibs ];
 
   # The linux install.sh refuses to run without mkfs.ext4 on PATH and touches
   # /etc/apparmor.d, so lay out <prefix>/{bin,libexec} ourselves. The darwin
@@ -66,9 +56,12 @@ stdenvNoCC.mkDerivation {
   ''
   + lib.optionalString isLinux ''
     install -Dm755 -t $out/bin sbx
-    install -Dm755 -t $out/libexec containerd-shim-nerdbox-* docker-docklet mkfs.erofs
-    install -Dm644 -t $out/libexec nerdbox-kernel-* nerdbox-rootfs-*.erofs sailor-rootfs-*.erofs
-    install -Dm755 -t $out/libexec/lib libsailor.so
+    install -Dm755 -t $out/libexec containerd-shim-nerdbox-* docker-docklet mkfs.erofs mkfs.ext4
+    install -Dm644 -t $out/libexec sailor-rootfs-*.erofs
+    # Only the arm64 tarball ships kernels; x86_64 uses docklet's embedded one.
+    for kernel in nerdbox-kernel-*; do
+      [ ! -e "$kernel" ] || install -Dm644 -t $out/libexec "$kernel"
+    done
     wrapProgram $out/bin/sbx --prefix PATH : ${lib.makeBinPath [ e2fsprogs ]}
   ''
   + lib.optionalString (!isLinux) ''

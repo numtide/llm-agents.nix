@@ -17,16 +17,16 @@
 
 buildGo127Module rec {
   pname = "agent-deck";
-  version = "1.16.41";
+  version = "1.16.45";
 
   src = fetchFromGitHub {
     owner = "asheshgoplani";
     repo = "agent-deck";
     tag = "v${version}";
-    hash = "sha256-EESKEF6N7RRAOLdpOj3pQ9N/+OFCzd8xJc2ZehS3VqQ=";
+    hash = "sha256-m8+6sAz6WQD9srigh3bl1RJg4RsVq9NFRNCOmW48yWc=";
   };
 
-  vendorHash = "sha256-Y8/un4ndDtfy95AQrZnANVTzrI03pmAlemCv2iEVoV0=";
+  vendorHash = "sha256-S1WNs9anzzmGGMnlv8T98cB2CgTwQY+YmRWle/Js4NE=";
 
   subPackages = [ "cmd/agent-deck" ];
 
@@ -72,6 +72,9 @@ buildGo127Module rec {
           # mcp-proxy polls stdin with no requested events; darwin then never
           # reports POLLHUP, so EOF behind backpressure goes unnoticed
           "TestMCPProxyEOFWithInputBackpressure"
+          # sleep is the coreutils multicall binary, so tmux reports "coreutils"
+          "TestDashboardHostLifecycle_RealTmux"
+          "TestSessionFork_TheForkRecordsItsLaunchedTool" # no pi socket export in the darwin sandbox
         ]
         ++ lib.optionals stdenv.hostPlatform.isLinux [
           # the fake vault runs under the hardcoded PATH /usr/local/bin:/usr/bin:/bin,

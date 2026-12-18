@@ -12,6 +12,7 @@
   openssl,
   sqlite,
   zstd,
+  cargoDefaultProfileHook,
   versionCheckHook,
   versionCheckHomeHook,
 }:
@@ -23,20 +24,21 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "lean-ctx";
-  version = "3.12.12";
+  version = "3.12.23";
 
   src = fetchFromGitHub {
     owner = "yvgude";
     repo = "lean-ctx";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-AsEZa4+VaXBx/Qp9zuDwgsJBqOOz9uK7wYfLuxMl9I8=";
+    hash = "sha256-kFGrZ9Dzjvv1vFx53G6qEwkUDNS5/hRuMHt4DGWZI/w=";
   };
 
   cargoRoot = "rust";
   buildAndTestSubdir = "rust";
-  cargoHash = "sha256-fLFffCIznReEuPvnAP/0y3P94l+L1E9uL+k9L012+D4=";
+  cargoHash = "sha256-4NRYpak+vkXxfLxc6SbbIoq2CtdJ5gYHFqtg5DX8Mxw=";
 
   nativeBuildInputs = [
+    cargoDefaultProfileHook
     cmake
     pkg-config
   ];
@@ -51,11 +53,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # aws-lc-sys can find it through pkg-config.
   ++ lib.optionals awsLcPrefixed [ aws-lc ];
 
-  # Upstream's fat LTO with codegen-units=1 is a single-threaded link that
-  # exceeds the aarch64 builder's 1200s timeout.
   env = {
-    CARGO_PROFILE_RELEASE_LTO = "off";
-    CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
     LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
     OPENSSL_NO_VENDOR = "1";
     ZSTD_SYS_USE_PKG_CONFIG = "1";

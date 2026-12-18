@@ -87,6 +87,10 @@ let
     xdotool
     xvfb
     xvfb-run
+
+    # Antigravity account switching
+    glib.bin
+    libsecret
   ];
   source = platformSource {
     hashesFile = ./hashes.json;

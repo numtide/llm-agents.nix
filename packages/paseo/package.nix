@@ -16,18 +16,18 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "paseo";
-  version = "0.18.2";
+  version = "0.21.6";
 
   src = fetchFromGitHub {
     owner = "getpaseo";
     repo = "paseo";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-hVS7jexuSbCUu14S4gOoHvelY4o5HTcKkiaP01SVemY=";
+    hash = "sha256-qdtioybKiKponpY65lAaKs6K0EWRq4Y4P7ghGkde2gs=";
   };
 
   nodejs = nodejs_22;
 
-  npmDepsHash = "sha256-ePhqN/J3PZQf2wWNt3rvbf2TzGUhr1i0GHY+eGX03A4=";
+  npmDepsHash = "sha256-oC69SQcVUTAmiPsHOVv27rsqZCsibqqpFUBXT4JUvnk=";
   npmDepsFetcherVersion = 2;
 
   # Skip dependency install scripts that download binaries outside the sandbox.
@@ -71,7 +71,7 @@ buildNpmPackage (finalAttrs: {
     while IFS= read -r path; do
       [ -z "$path" ] && continue
       mkdir -p "$out/libexec/paseo/$(dirname "$path")"
-      cp -a "$path" "$out/libexec/paseo/$path"
+      cp -aT "$path" "$out/libexec/paseo/$path"
     done < daemon-files.txt
 
     cp package.json "$out/libexec/paseo/"

@@ -10,13 +10,13 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "mcp-remote";
-  version = "0.17.2";
+  version = "0.19.0";
 
   src = fetchFromGitHub {
     owner = "punkpeye";
     repo = "mcp-remote";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-dcJzBgwo1EUTPcrCPgyAdZLjGTkO97l3AgfZzDahxl8=";
+    hash = "sha256-DxeMtsjjWQQETqvC8aSK87mvzRcmUCPcG6/r/RCK348=";
   };
 
   npmDeps = null;
@@ -24,7 +24,7 @@ buildNpmPackage (finalAttrs: {
     inherit (finalAttrs) pname version src;
     pnpm = pnpm_10;
     fetcherVersion = 4;
-    hash = "sha256-/Gjd1zDlV134k5wLqVkfiwyjrk0bbOXWDyvN5NUBOPc=";
+    hash = "sha256-DAA0RNLoFpqX0Q+CensFbhwUofQ7WPnzV3iYP+e3zIw=";
   };
 
   nativeBuildInputs = [ pnpm_10 ];

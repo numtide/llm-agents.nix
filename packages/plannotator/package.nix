@@ -71,10 +71,12 @@ stdenv.mkDerivation {
     export BUN_TMPDIR=$PWD/.bun-tmp
     export BUN_INSTALL=$PWD/.bun-install
 
-    # Normally upstream's postinstall, which dontRunLifecycleScripts skips. A
+    # Normally upstream's postinstall, which dontRunLifecycleScripts skips; the
+    # diagrams build runs without node. A
     # viewer built here could differ from the bytes published on guides.show,
     # so keep the fallback pin instead of `build:viewer-pin`.
     bun apps/guides-show/build/sync-manifest.ts --if-missing
+    (cd packages/diagrams && bun --bun tsc -p tsconfig.json && bun scripts/copy-assets.mjs)
 
     bun run build:review
     bun run build:hook

@@ -4,6 +4,7 @@
   fetchFromGitHub,
   zig_0_17,
   git,
+  openssh,
   typescript,
 }:
 let
@@ -11,18 +12,18 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "chock";
-  version = "0.1.0-unstable-20261129-5bef0d4";
+  version = "0.1.0-unstable-20261207-ebd36e7";
 
   src = fetchFromGitHub {
     owner = "LilithSemi";
     repo = "chock";
     tag = finalAttrs.version;
-    hash = "sha256-c/caKtk5MznIDYUFHboyLzi/LpoqfOsZbooH2HVPjLY=";
+    hash = "sha256-aO29dbrM00VlOL2nfHkesxMVrLpdwJkl+qON6PwBjqo=";
   };
 
   zigDeps = zig.fetchDeps {
     inherit (finalAttrs) src pname version;
-    hash = "sha256-MDdX0HcwBnfXM7DmlVVwctMHWfBE28ihJcjhld8TeHA=";
+    hash = "sha256-666Bc6+qAnPuEP0tgh76O60BtVJlCczPmVXJ3fQpJ2c=";
   };
 
   nativeBuildInputs = [
@@ -46,11 +47,24 @@ stdenv.mkDerivation (finalAttrs: {
     ln -s ${finalAttrs.zigDeps} "$ZIG_GLOBAL_CACHE_DIR/p"
   '';
 
+  # nixbot kills a build that stays silent for 1200s, which the slow steps
+  # exceed on the aarch64 builders.
+  preBuild = ''
+    while sleep 300 >/dev/null 2>&1; do echo "still building" >&2; done &
+    heartbeat=$!
+  '';
+  preInstall = ''
+    kill $heartbeat
+  '';
+
   zigBuildFlags = [
     "-Dversion=${finalAttrs.version}"
   ];
 
   zigCheckFlags = finalAttrs.zigBuildFlags;
+
+  # git verifies ssh-signed commits with ssh-keygen
+  nativeCheckInputs = [ openssh ];
 
   doCheck = true;
 

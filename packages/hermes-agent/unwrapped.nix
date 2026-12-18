@@ -6,8 +6,10 @@
   rustPlatform,
   fetchFromGitHub,
   fetchPypi,
-  buildNpmPackage,
-  nodejs,
+  fetchPnpmDeps,
+  pnpmConfigHook,
+  nodejs_26,
+  pnpm_12,
   pkg-config,
   aws-lc,
   olm,
@@ -41,20 +43,20 @@ let
   # Version is kept in range of hermes' pyproject constraint by update.py.
   nemo-relay = python3.pkgs.buildPythonPackage rec {
     pname = "nemo-relay";
-    version = "0.11.1";
+    version = "0.11.3";
     pyproject = true;
 
     src = fetchFromGitHub {
       owner = "NVIDIA";
       repo = "NeMo-Relay";
       tag = version;
-      hash = "sha256-BwoeCwHbvVNtx4fkR1uIRh95T63UBMbvrJtiE6+/BWY=";
+      hash = "sha256-1zRCmKkQzWzRMiqqeu4AMwJF0d72Qz/HUnuEaYqOfm8=";
     };
 
     cargoDeps = rustPlatform.fetchCargoVendor {
       inherit src;
       name = "nemo-relay-${version}";
-      hash = "sha256-xjImAQmLLOzSuO0LMRnoIZ5SoYMv7WBFSkJxgL+AOX4=";
+      hash = "sha256-+yG3OUq1732l2j25lgdCWSnd+G05IRszDuplSw99BaI=";
     };
 
     nativeBuildInputs =
@@ -259,42 +261,54 @@ let
     };
   };
 
-  version = "0.23.0";
+  version = "1.0.6";
   # The commit of the tag. Hermes ignores an install stamp without one.
-  rev = "2bd378ed1b8d6bf2192cb26e0a55ff3091e6bd19";
+  rev = "bfc3c81caa2837c53baa6930c3c9a458b1c0acc0";
 
   src = fetchFromGitHub {
     owner = "NousResearch";
     repo = "hermes-agent";
     tag = "v${version}";
-    hash = "sha256-PzkocTi9jbkuht4cvpmXu/hTIAUNtE/xyivPoncNq8Y=";
+    hash = "sha256-csMT4agRYng4+mhfCqMYVv3gJ0BJjN4A91GPjexxNxc=";
   };
 
-  # Upstream moved ui-tui/ and web/ into npm workspaces with a single root
-  # package-lock.json, so both frontends must be built from the repo root.
-  # `hermes --tui` runs the compiled Ink/React bundle via HERMES_TUI_DIR
-  # (hermes_cli/main.py:_make_tui_argv fast-path, #4364) and
-  # `hermes dashboard` serves the Vite app via HERMES_WEB_DIST.
-  hermes-frontend = buildNpmPackage {
+  # Use the major-pinned pnpm from nixpkgs, like the other pnpm packages here.
+  pnpm = pnpm_12;
+
+  # All three frontends share the root pnpm workspace and lockfile.
+  hermes-frontend = stdenv.mkDerivation {
     pname = "hermes-frontend";
     inherit version src;
-    npmDepsHash = "sha256-rHYnr0DOs8cigEGAK0PU74WnbJsFWpCWF0lhx64jTNo=";
-
-    # The apps/desktop workspace pulls in electron; skip its binary download
-    # and all install scripts — the esbuild/vite builds below don't need them.
-    # Upstream's .npmrc sets engine-strict=true and package.json rejects the
-    # npm range shipped with nixpkgs' nodejs to work around a min-release-age
-    # bug, which is irrelevant for the offline install here.
-    npmFlags = [
-      "--ignore-scripts"
-      "--engine-strict=false"
+    nativeBuildInputs = [
+      nodejs_26
+      pnpm
+      pnpmConfigHook
     ];
-    env.ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
+    pnpmDeps = fetchPnpmDeps {
+      pname = "hermes-frontend";
+      inherit src pnpm;
+      # Do not archive the materialized virtual store and its local bin shims.
+      fetcherVersion = 5;
+      hash = "sha256-lxVCh8muDd8T91VYhL/XeNvnVgMrz7XYxFhjeL91IyQ=";
+      prePnpmInstall = ''
+        export PATH=${nodejs_26}/bin:$PATH
+        export NIX_NPM_REGISTRY="''${NIX_NPM_REGISTRY:-https://registry.npmjs.org/}"
+      '';
+    };
+    passthru = { inherit pnpm; };
+    env = {
+      ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
+      NIX_NPM_REGISTRY = "https://registry.npmjs.org/";
+    };
 
     buildPhase = ''
       runHook preBuild
-      npm run build --workspace ui-tui
+      node scripts/build/tui.mjs --source "$PWD" --out "$TMPDIR/tui-dist"
       node scripts/build/web.mjs --source "$PWD" --icons "$PWD" --out "$TMPDIR/web-dist"
+      node --input-type=module -e '
+        import { buildWebapp } from "./scripts/build/webapp.mjs"
+        await buildWebapp({ source: process.cwd(), workspace: process.cwd(), out: process.env.TMPDIR + "/webapp-dist" })
+      '
       runHook postBuild
     '';
 
@@ -302,15 +316,18 @@ let
     # so node resolves it as an ES module.
     installPhase = ''
       runHook preInstall
-      mkdir -p $out/lib/hermes-tui $out/share/hermes-web
-      cp -r ui-tui/dist ui-tui/package.json $out/lib/hermes-tui/
+      mkdir -p $out/lib/hermes-tui $out/share/hermes-web $out/share/hermes-webapp
+      cp -r "$TMPDIR/tui-dist"/. $out/lib/hermes-tui/
       cp -r "$TMPDIR/web-dist"/. $out/share/hermes-web/
+      cp -r "$TMPDIR/webapp-dist"/. $out/share/hermes-webapp/
       runHook postInstall
     '';
   };
 
   coreDeps = with python3.pkgs; [
     openai
+    qrcode
+    defusedxml
     certifi
     truststore
     python-dotenv
@@ -383,6 +400,8 @@ let
       tag = "0.9.0";
       hash = "sha256-8Xf2S85yNsP/HhpCw9UqdoDdeDHdggvYcnvJbilAVuU=";
     };
+    # nixpkgs rewrites a stale version string that 0.9.0 does not have.
+    postPatch = "";
     # 0.9.0 predates the tests/http suite that nixpkgs' expression disables.
     disabledTestPaths = [ ];
     disabledTests = (old.disabledTests or [ ]) ++ [
@@ -417,7 +436,6 @@ let
       brotlicffi
       slack-bolt'
       slack-sdk
-      qrcode
     ];
     # nixpkgs mautrix lacks the encryption extra, so add its crypto deps explicitly.
     matrix = lib.optionals stdenv.hostPlatform.isLinux [
@@ -494,6 +512,9 @@ let
       "HERMES_WEB_DIST"
       "${hermes-frontend}/share/hermes-web"
       "--set"
+      "HERMES_WEBAPP_DIST"
+      "${hermes-frontend}/share/hermes-webapp"
+      "--set"
       "HERMES_PYTHON"
       "${env}/bin/python3"
       "--set"
@@ -501,7 +522,7 @@ let
       "${out}/${python3.sitePackages}"
       "--set"
       "HERMES_NODE"
-      "${nodejs}/bin/node"
+      "${nodejs_26}/bin/node"
       # Runtime data is copied to $out/share/hermes in postInstall; point Hermes at it.
       "--set"
       "HERMES_BUNDLED_SKILLS"
@@ -523,7 +544,7 @@ let
       "--prefix"
       "PATH"
       ":"
-      "${nodejs}/bin"
+      "${nodejs_26}/bin"
     ];
 
 in
@@ -550,14 +571,19 @@ python3.pkgs.buildPythonApplication {
     substituteInPlace hermes_cli/doctor_platform.py \
       --replace-fail '[sys.executable, "-c", "import hermes_cli.web_server"]' \
         '[os.environ.get("HERMES_PYTHON", sys.executable), "-c", "import hermes_cli.web_server"]'
-    substituteInPlace hermes_cli/gateway_runtime_start.py \
-      --replace-fail 'command = [sys.executable, "-m", "hermes_cli.main"' \
-        'command = [os.environ.get("HERMES_PYTHON", sys.executable), "-m", "hermes_cli.main"'
+
     # `hermes gateway install` writes this interpreter into the service unit.
     # A Python that PM installed into ~/.hermes/tools lacks Hermes' dependencies.
     substituteInPlace hermes_cli/gateway.py \
       --replace-fail 'return str(resolve_store_python(PROJECT_ROOT) or sys.executable)' \
         'return os.environ.get("HERMES_PYTHON") or str(resolve_store_python(PROJECT_ROOT) or sys.executable)'
+    # 1.0 picks the on-demand daemon's interpreter from the PM environment and
+    # falls back to the client's sys.executable when there is none. A Nix
+    # install has no PM environment, so fall through to get_python_path(),
+    # which the patch above already points at HERMES_PYTHON.
+    substituteInPlace hermes_cli/gateway_runtime_start.py \
+      --replace-fail 'if venv is None:' \
+        'if venv is None and not os.environ.get("HERMES_PYTHON"):'
   '';
 
   # setup.py refuses to build wheels/sdists unless it knows this is a Nix
@@ -588,6 +614,7 @@ python3.pkgs.buildPythonApplication {
   pythonRelaxDeps = [
     "certifi"
     "cryptography"
+    "defusedxml"
     "firecrawl-py"
     "openai"
     "packaging"
@@ -595,6 +622,7 @@ python3.pkgs.buildPythonApplication {
     "pydantic"
     "pyjwt"
     "python-dotenv"
+    "qrcode"
     "requests"
     "ruamel.yaml"
     "tenacity"
@@ -604,6 +632,7 @@ python3.pkgs.buildPythonApplication {
     # nixpkgs moved past upstream's == pins
     "croniter"
     "exa-py"
+    "firecrawl-anydoc"
     "markdown"
     "pillow"
     "prompt_toolkit"
@@ -635,6 +664,7 @@ python3.pkgs.buildPythonApplication {
   postInstallCheck = ''
     grep -q HERMES_TUI_DIR $out/bin/hermes
     grep -q HERMES_WEB_DIST $out/bin/hermes
+    grep -q HERMES_WEBAPP_DIST $out/bin/hermes
     grep -q HERMES_PYTHON $out/bin/hermes
     grep -q HERMES_PYTHON_SRC_ROOT $out/bin/hermes
     grep -q HERMES_BUNDLED_SKILLS $out/bin/hermes
@@ -644,6 +674,7 @@ python3.pkgs.buildPythonApplication {
     test -f $out/share/hermes/locales/en.yaml
     test -f ${hermes-frontend}/lib/hermes-tui/dist/entry.js
     test -f ${hermes-frontend}/share/hermes-web/index.html
+    test -f ${hermes-frontend}/share/hermes-webapp/index.html
     test -d $out/share/hermes/skills
     test -d $out/share/hermes/optional-skills
     test -n "$(find $out/share/hermes/plugins -name plugin.yaml -print -quit)"

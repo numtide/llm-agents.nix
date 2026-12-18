@@ -15,6 +15,7 @@
   sqlite,
   zlib,
   zstd,
+  cargoDefaultProfileHook,
   versionCheckHook,
   installShellCompletions ? stdenv.buildPlatform.canExecute stdenv.hostPlatform,
 }:
@@ -47,6 +48,9 @@ rustPlatform.buildRustPackage {
   ];
 
   nativeBuildInputs = [
+    # rustc OOMs on aarch64-linux with upstream's profile: code-tui has a
+    # 42k-line source file (chatwidget.rs).
+    cargoDefaultProfileHook
     installShellFiles
     pkg-config
   ];
@@ -81,15 +85,6 @@ rustPlatform.buildRustPackage {
     ZSTD_SYS_USE_PKG_CONFIG = "1";
     JEMALLOC_OVERRIDE = "${lib.getLib rust-jemalloc-sys}/lib/libjemalloc${stdenv.hostPlatform.extensions.sharedLibrary}";
   };
-
-  preBuild = ''
-    # Remove LTO and single codegen-unit to reduce peak memory usage.
-    # The code-tui crate has a 42k-line source file (chatwidget.rs) that
-    # causes the compiler to OOM on aarch64-linux with codegen-units=1.
-    substituteInPlace Cargo.toml \
-      --replace-fail 'lto = "fat"' 'lto = false' \
-      --replace-fail 'codegen-units = 1' 'codegen-units = 16'
-  '';
 
   doCheck = false;
 

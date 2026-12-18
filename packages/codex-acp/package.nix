@@ -9,16 +9,16 @@
 buildNpmPackage rec {
   npmDepsFetcherVersion = 2;
   pname = "codex-acp";
-  version = "2.13.0";
+  version = "2.16.1";
 
   src = fetchFromGitHub {
     owner = "agentclientprotocol";
     repo = "codex-acp";
     tag = "v${version}";
-    hash = "sha256-MIjDOHLWsjh7u9vJ5y12fy19deuV40zfNo4advwMamM=";
+    hash = "sha256-IOLXnXv6hpwXykY0aVdMEUZykaMUgTKtkP0+Md58wxY=";
   };
 
-  npmDepsHash = "sha256-T9jNZoXsf3g1CTjs5ZsdzXUhyu4mE1wDzrP+t3b4ZhM=";
+  npmDepsHash = "sha256-7HWP0THg0DV9aq8520D4NFxtVrkL1UkVNtZW0Eo7nVg=";
   makeCacheWritable = true;
 
   # Disable install scripts to avoid platform-specific dependency fetching issues

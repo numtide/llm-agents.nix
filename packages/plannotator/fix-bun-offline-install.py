@@ -37,6 +37,12 @@ HOISTED = {
     "zod",
 }
 
+# Manifests that are not Bun workspaces but data embedded in the binary.  The
+# call-flow one is installed with `npm ci` at runtime and needs its `typescript`.
+EMBEDDED = {
+    Path("packages/shared/call-flow-runtime/package.json"),
+}
+
 # Dependencies of tests and of workspaces that are not built for this package.
 # Removing them avoids needless offline manifest lookups.
 UNUSED = {
@@ -102,7 +108,7 @@ def _exactify_ranges(data: dict, resolved: dict[str, str]) -> bool:
 def patch_package_json_files(resolved: dict[str, str]) -> None:
     """Hoist/remove problematic deps and exactify range specs."""
     for package_json in Path().glob("**/package.json"):
-        if "node_modules" in package_json.parts:
+        if "node_modules" in package_json.parts or package_json in EMBEDDED:
             continue
 
         data = json.loads(package_json.read_text())

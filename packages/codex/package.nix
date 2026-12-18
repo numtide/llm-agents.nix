@@ -21,6 +21,7 @@
   callPackage,
   mkRustyV8Archive ? callPackage ../../lib/rusty-v8.nix { },
   buildRustPackageCached,
+  cargoDefaultProfileHook,
   versionData ? builtins.fromJSON (builtins.readFile ./hashes.json),
   version ? versionData.version,
   hash ? versionData.hash,
@@ -32,15 +33,8 @@
     cargoHash = versionData.cargoHash;
   },
   preBuild ? ''
-    # Upstream's ThinLTO + codegen-units=4 make late-stage rustc peak at
-    # ~12 GiB and the whole build crawl; fall back to cargo defaults like
-    # nixpkgs does. Line tables for codex-core/codex-tui add more memory
-    # and the aarch64 builders OOM-kill rustc when many big crates compile
-    # in parallel, so drop debuginfo and cap cargo's job count.
-    substituteInPlace Cargo.toml \
-      --replace-fail 'lto = "thin"' "" \
-      --replace-fail 'codegen-units = 4' "" \
-      --replace-fail 'debug = "line-tables-only"' 'debug = "none"'
+    # The aarch64 builders OOM-kill rustc when many big crates compile in
+    # parallel, so cap cargo's job count.
     if [ "$NIX_BUILD_CORES" -gt 8 ]; then
       export NIX_BUILD_CORES=8
     fi
@@ -114,9 +108,14 @@ buildRustPackageCached (
       "codex-cli"
       "--package"
       "codex-code-mode-host"
+      "--bin"
+      "codex"
+      "--bin"
+      "codex-code-mode-host"
     ];
 
     nativeBuildInputs = [
+      cargoDefaultProfileHook
       installShellFiles
       pkg-config
       rust-bindgen
@@ -141,6 +140,9 @@ buildRustPackageCached (
       LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
       RUSTONIG_SYSTEM_LIBONIG = "1";
       ZSTD_SYS_USE_PKG_CONFIG = "1";
+      # Line tables for codex-core/codex-tui push late-stage rustc towards
+      # its ~12 GiB peak.
+      CARGO_PROFILE_RELEASE_DEBUG = "none";
     }
     // lib.optionalAttrs (librusty_v8 ? srcBinding) {
       # rusty_v8 >= 150 include!s this instead of running bindgen.
@@ -183,8 +185,7 @@ buildRustPackageCached (
     # around its executable (#9887).
     postFixup = ''
       mkdir -p $out/libexec/codex/{bin,codex-path,codex-resources}
-      mv $out/bin/codex $out/bin/codex-code-mode-host $out/bin/logs_client \
-        $out/libexec/codex/bin/
+      mv $out/bin/codex $out/bin/codex-code-mode-host $out/libexec/codex/bin/
       ln -s ${lib.getExe ripgrep} $out/libexec/codex/codex-path/rg
       printf '%s\n' ${lib.escapeShellArg packageManifest} \
         > $out/libexec/codex/codex-package.json
@@ -194,7 +195,6 @@ buildRustPackageCached (
       ''}
       ln -s ../libexec/codex/bin/codex $out/bin/codex
       ln -s ../libexec/codex/bin/codex-code-mode-host $out/bin/codex-code-mode-host
-      ln -s ../libexec/codex/bin/logs_client $out/bin/logs_client
     '';
 
     doCheck = false;

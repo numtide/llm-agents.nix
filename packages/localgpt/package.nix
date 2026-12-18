@@ -14,6 +14,7 @@
   libxcursor,
   libxi,
   libxrandr,
+  cargoDefaultProfileHook,
   versionCheckHook,
   versionCheckHomeHook,
 }:
@@ -31,16 +32,16 @@ rustPlatform.buildRustPackage rec {
 
   cargoHash = "sha256-VBchC/OY9x6vCoVD7+XwdXyefCBL/JYaI5rmZcU/LIA=";
 
-  # Disable slow LTO and single codegen-unit for faster Nix builds.
   # Use system openssl instead of vendored (which needs perl to build from source).
   postPatch = ''
     substituteInPlace Cargo.toml \
-      --replace-fail 'lto = true' 'lto = false' \
-      --replace-fail 'codegen-units = 1' "" \
       --replace-fail 'native-tls-vendored' 'native-tls'
   '';
 
-  nativeBuildInputs = [ pkg-config ];
+  nativeBuildInputs = [
+    cargoDefaultProfileHook
+    pkg-config
+  ];
 
   buildInputs = [
     jemalloc

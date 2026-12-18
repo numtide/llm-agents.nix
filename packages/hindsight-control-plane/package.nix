@@ -12,7 +12,7 @@ buildNpmPackage {
   inherit (hindsight) version src;
 
   npmDepsFetcherVersion = 2;
-  npmDepsHash = "sha256-kOtITPLMt6RT/CAktOFuoA09RdUfLAOAa1jBXahSHKc=";
+  npmDepsHash = "sha256-QUFB75bftMARGRgzJpSc4rdJ+1bqHtVsSM10YCu/Cic=";
 
   nativeBuildInputs = [ makeWrapper ];
 

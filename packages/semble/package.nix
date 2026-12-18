@@ -4,6 +4,9 @@
   python3,
   fetchFromGitHub,
   fetchPypi,
+  rustPlatform,
+  pkg-config,
+  oniguruma,
   makeWrapper,
   versionCheckHomeHook,
 }:
@@ -15,14 +18,61 @@ let
   # Vendor them inline (same pattern as hermes-agent / parallel-cli), since
   # they have no consumer in this flake other than semble itself.
 
+  model2vec-rs = python3.pkgs.buildPythonPackage rec {
+    pname = "model2vec-rs";
+    version = "0.6.1";
+    pyproject = true;
+
+    src = fetchPypi {
+      pname = "model2vec_rs";
+      inherit version;
+      hash = "sha256-5t5DMlHs2OR9sYbzgqpgHyd6Gv6McDwnpsb1j4BE1Qw=";
+    };
+
+    # The bindings are a crate of their own with a separate lock file.
+    cargoRoot = "python";
+
+    cargoDeps = rustPlatform.fetchCargoVendor {
+      inherit
+        pname
+        version
+        src
+        cargoRoot
+        ;
+      hash = "sha256-VXoldy9wq9rNU6APF/HrjDd5ybLLmGebjd0rXqY8H8c=";
+    };
+
+    nativeBuildInputs = [
+      pkg-config
+      rustPlatform.cargoSetupHook
+      rustPlatform.maturinBuildHook
+    ];
+
+    buildInputs = [ oniguruma ];
+
+    env.RUSTONIG_SYSTEM_LIBONIG = "1";
+
+    dependencies = with python3.pkgs; [ numpy ];
+
+    pythonImportsCheck = [ "model2vec_rs" ];
+
+    meta = with lib; {
+      description = "Python bindings for the Rust implementation of Model2Vec";
+      homepage = "https://github.com/MinishLab/model2vec-rs";
+      license = licenses.mit;
+      sourceProvenance = with sourceTypes; [ fromSource ];
+      platforms = platforms.all;
+    };
+  };
+
   model2vec = python3.pkgs.buildPythonPackage rec {
     pname = "model2vec";
-    version = "0.10.0";
+    version = "0.12.1";
     pyproject = true;
 
     src = fetchPypi {
       inherit pname version;
-      hash = "sha256-RxGe8fkXtNp6ABC/EMWHySNjmmr06lHLLUJPwynQnS8=";
+      hash = "sha256-iXlftOVvdkKJI1RSxELZ9vX7wN+fas06jN2t8MCik58=";
     };
 
     build-system = with python3.pkgs; [
@@ -35,7 +85,7 @@ let
     dependencies = with python3.pkgs; [
       huggingface-hub
       jinja2
-      joblib
+      model2vec-rs
       numpy
       safetensors
       tokenizers
@@ -58,12 +108,12 @@ let
 
   vicinity = python3.pkgs.buildPythonPackage rec {
     pname = "vicinity";
-    version = "0.4.4";
+    version = "0.5.0";
     pyproject = true;
 
     src = fetchPypi {
       inherit pname version;
-      hash = "sha256-Tg/+G7B4zkYE2nYn0vMgw52W0lKUhdDqpeLEyyuzKys=";
+      hash = "sha256-gqJEXtnlQGLv+w0mya+5pa75pE66l552Fstjk2p+Ank=";
     };
 
     build-system = with python3.pkgs; [
@@ -75,7 +125,6 @@ let
 
     dependencies = with python3.pkgs; [
       numpy
-      orjson
       tqdm
     ];
 
@@ -148,14 +197,14 @@ let
 in
 python3.pkgs.buildPythonApplication rec {
   pname = "semble";
-  version = "0.7.4";
+  version = "0.9.2";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "MinishLab";
     repo = "semble";
     tag = "v${version}";
-    hash = "sha256-21M9oZaMHSMjnoNIS/qlJtJEJpO+1dOZBeyeO04rkQU=";
+    hash = "sha256-6HZCE8Tvf2kSWRcNQQZigSexJN0KZ0A4VZlNVX/84Gc=";
   };
 
   build-system = with python3.pkgs; [
@@ -177,11 +226,13 @@ python3.pkgs.buildPythonApplication rec {
     vicinity
     numpy
     pathspec
+    pydantic
     questionary
     tree-sitter
     semble-grammars
-    orjson
     tqdm
+    # model2vec[sparse]:
+    scipy
     # [mcp] extra:
     mcp
   ];
@@ -218,7 +269,12 @@ python3.pkgs.buildPythonApplication rec {
 
   passthru = {
     category = "Memory & Code Intelligence";
-    inherit model2vec vicinity semble-grammars;
+    inherit
+      model2vec
+      model2vec-rs
+      vicinity
+      semble-grammars
+      ;
   };
 
   meta = with lib; {

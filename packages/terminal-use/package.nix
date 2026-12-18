@@ -9,16 +9,16 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "terminal-use";
-  version = "1.4.1";
+  version = "1.6.1";
 
   src = fetchFromGitHub {
     owner = "flipbit03";
     repo = "terminal-use";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-x4wK6Vw7qMkRYRRqgaNvUh8lSngodw4nX/BUzmqOtmU=";
+    hash = "sha256-xKWWAZNCCQQmatDN3y4r8J62b0R3FUwIzO4LChLFVis=";
   };
 
-  cargoHash = "sha256-KapRznQ67o8H0aIMGvCMojwF/qSZ3rSlx6SEKbi12ig=";
+  cargoHash = "sha256-YyT8ElKuVf3KWIHBQ5MLVQsY6FWuLrn1vg5Db9biK50=";
 
   # `tu self update` rewrites its own binary (or shells out to `cargo install`),
   # which is wrong for a Nix-managed install. Make it refuse and defer to Nix.
@@ -31,6 +31,15 @@ rustPlatform.buildRustPackage (finalAttrs: {
     substituteInPlace Cargo.toml \
       --replace-fail 'version = "0.0.0"' 'version = "${finalAttrs.version}"'
   '';
+
+  # The daemon version tests fake other releases through TU_DEBUG_VERSION,
+  # which only debug builds read.
+  checkType = "debug";
+
+  checkFlags = [
+    # expects the unstamped 0.0.0 dev version
+    "--skip=newer_daemon_is_never_downgraded_and_dev_builds_restart_nothing"
+  ];
 
   buildInputs = lib.optionals stdenv.hostPlatform.isDarwin [
     (darwinMinVersionHook "11.0")

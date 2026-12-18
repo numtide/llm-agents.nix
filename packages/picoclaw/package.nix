@@ -10,16 +10,16 @@
 
 buildGoModule rec {
   pname = "picoclaw";
-  version = "0.5.7";
+  version = "0.5.9";
 
   src = fetchFromGitHub {
     owner = "afjcjsbx";
     repo = "picoclaw";
     tag = "v${version}";
-    hash = "sha256-EJWxARnI8oBerfo29qswoFOsmYbc72OVQTg36gRZVoE=";
+    hash = "sha256-vGGS2WOWEWHGIpnJKT5Fqmjuj1FZffQlE5TsL0TTqBc=";
   };
 
-  vendorHash = "sha256-4wmTsD6oyD3laOKHhd6z+t0g9sBRSquD9tcKSavwYGo=";
+  vendorHash = "sha256-59Gyma8dIyt3yum3HOmKHRVLMaJRCAKaNTqjeWqFdQI=";
 
   nativeBuildInputs = [ unpinGoModVersionHook ];
 

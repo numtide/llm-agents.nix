@@ -9,16 +9,6 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 ### AI Coding Agents
 
 <details>
-<summary><strong>agentty</strong> - Terminal AI pair programmer written in C++</summary>
-
-- **Source**: source
-- **License**: MIT
-- **Homepage**: https://github.com/1ay1/agentty
-- **Usage**: `nix run github:numtide/llm-agents.nix#agentty -- --help`
-- **Nix**: [packages/agentty/package.nix](packages/agentty/package.nix)
-
-</details>
-<details>
 <summary><strong>amp</strong> - CLI for Amp, an agentic coding tool in research preview from Sourcegraph</summary>
 
 - **Source**: binary
@@ -672,6 +662,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>xibe</strong> - Terminal AI pair programmer written in C++</summary>
+
+- **Source**: source
+- **License**: MIT
+- **Homepage**: https://xibe.ai
+- **Usage**: `nix run github:numtide/llm-agents.nix#xibe -- --help`
+- **Nix**: [packages/xibe/package.nix](packages/xibe/package.nix)
+
+</details>
+<details>
 <summary><strong>zaly</strong> - Hackable terminal coding agent</summary>
 
 - **Source**: bytecode
@@ -956,6 +956,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 - **Homepage**: https://github.com/musistudio/claude-code-router
 - **Usage**: `nix run github:numtide/llm-agents.nix#claude-code-router -- --help`
 - **Nix**: [packages/claude-code-router/package.nix](packages/claude-code-router/package.nix)
+
+</details>
+<details>
+<summary><strong>claude-history</strong> - Fuzzy-search Claude Code conversation history from the terminal</summary>
+
+- **Source**: source
+- **License**: MIT
+- **Homepage**: https://github.com/raine/claude-history
+- **Usage**: `nix run github:numtide/llm-agents.nix#claude-history -- --help`
+- **Nix**: [packages/claude-history/package.nix](packages/claude-history/package.nix)
 
 </details>
 <details>
@@ -1965,6 +1975,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 - **Homepage**: https://executor.sh
 - **Usage**: `nix run github:numtide/llm-agents.nix#executor -- --help`
 - **Nix**: [packages/executor/package.nix](packages/executor/package.nix)
+
+</details>
+<details>
+<summary><strong>firecrawl-local</strong> - Scrape, crawl and map websites locally from one binary, with a Firecrawl v2 API and MCP server</summary>
+
+- **Source**: source
+- **License**: AGPL-3.0-only
+- **Homepage**: https://github.com/firecrawl/firecrawl/tree/main/apps/local
+- **Usage**: `nix run github:numtide/llm-agents.nix#firecrawl-local -- --help`
+- **Nix**: [packages/firecrawl-local/package.nix](packages/firecrawl-local/package.nix)
 
 </details>
 <details>

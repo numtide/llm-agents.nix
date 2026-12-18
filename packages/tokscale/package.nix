@@ -7,33 +7,33 @@
   openssl,
   sqlite,
   zstd,
+  cargoDefaultProfileHook,
   versionCheckHook,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "tokscale";
-  version = "4.24.0";
+  version = "4.26.1";
 
   src = fetchFromGitHub {
     owner = "junhoyeo";
     repo = "tokscale";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-7OsuFS1QZI1kk7wM88dMJMCPsq7oP689IWHw9jh/GC8=";
+    hash = "sha256-23ORePnjVlaAzL4uU62o0HWhY+0AY+TUG2O1y2ayRs8=";
   };
 
-  cargoHash = "sha256-NLJabMhve2L7vX4bYFmZci9Z1hSTf1+em+eEXCEV6BQ=";
+  cargoHash = "sha256-M7CINwAAAoP488jxrZAMp7FodClduj0t9Qo4uhWdxdM=";
 
   env = {
     OPENSSL_NO_VENDOR = 1;
-    # Upstream's fat LTO with codegen-units=1 is a single-threaded link that
-    # exceeds the aarch64 builder's 1200s timeout.
-    CARGO_PROFILE_RELEASE_LTO = "off";
-    CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
     LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
     ZSTD_SYS_USE_PKG_CONFIG = "1";
   };
 
-  nativeBuildInputs = [ pkg-config ];
+  nativeBuildInputs = [
+    cargoDefaultProfileHook
+    pkg-config
+  ];
   buildInputs = [
     openssl
     sqlite

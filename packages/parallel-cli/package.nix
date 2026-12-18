@@ -133,6 +133,7 @@ python3.pkgs.buildPythonApplication rec {
     click
     duckdb
     httpx
+    json5
     nest-asyncio
     polars
     pyarrow
@@ -141,6 +142,7 @@ python3.pkgs.buildPythonApplication rec {
     questionary
     rich
     sqlalchemy
+    tomlkit
   ];
 
   pythonImportsCheck = [

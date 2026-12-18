@@ -14,21 +14,20 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "opencode-browse";
-  version = "0.1.5";
+  version = "0.4.0";
 
   src = fetchFromGitHub {
     owner = "anomalyco";
     repo = "browse";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-BIzCe/atioMcWg+UvuXeEpijh6CHIXe5tPpR5L0JYcU=";
+    hash = "sha256-Jo+bZHBcBQsBGRzvGEZblc01Ywm+k5nKvKr2KdoQa08=";
   };
 
   cargoRoot = "rust";
   buildAndTestSubdir = "rust";
-  cargoHash = "sha256-IDAIKwDYSnNjqS6bUV7b+vS4wjYa1UNOGChIhYK/MHA=";
+  cargoHash = "sha256-YNt+tMgSGua4dGsxd6gpw/jK5HfEtQdLgS/rhBx/wQA=";
 
   patches = [
-    ./relay-read-unread-body.patch
     ./package-update-tests-on-arm64.patch
     ./package-update-tests-without-home.patch
   ];
@@ -36,6 +35,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoBuildFlags = [
     "-p"
     "browse"
+  ];
+
+  checkFlags = [
+    # compares browsers against divergences pinned to Chrome 148
+    "--skip=conformance_sweep"
+    # tells the launcher from its target by inode, but `false` and `true` are
+    # the same multi-call coreutils binary
+    "--skip=a_scope_that_cant_be_created_falls_back_to_a_direct_start"
   ];
 
   nativeBuildInputs = [ makeWrapper ];
@@ -69,7 +76,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
     version="$($out/bin/browse --version)"
     test "$version" = "${finalAttrs.version}"
-    $out/bin/browse --help | grep -F "browse lets your AI agents use your real Chrome-family browser"
+    $out/bin/browse --help | grep -F "browse lets your AI agents use your real browser"
     $out/bin/browse tools | grep -E '^  execute +'
     $out/bin/browse tools | grep -E '^  status +'
     $out/bin/browse tools | grep -E '^  tabs +'

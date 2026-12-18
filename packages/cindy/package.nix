@@ -187,6 +187,8 @@ stdenv.mkDerivation {
     APP_VERSION = version;
     ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
     npm_config_build_from_source = "true";
+    # What upstream's packaging workflow sets; the scripts' own 8 GB runs out.
+    NODE_OPTIONS = "--max-old-space-size=12288";
     # pnpm 11 otherwise reinstalls node_modules before running a script.
     pnpm_config_verify_deps_before_run = "false";
   };
@@ -207,6 +209,10 @@ stdenv.mkDerivation {
         'function isReportingBuild(): boolean {
       if (process.env.CINDY_DISABLE_TELEMETRY === "1") return false;' \
       --replace-fail 'analyticsEnabled: true,' 'analyticsEnabled: false,'
+
+    # only looks for a compiler in /usr/bin
+    substituteInPlace apps/desktop/native/region-screenshot/linux-x11-snapshot/build.mjs \
+      --replace-fail "'/usr/bin/cc'" "'$(command -v $CC)'"
 
     install -Dm644 ${sqlite-vec}/lib/vec0.so \
       apps/desktop/native/sqlite-vec/linux-${arch}/vec0.so

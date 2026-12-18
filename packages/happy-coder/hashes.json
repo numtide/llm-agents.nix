@@ -1,6 +1,6 @@
 {
-  "version": "1.2.7",
-  "srcRev": "164c32566e22ee9312d2ab4c116f53173cbcdf74",
-  "srcHash": "sha256-7bsUY2oxJSLb49bng+TKN765RNHK0jaJPB5JhPMWnYk=",
+  "version": "1.2.8",
+  "srcRev": "5005f122ef0977c7e612b43f73370c060d393d01",
+  "srcHash": "sha256-X+wQUpDlOdgmXNr/E4qokchYCYQv7thphNH6l7Ydw1k=",
   "pnpmDepsHash": "sha256-Ur5AAd+AuVi2ClauM24RWB3Il2mUCcCrhOiPDIfWNTI="
 }

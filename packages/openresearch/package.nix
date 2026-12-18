@@ -54,16 +54,16 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "openresearch";
-  version = "0.2.27";
+  version = "0.2.32";
 
   src = fetchFromGitHub {
     owner = "alphaXiv";
     repo = "OpenResearch";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-wCpUNe0qy8dlHI5WxTz2ujaK/qjWsTNbZELb9Gv2Kw0=";
+    hash = "sha256-p24LNov+dLGScArMGliqNhOkm4s3EtGGhMczJrtnHeE=";
   };
 
-  cargoHash = "sha256-E65WBB37WQeaqKfe/xUUnAshCpahQtgFqybO6sqGyRQ=";
+  cargoHash = "sha256-lyQiODbh36hcTp4jeHFX55FVSuCcSjVQwQ1zxQAOVmU=";
 
   nativeBuildInputs = [
     makeWrapper
@@ -82,14 +82,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
     cp -r ${finalAttrs.passthru.ui} ui/dist
     substituteInPlace $(grep -rl '#!/bin/sh' src) \
       --replace-fail '#!/bin/sh' '#!${bash}/bin/sh'
-    substituteInPlace src/commands/up.rs \
-      --replace-fail '"sh",' '"${bash}/bin/sh",'
-    # the test PATH has no cat, tar or python in the sandbox;
-    # the nested orx-host build must not inherit CARGO_BUILD_TARGET
+    # its fixed PATH has no cat in the sandbox
+    substituteInPlace src/process.rs \
+      --replace-fail '"/usr/bin:/bin:/run/current-system/sw/bin"' '"${coreutils}/bin:/usr/bin:/bin:/run/current-system/sw/bin"'
+    # the test PATH has no cat, tar or python in the sandbox
     substituteInPlace tests/support/src/lib.rs \
-      --replace-fail '"/usr/bin:/bin")' '"${testPath}")' \
-      --replace-fail '{}:/usr/bin:/bin:/usr/sbin:/sbin' '{}:${testPath}' \
-      --replace-fail '.env("CARGO_PROFILE_DEV_DEBUG", "0")' '.env_remove("CARGO_BUILD_TARGET").env("CARGO_PROFILE_DEV_DEBUG", "0")'
+      --replace-fail '"/usr/bin:/bin")' '"${testPath}")'
+    substituteInPlace tests/common/home.rs \
+      --replace-fail '"/usr/bin:/bin:/usr/sbin:/sbin"' '"${testPath}"'
   '';
 
   preCheck = ''
@@ -192,7 +192,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
           ;
         pnpm = pnpm_11;
         fetcherVersion = 4;
-        hash = "sha256-TPEAGDxXoJcdwkLgihRz9uU2Jlsn7MBRDYh9M2AkzU0=";
+        hash = "sha256-da109E3c2PcJ0Km9AXXUCZOINYmmK/g6Fq/Gb7GZaKI=";
       };
 
       nativeBuildInputs = [

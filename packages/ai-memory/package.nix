@@ -17,6 +17,7 @@
   gawk,
   git,
   gnused,
+  cargoDefaultProfileHook,
   versionCheckHook,
   versionCheckHomeHook,
 }:
@@ -35,16 +36,16 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "ai-memory";
-  version = "3.7.1";
+  version = "3.7.5";
 
   src = fetchFromGitHub {
     owner = "akitaonrails";
     repo = "ai-memory";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-wgTQc7excUle4HwaFY1p9yGSu2YNRI4yfrviJVCw/C4=";
+    hash = "sha256-m6Gy5HJMD7UxkmiM5Tr0Op/LrHEWfc/wbirfsH2gfac=";
   };
 
-  cargoHash = "sha256-OQqq8emSwuF2afb8rSOtTM2ANcFIKNwz2FSQifz1iYA=";
+  cargoHash = "sha256-UhlQxWH+Odr8pclOeH+AJGFoZh35Wn/uuogAYaKPuGg=";
 
   cargoBuildFlags = [
     "--package"
@@ -82,6 +83,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   '';
 
   nativeBuildInputs = [
+    cargoDefaultProfileHook
     installShellFiles
     makeBinaryWrapper
     pkg-config
