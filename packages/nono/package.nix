@@ -14,16 +14,16 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "nono";
-  version = "0.83.0";
+  version = "0.84.0";
 
   src = fetchFromGitHub {
     owner = "nolabs-ai";
     repo = "nono";
     tag = "v${version}";
-    hash = "sha256-YSCMlB8Nnas+yk7hNN7FOs/yy3BCAR1jlV2y6yvyZT4=";
+    hash = "sha256-CP9B06YtSbQZpbEtaksgNIW7JIxC5a8Az/hPWiv4dD0=";
   };
 
-  cargoHash = "sha256-2qkodJHG7quyeenznJ95az9ieDzrJ8VHXwycNfQbFjE=";
+  cargoHash = "sha256-ZrejWtUt1NKX4CFGHDqVBAOR8rugScy6uzmtGF1TZ+g=";
 
   # `if let` guards in match arms require Rust >= 1.95; rewrite the single
   # use until nixpkgs ships a new enough rustc.
