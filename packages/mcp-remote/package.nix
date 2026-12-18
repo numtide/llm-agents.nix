@@ -10,13 +10,13 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "mcp-remote";
-  version = "0.18.3";
+  version = "0.19.0";
 
   src = fetchFromGitHub {
     owner = "punkpeye";
     repo = "mcp-remote";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-pSz3jXMpZ6IvS/O53MqM1ktJ6QK9/Nm58p9+0C4fGOU=";
+    hash = "sha256-DxeMtsjjWQQETqvC8aSK87mvzRcmUCPcG6/r/RCK348=";
   };
 
   npmDeps = null;
