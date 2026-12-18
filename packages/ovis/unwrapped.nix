@@ -22,8 +22,10 @@ let
   };
   # Mirrors upstream package.json; reading it from src would need IFD.
   patchedDependencies = {
-    "@legendapp/list@3.3.5" = "@legendapp%2Flist@3.3.5.patch";
-    "@tanstack/highlight@1.0.0" = "@tanstack%2Fhighlight@1.0.0.patch";
+    "@capacitor/barcode-scanner@3.1.5" = "apps/mobile/patches/@capacitor%2Fbarcode-scanner@3.1.5.patch";
+    "@legendapp/list@3.9.2" = "patches/@legendapp%2Flist@3.9.2.patch";
+    "@tanstack/highlight@1.2.12" = "patches/@tanstack%2Fhighlight@1.2.12.patch";
+    "bun-types@1.4.5" = "patches/bun-types@1.4.5.patch";
   };
   # fetchBunDeps ignores overrides for packages absent from bun.nix, which would drop a patch silently.
   missingPatched = lib.filter (name: !(bunPackages ? ${name})) (lib.attrNames patchedDependencies);
@@ -62,7 +64,7 @@ stdenv.mkDerivation {
             mkdir -p $out
             cp -r ${pkg}/. $out/
             chmod -R u+w $out
-            patch -p1 -d $out < ${src}/patches/${patchFile}
+            patch -p1 -d $out < ${src}/${patchFile}
           ''
       ) patchedDependencies;
     };
@@ -72,7 +74,7 @@ stdenv.mkDerivation {
 
   # Both programs are updated through Nix, never through the web UI.
   postPatch = ''
-    substituteInPlace server/index.ts \
+    substituteInPlace apps/host/index.ts \
       --replace-fail 'herdrUpdate: new HerdrUpdater(), ' ""
   '';
 
@@ -89,9 +91,8 @@ stdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
     mkdir -p $out/share/ovis/bin
-    cp -r server shared dist node_modules package.json bunfig.toml $out/share/ovis/
-    # server/approvals/cmd.ts imports these as text.
-    install -Dm644 -t $out/share/ovis/integrations integrations/cmd-chat.ts integrations/cmd-session.ts
+    # node_modules links every workspace, so all of apps and packages have to be there.
+    cp -r server apps packages dist node_modules package.json bunfig.toml $out/share/ovis/
     # For pi's and GJC's extension directories; the server itself never loads them.
     install -Dm644 $HOME/.pi/agent/extensions/herdr-web-ui.js $out/share/ovis/integrations/pi/herdr-web-ui.js
     install -Dm644 $HOME/.gjc/agent/extensions/herdr-web-ui.js $out/share/ovis/integrations/gjc/herdr-web-ui.js
@@ -109,6 +110,8 @@ stdenv.mkDerivation {
         -exec rm -rf -- {} +
       find "$out/share/ovis/node_modules" \
         -type l -name '*-musl' -delete
+      find "$out/share/ovis/node_modules" \
+        -type f -name '*-musl.node' -delete
     ''}
     runHook postInstall
   '';
