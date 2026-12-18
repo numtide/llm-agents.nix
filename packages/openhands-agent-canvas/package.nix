@@ -12,17 +12,17 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "openhands-agent-canvas";
-  version = "1.54.0";
+  version = "1.55.0";
 
   src = fetchFromGitHub {
     owner = "OpenHands";
     repo = "OpenHands";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-kQkT2dXI6xqP04hBuGkAYlFY3ISky2v6/XUphTnH49g=";
+    hash = "sha256-fbFW/oqRoNz7zFLnc0Y3EM7t2VU6c+Foy28KyYf5Bt4=";
   };
 
   npmDepsFetcherVersion = 2;
-  npmDepsHash = "sha256-oVelSkRVWyzf024GiCLqWQyg0T8pW5KTNE+Ad2jJfS0=";
+  npmDepsHash = "sha256-3YA39zm79qWrVH4jOZxzPPTIjDY7euwPcgzOcRkXurc=";
 
   # husky prepare hook, electron binary download
   npmFlags = [ "--ignore-scripts" ];
