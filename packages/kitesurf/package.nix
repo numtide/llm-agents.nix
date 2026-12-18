@@ -10,13 +10,13 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "kitesurf";
-  version = "2026.12.5";
+  version = "2026.12.7";
 
   src = fetchFromGitHub {
     owner = "cloudflare";
     repo = "kitesurf";
     tag = finalAttrs.version;
-    hash = "sha256-4axqd66DDdAXF/lN4r7wnqSSegN1TcqotC4wOZoDEpc=";
+    hash = "sha256-lxtB9Cdy1I5hQy31JLkNM80kMHITN+ljevK6l3cHpcw=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/packages/kitesurf-cli";
