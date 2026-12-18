@@ -14,18 +14,18 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "opencode-browse";
-  version = "0.4.0";
+  version = "0.5.1";
 
   src = fetchFromGitHub {
     owner = "anomalyco";
     repo = "browse";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Jo+bZHBcBQsBGRzvGEZblc01Ywm+k5nKvKr2KdoQa08=";
+    hash = "sha256-JOKNQzI4jmu0IQMHq+Mxc8ClE9qSlSW4a++SdBrCJig=";
   };
 
   cargoRoot = "rust";
   buildAndTestSubdir = "rust";
-  cargoHash = "sha256-YNt+tMgSGua4dGsxd6gpw/jK5HfEtQdLgS/rhBx/wQA=";
+  cargoHash = "sha256-HSyv6K3/fY44Rs4VdXEZsj9XPO9sQBzEaHs+ww12Gbk=";
 
   patches = [
     ./package-update-tests-on-arm64.patch
