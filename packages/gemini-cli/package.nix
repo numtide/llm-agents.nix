@@ -19,16 +19,16 @@
 buildNpmPackage (finalAttrs: {
   npmDepsFetcherVersion = 2;
   pname = "gemini-cli";
-  version = "0.74.0";
+  version = "0.74.1";
 
   src = fetchFromGitHub {
     owner = "google-gemini";
     repo = "gemini-cli";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Hr9iXoIXOmALkLo3XxnYQqU1mMy1FIFAx2SbFOdeZgM=";
+    hash = "sha256-7W9FmLAvBon+wkdTKKCcVD2hgwqCaEBb+dlSK1FxjSw=";
   };
 
-  npmDepsHash = "sha256-6Xl4ak80K6v/06hKOFzZckPQrLNcLBxkeYeVWTtU2gI=";
+  npmDepsHash = "sha256-d6CA7wgx2gxMcdw1KQnEjsSMOkLNQcFnswtW+MyH+Ok=";
   makeCacheWritable = true;
 
   nativeBuildInputs = [
