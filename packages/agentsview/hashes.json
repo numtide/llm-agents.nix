@@ -1,8 +1,8 @@
 {
-  "version": "0.51.0",
-  "hash": "sha256-NJ02LUwHkjIZ6D9zdZFRzF9+EG/xsSnoOcWLU2ba1hg=",
-  "npmDepsHash": "sha256-7LzLWvf6c+Jxkyw2mT3AJp3Mvf6M/xF1ThAPpFyXzP8=",
-  "vendorHash": "sha256-/bNWKymDOAFfpKUUdmFCsHvpHv4+AVcrlkoMo2R6c/w=",
+  "version": "0.52.0",
+  "hash": "sha256-rH6B3GyHNBIFZaI+vp6E+ANtv+50XVtxMqlLOyktVBg=",
+  "npmDepsHash": "sha256-vyO6QvJzOoCPSB43lERWuLQKTIXumZ70jPQ2AI7QuVM=",
+  "vendorHash": "sha256-CksVl9Ak6eBD7Era7mXfSD50OpldQCmIW6w+EL8PUK8=",
   "litellmSnapshot": {
     "url": "https://raw.githubusercontent.com/kenn-io/agentsview/8ebb4aa694bf544c465d6c78aa2c465b4cd14ef5/litellm_snapshot.json.gz",
     "hash": "sha256-dQl+oRmaP1NZDMv27GGqBaDEcf/C9EAYkl1KiVq1o+g="

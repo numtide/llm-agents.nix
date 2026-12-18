@@ -20,13 +20,13 @@ let
 
   model2vec-rs = python3.pkgs.buildPythonPackage rec {
     pname = "model2vec-rs";
-    version = "0.5.1";
+    version = "0.6.1";
     pyproject = true;
 
     src = fetchPypi {
       pname = "model2vec_rs";
       inherit version;
-      hash = "sha256-2xqxp58G9eaw3AJHBKs75lb3G6yAp5KY73FFg4TNBto=";
+      hash = "sha256-5t5DMlHs2OR9sYbzgqpgHyd6Gv6McDwnpsb1j4BE1Qw=";
     };
 
     # The bindings are a crate of their own with a separate lock file.
@@ -39,7 +39,7 @@ let
         src
         cargoRoot
         ;
-      hash = "sha256-GYnJZewEm9bj7IUpoB/5jhWEsb2svKNmhkTQt5RRv9Y=";
+      hash = "sha256-VXoldy9wq9rNU6APF/HrjDd5ybLLmGebjd0rXqY8H8c=";
     };
 
     nativeBuildInputs = [
@@ -67,12 +67,12 @@ let
 
   model2vec = python3.pkgs.buildPythonPackage rec {
     pname = "model2vec";
-    version = "0.11.0";
+    version = "0.12.1";
     pyproject = true;
 
     src = fetchPypi {
       inherit pname version;
-      hash = "sha256-bUMu943FcE8yldHGevG3UiYfyRAapR70RvLx17oee90=";
+      hash = "sha256-iXlftOVvdkKJI1RSxELZ9vX7wN+fas06jN2t8MCik58=";
     };
 
     build-system = with python3.pkgs; [
@@ -108,12 +108,12 @@ let
 
   vicinity = python3.pkgs.buildPythonPackage rec {
     pname = "vicinity";
-    version = "0.4.4";
+    version = "0.5.0";
     pyproject = true;
 
     src = fetchPypi {
       inherit pname version;
-      hash = "sha256-Tg/+G7B4zkYE2nYn0vMgw52W0lKUhdDqpeLEyyuzKys=";
+      hash = "sha256-gqJEXtnlQGLv+w0mya+5pa75pE66l552Fstjk2p+Ank=";
     };
 
     build-system = with python3.pkgs; [
@@ -125,7 +125,6 @@ let
 
     dependencies = with python3.pkgs; [
       numpy
-      orjson
       tqdm
     ];
 
@@ -198,14 +197,14 @@ let
 in
 python3.pkgs.buildPythonApplication rec {
   pname = "semble";
-  version = "0.8.0";
+  version = "0.9.2";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "MinishLab";
     repo = "semble";
     tag = "v${version}";
-    hash = "sha256-v+GxdALtU+Xi/AcXZ1OlsjsvyKJm55DXGYPZabbbc1g=";
+    hash = "sha256-6HZCE8Tvf2kSWRcNQQZigSexJN0KZ0A4VZlNVX/84Gc=";
   };
 
   build-system = with python3.pkgs; [
@@ -227,11 +226,13 @@ python3.pkgs.buildPythonApplication rec {
     vicinity
     numpy
     pathspec
+    pydantic
     questionary
     tree-sitter
     semble-grammars
-    orjson
     tqdm
+    # model2vec[sparse]:
+    scipy
     # [mcp] extra:
     mcp
   ];
