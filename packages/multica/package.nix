@@ -8,13 +8,13 @@
 
 buildGoModule (finalAttrs: {
   pname = "multica";
-  version = "0.16.0";
+  version = "0.16.1";
 
   src = fetchFromGitHub {
     owner = "multica-ai";
     repo = "multica";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Lpn6+wLKoyrV2OfhfB9lN0S2liumsNZz0TagPxtxdvo=";
+    hash = "sha256-x9QIljXflcyDb4L4N5GgNwkVHfJr+3NSnlfFj/okUk4=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/server";
