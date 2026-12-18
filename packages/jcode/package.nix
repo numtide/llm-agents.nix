@@ -18,16 +18,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "jcode";
-  version = "1.9.0";
+  version = "1.10.1";
 
   src = fetchFromGitHub {
     owner = "1jehuang";
     repo = "jcode";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-aLokMFEVNJzIU3KUlK1aKYnvq11Rz7YSqZN8H1NP5Ik=";
+    hash = "sha256-M5hSHeST6996CARieqZ8aXsVzHeXm4HyQ5W4UhPC7OQ=";
   };
 
-  cargoHash = "sha256-Ce2DsTyI1pc/t66zMgdpoxYIqO8Ay5JLlqMmBn6By10=";
+  cargoHash = "sha256-QT8jhDyboRTWpXCp8hEnyZScVCW2Cso4Qzj4w8SmJe8=";
 
   # .cargo/config.toml caps builds at 4 jobs; let Nix parallelism decide.
   postPatch = ''
