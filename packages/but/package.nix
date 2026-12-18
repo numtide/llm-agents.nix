@@ -15,16 +15,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "but";
-  version = "0.23.5";
+  version = "0.23.6";
 
   src = fetchFromGitHub {
     owner = "gitbutlerapp";
     repo = "gitbutler";
     tag = "release/${finalAttrs.version}";
-    hash = "sha256-xqSdMwsAzWNiSQOkCHeq9AMnBrdjBzaddwxKeonawBQ=";
+    hash = "sha256-ZP5M8+2tP+Qo4lVl+dMEQSybMqjZktJtOseYvFsQlE0=";
   };
 
-  cargoHash = "sha256-mFpY/OI8ycJ2hzFcFU4VZOuzi6i1rGXROshAyrXs2dI=";
+  cargoHash = "sha256-bsd+gUkZ7CHiBircucTNmPk8wUtVFBNO1jqLtTj6boA=";
 
   # Upstream enables git2's `unstable-sha256`, so libgit2-sys probes the
   # `libgit2-experimental` pkg-config module, which nixpkgs does not ship;
