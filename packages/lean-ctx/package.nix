@@ -24,18 +24,18 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "lean-ctx";
-  version = "3.12.20";
+  version = "3.12.23";
 
   src = fetchFromGitHub {
     owner = "yvgude";
     repo = "lean-ctx";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-FmPQCZTphslFtLtkjr2ifK2KOR8kYPclTq3p491hYaM=";
+    hash = "sha256-kFGrZ9Dzjvv1vFx53G6qEwkUDNS5/hRuMHt4DGWZI/w=";
   };
 
   cargoRoot = "rust";
   buildAndTestSubdir = "rust";
-  cargoHash = "sha256-UVYWzRaWvbeBMrvUdQx4Uzv0myNgf4AgmIr1P6+p9V8=";
+  cargoHash = "sha256-4NRYpak+vkXxfLxc6SbbIoq2CtdJ5gYHFqtg5DX8Mxw=";
 
   nativeBuildInputs = [
     cargoDefaultProfileHook
