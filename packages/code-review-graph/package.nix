@@ -24,14 +24,14 @@ let
 in
 python.pkgs.buildPythonApplication rec {
   pname = "code-review-graph";
-  version = "2.4.0";
+  version = "2.4.0.1";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "tirth8205";
     repo = "code-review-graph";
     tag = "v${version}";
-    hash = "sha256-prDngvKn/a4V6iegxqiZMrC+OmO+ywM9yNE/mf8BKN4=";
+    hash = "sha256-j4ZEQyydtcT9XTA1xvim3yT/2hXTcL5HQBoRCmh9tUM=";
   };
 
   build-system = with python.pkgs; [
@@ -45,6 +45,8 @@ python.pkgs.buildPythonApplication rec {
   dependencies = with python.pkgs; [
     mcp
     fastmcp
+    anyio
+    pyyaml
     tree-sitter
     tree-sitter-language-pack
     networkx
@@ -55,17 +57,17 @@ python.pkgs.buildPythonApplication rec {
   # sys.path; use an interpreter that ships the language pack (#7216).
   postPatch = ''
     substituteInPlace code_review_graph/parser.py \
-      --replace-fail '[sys.executable, "-c", code, grammar]' \
+      --replace-fail '[sys.executable, *safe_path, "-c", _PARSER_PROBE_CODE, grammar]' \
         '["${
           python.withPackages (ps: [ ps.tree-sitter-language-pack ])
-        }/bin/python", "-c", code, grammar]'
+        }/bin/python", *safe_path, "-c", _PARSER_PROBE_CODE, grammar]'
   '';
 
   # Relax version constraints — nixpkgs versions are newer but compatible.
-  # fastmcp: upstream v2.3.6 pins `<3` but main already moved to `>=3.2.4`
-  # (no API breaks for the tool/prompt decorators used here), so accept the
-  # nixpkgs 3.x build until the next tagged release.
+  # mcp, fastmcp: upstream wants mcp >= 1.30.0 and fastmcp >= 3.4.10 for
+  # unspecified bug fixes; nixpkgs ships 1.29.0 and 3.4.7.
   pythonRelaxDeps = [
+    "mcp"
     "fastmcp"
     "tree-sitter"
     "tree-sitter-language-pack"
@@ -73,6 +75,20 @@ python.pkgs.buildPythonApplication rec {
   ];
 
   pythonImportsCheck = [ "code_review_graph" ];
+
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    export HOME=$TMPDIR
+    mkdir repo
+    echo 'def f(): pass' > repo/a.py
+    # The build environment's PYTHONPATH would hide a probe that cannot import.
+    env -u PYTHONPATH $out/bin/code-review-graph build --repo repo 2>&1 | tee build.log
+    if grep -F 'Skipping unavailable tree-sitter parser' build.log; then
+      exit 1
+    fi
+    runHook postInstallCheck
+  '';
 
   passthru.category = "Code Review";
 
