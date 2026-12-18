@@ -8,19 +8,19 @@
 
 buildGoModule (finalAttrs: {
   pname = "multica";
-  version = "0.16.1";
+  version = "0.17.0";
 
   src = fetchFromGitHub {
     owner = "multica-ai";
     repo = "multica";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-x9QIljXflcyDb4L4N5GgNwkVHfJr+3NSnlfFj/okUk4=";
+    hash = "sha256-xMFYGU8K8wB1PqRBOCmQ8f1oJRgRlMo1oRhvYIafLfk=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/server";
   subPackages = [ "cmd/multica" ];
 
-  vendorHash = "sha256-W3bHgeD4Q1p5X7XZmOAq4FyrtJF3684EmJV9ZaFnZxE=";
+  vendorHash = "sha256-wO9Oebm5/AFBgtS/W9WnxID+4af+4leQR/lXab92VjE=";
 
   ldflags = [ "-X main.version=${finalAttrs.version}" ];
 
