@@ -485,22 +485,24 @@ let
     '';
   };
 
-  installStamp = writeText "install-stamp.json" (
-    builtins.toJSON {
-      schemaVersion = 2;
-      commit = rev;
-      baseVersion = version;
-      displayVersion = version;
-      distance = 0;
-      dirty = false;
-      source = "nix";
-      distribution = "nix";
-      updateMechanism = "external";
-      pmRuntime = toString pmRuntime;
-      # Desktop: use an external Hermes instead of a bundled one.
-      payload = "bootstrap";
-    }
-  );
+  installStampBase = {
+    schemaVersion = 2;
+    commit = rev;
+    baseVersion = version;
+    displayVersion = version;
+    distance = 0;
+    dirty = false;
+    source = "nix";
+    distribution = "nix";
+    updateMechanism = "external";
+    pmRuntime = toString pmRuntime;
+    # Desktop: use an external Hermes instead of a bundled one.
+    payload = "bootstrap";
+  };
+
+  mkInstallStamp =
+    pythonPath:
+    writeText "install-stamp.json" (builtins.toJSON (installStampBase // { inherit pythonPath; }));
 
   wrapperArgs =
     { out, env }:
@@ -607,8 +609,20 @@ python3.pkgs.buildPythonApplication {
     cp -r ${src}/optional-skills $out/share/hermes/optional-skills
     cp -r ${src}/plugins $out/share/hermes/plugins
     cp -r ${src}/locales $out/share/hermes/locales
-    # The sources only carry a 0.0.0 placeholder version.
-    cp ${installStamp} $out/${python3.sitePackages}/install-stamp.json
+    # The sources only carry a 0.0.0 placeholder version. Bake the unwrapped
+    # closure's site directories here because $out is only known during build.
+    ${python3.interpreter} - ${lib.escapeShellArg (builtins.toJSON installStampBase)} \
+      "$out/${python3.sitePackages}/install-stamp.json" \
+      "${pythonEnv}/${python3.sitePackages}" "$out/${python3.sitePackages}" <<'EOF'
+    import json
+    import pathlib
+    import sys
+
+    raw_stamp, dst_stamp, *python_path = sys.argv[1:]
+    data = json.loads(raw_stamp)
+    data["pythonPath"] = python_path
+    pathlib.Path(dst_stamp).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    EOF
   '';
 
   pythonRelaxDeps = [
@@ -692,6 +706,27 @@ python3.pkgs.buildPythonApplication {
     echo 'import packaging, tomli_w, truststore; from ruamel.yaml import YAML' > pm-check.py
     PYTHONPATH="$out/${python3.sitePackages}" \
       ${pythonEnv}/bin/python3 -c 'import pathlib, subprocess; from pm.runtime import runtime_command; subprocess.run(runtime_command(pathlib.Path("pm-check.py").resolve(), bootstrap=False), check=True)'
+    PYTHONPATH="$out/${python3.sitePackages}" \
+      ${pythonEnv}/bin/python3 - "${pythonEnv}/${python3.sitePackages}" "$out/${python3.sitePackages}" <<'EOF'
+    import pathlib
+    import sys
+    import tempfile
+    from pm.nix_admission import NixPackage, nix_package
+
+    expected = NixPackage(tuple(sys.argv[1:]))
+    actual = nix_package()
+    assert actual == expected, f"unexpected nix_package(): {actual!r} != {expected!r}"
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        ok = root / "ok"
+        ok.mkdir()
+        (ok / "plugin.yaml").write_text("name: ok\npython_dependencies:\n  - httpx\n", encoding="utf-8")
+        bad = root / "bad"
+        bad.mkdir()
+        (bad / "plugin.yaml").write_text("name: bad\npython_dependencies:\n  - nonexistent-pkg-for-nix-check\n", encoding="utf-8")
+        assert actual.missing((), [ok]) == []
+        assert actual.missing((), [bad]) == ["nonexistent-pkg-for-nix-check (plugin 'bad')"]
+    EOF
     popd >/dev/null
     grep -q HERMES_DISABLE_LAZY_INSTALLS $out/bin/hermes
   '';
@@ -701,7 +736,7 @@ python3.pkgs.buildPythonApplication {
     inherit
       hermes-frontend
       nemo-relay
-      installStamp
+      mkInstallStamp
       pmRuntime
       ;
 
