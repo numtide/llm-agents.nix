@@ -106,7 +106,8 @@ stdenvNoCC.mkDerivation {
               ripgrep
               xdg-utils
             ]
-          }
+          } \
+          --set OPENCODE_DISABLE_AUTOUPDATE 1
 
         runHook postInstall
       ''
