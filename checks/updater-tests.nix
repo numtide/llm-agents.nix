@@ -6,7 +6,10 @@
 }:
 pkgs.runCommand "updater-tests-check"
   {
-    nativeBuildInputs = [ pkgs.python3 ];
+    nativeBuildInputs = [
+      pkgs.openssl
+      pkgs.python3
+    ];
   }
   ''
     cp -r ${flake}/scripts scripts

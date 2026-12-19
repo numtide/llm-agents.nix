@@ -26,10 +26,18 @@ else
   git checkout -q -B "$branch" origin/main
 fi
 
+app_token() {
+  APP_CLIENT_ID=$(jq -r .app.data.clientId "$HERCULES_CI_SECRETS_JSON") \
+    APP_PRIVATE_KEY=$(jq -r .app.data.privateKey "$HERCULES_CI_SECRETS_JSON") \
+    python3 "$CI_SCRIPTS/app_token.py" "$repo" "$@"
+}
+
 export GITHUB_OUTPUT=$PWD/../update-outputs
 : >"$GITHUB_OUTPUT"
-# The effect holds the forge token from its start, unlike the workflow's update step.
-env -u NIXBOT_API_TOKEN -u NIXBOT_ID_TOKEN_REQUEST_TOKEN \
+# Read-only token for API rate limits.
+GITHUB_TOKEN=$(app_token contents=read)
+# The effect holds the App key from its start, unlike the workflow's update step.
+env -u NIXBOT_API_TOKEN -u NIXBOT_ID_TOKEN_REQUEST_TOKEN GITHUB_TOKEN="$GITHUB_TOKEN" \
   bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /run --tmpfs /tmp \
   --bind "$PWD" "$PWD" --ro-bind "$PWD/.git" "$PWD/.git" --bind "$GITHUB_OUTPUT" "$GITHUB_OUTPUT" \
   --dir /tmp/home --setenv HOME /tmp/home --setenv TMPDIR /tmp \
@@ -44,7 +52,8 @@ if [[ $(output updated) != true ]]; then
   exit 0
 fi
 
-GH_TOKEN=$(jq -r .token.data.token "$HERCULES_CI_SECRETS_JSON") \
+# Minted only now, so that a long update cannot outlast the token's hour.
+GH_TOKEN=$(app_token contents=write pull_requests=write) \
   GITHUB_REPOSITORY=$repo \
   PR_LABELS=dependencies,automated \
   AUTO_MERGE=true \

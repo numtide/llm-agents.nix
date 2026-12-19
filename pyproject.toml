@@ -52,7 +52,7 @@ ignore = [
 ".github/ci/lib.py" = [
   "INP001",
 ] # shared module for standalone CI scripts, not a package
-".github/ci/update_test.py" = [
+".github/ci/*_test.py" = [
   "INP001",
 ] # imports the standalone CI scripts, not a package
 "*_test.py" = [

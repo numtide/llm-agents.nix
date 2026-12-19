@@ -69,6 +69,7 @@ let
       pkgs.git
       pkgs.jq
       pkgs.nix
+      pkgs.openssl
       pkgs.python3
     ];
     runtimeEnv.CI_SCRIPTS = ciScripts;
@@ -94,9 +95,8 @@ in
       name: _:
       mkEffect {
         name = "update-${name}";
-        secretsMap.token = {
-          type = "GitToken";
-        };
+        # Client ID and private key of the App that update.yml opens its pull requests as.
+        secretsMap.app = "update-app";
         # bubblewrap cannot nest the updater sandbox as a capability-less root.
         virtualUid = 1000;
         effectScript = "${lib.getExe nixbotUpdate} ${name} ${toString primaryRepo.owner}/${primaryRepo.name}";
