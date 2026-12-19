@@ -47,18 +47,18 @@ let
       x86_64-linux = "amd64";
       aarch64-linux = "arm64";
     };
-    urlTemplate = "https://cdn-assets.mirasim.ai/mirasim/releases/v{version}/Mirasim-{version}-linux-{platform}.deb";
+    urlTemplate = "https://cdn-assets.mirasim.ai/mirasim/releases/v{version}/Mira-{version}-linux-{platform}.deb";
   };
 
   desktopItem = makeDesktopItem {
     name = "mirasim-desktop";
-    desktopName = "Mirasim";
+    desktopName = "Mira";
     genericName = "Agent IDE";
-    comment = "The Agent IDE that keeps you in the flow — every model, every harness, one window.";
+    comment = "Work with your team and AI agents in shared spaces";
     exec = "mirasim-desktop %U";
     icon = "mirasim-desktop";
     categories = [ "Development" ];
-    startupWMClass = "@mirasim/desktop";
+    startupWMClass = "mirasim-desktop";
   };
 in
 stdenvNoCC.mkDerivation {
@@ -118,10 +118,10 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
 
     mkdir -p $out/lib $out/bin $out/share/icons
-    cp -a opt/Mirasim $out/lib/Mirasim
+    cp -a opt/Mira $out/lib/Mira
     cp -a usr/share/icons/hicolor $out/share/icons/
 
-    makeWrapper "$out/lib/Mirasim/mirasim-desktop" "$out/bin/mirasim-desktop" \
+    makeWrapper "$out/lib/Mira/mirasim-desktop" "$out/bin/mirasim-desktop" \
       --suffix PATH : "${
         lib.makeBinPath [
           coreutils
