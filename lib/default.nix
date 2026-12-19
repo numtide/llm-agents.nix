@@ -374,6 +374,11 @@ inputs."nixpkgs".lib.extend (
         githubId = 6445619;
         name = "Ruben Cano";
       };
+      hackardoX = {
+        github = "hackardoX";
+        githubId = 10788630;
+        name = "Andrea Accardo";
+      };
     };
   }
 )
