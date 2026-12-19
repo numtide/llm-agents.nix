@@ -17,16 +17,16 @@
 
 buildGo127Module rec {
   pname = "agent-deck";
-  version = "1.16.45";
+  version = "1.16.46";
 
   src = fetchFromGitHub {
     owner = "asheshgoplani";
     repo = "agent-deck";
     tag = "v${version}";
-    hash = "sha256-m8+6sAz6WQD9srigh3bl1RJg4RsVq9NFRNCOmW48yWc=";
+    hash = "sha256-OjxunyXi7+yIzf4NehdImgqJiT+PjV6tBXbx7DbltKk=";
   };
 
-  vendorHash = "sha256-S1WNs9anzzmGGMnlv8T98cB2CgTwQY+YmRWle/Js4NE=";
+  vendorHash = "sha256-4/rlOh8+4XE/hCdAJp5BBWCH1w3bvD49LmcE2AiIKwk=";
 
   subPackages = [ "cmd/agent-deck" ];
 
