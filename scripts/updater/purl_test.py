@@ -18,7 +18,6 @@ GOLDEN = [
     "pkg:generic/claude-desktop",
     "pkg:generic/coderabbit-cli",
     "pkg:generic/cubic",
-    "pkg:generic/cursor-agent",
     "pkg:generic/droid",
     "pkg:generic/go",
     "pkg:generic/grok",

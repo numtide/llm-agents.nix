@@ -6,13 +6,11 @@
   t3code-unwrapped ? callPackage ./unwrapped.nix { },
   codex,
   claude-code,
-  cursor-agent,
   grok,
   opencode,
   providerPackages ? [
     codex
     claude-code
-    cursor-agent
     grok
     opencode
   ],
