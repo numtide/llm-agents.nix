@@ -2,7 +2,7 @@
   lib,
   stdenv,
   fetchurl,
-  makeWrapper,
+  makeBinaryWrapper,
   unzip,
   wrapBuddy,
   libxcb,
@@ -51,7 +51,7 @@ stdenv.mkDerivation {
   inherit pname version src;
 
   nativeBuildInputs = [
-    makeWrapper
+    makeBinaryWrapper
   ]
   ++ lib.optionals platformInfo.isZip [
     unzip
