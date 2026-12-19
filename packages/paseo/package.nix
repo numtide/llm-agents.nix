@@ -102,7 +102,6 @@ buildNpmPackage (finalAttrs: {
   '';
 
   passthru.category = "Workflow & Project Management";
-  passthru.updateOnNixbot = true;
 
   meta = {
     description = "Self-hosted daemon and CLI for orchestrating coding agents";

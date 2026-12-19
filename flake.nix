@@ -196,7 +196,7 @@
 
       formatter = eachSystem (system: allPackages.${system}.formatter);
 
-      # nixbot effects: the gh-pages site and updates too slow for GitHub runners.
+      # nixbot effects: the gh-pages site and the package and flake input updates.
       herculesCI = import ./lib/hercules-ci.nix {
         pkgs = pkgsFor.x86_64-linux;
         site = packages.x86_64-linux.site;

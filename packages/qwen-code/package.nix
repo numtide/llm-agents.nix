@@ -106,7 +106,6 @@ buildNpmPackage (finalAttrs: {
   nativeInstallCheckInputs = [ versionCheckHook ];
 
   passthru.category = "AI Coding Agents";
-  passthru.updateOnNixbot = true;
 
   passthru.updater = mkUpdater { kind = "script"; };
 
