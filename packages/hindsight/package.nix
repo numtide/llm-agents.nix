@@ -155,6 +155,7 @@ python3Packages.buildPythonApplication rec {
       regex
       google-genai
       google-auth
+      azure-identity
       anthropic
       typer
       cohere
