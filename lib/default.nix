@@ -374,6 +374,11 @@ inputs."nixpkgs".lib.extend (
         githubId = 6445619;
         name = "Ruben Cano";
       };
+      markasoftware = {
+        github = "markasoftware";
+        githubId = 6380084;
+        name = "Mark Polyakov";
+      };
     };
   }
 )
