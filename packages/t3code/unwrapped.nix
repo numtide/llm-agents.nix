@@ -33,7 +33,7 @@
 
 let
   pname = "t3code";
-  version = "0.1.16";
+  version = "0.1.17";
   # Upstream's lockfile needs pnpm >= 11.28.12 (pnpm/pnpm#17922); nixpkgs'
   # 11.27.0 rejects it with ERR_PNPM_OUTDATED_LOCKFILE.
   pnpm = pnpm_11.overrideAttrs (_: {
@@ -48,7 +48,7 @@ let
     owner = "pingdotgg";
     repo = "t3code";
     tag = "v${version}";
-    hash = "sha256-g7iwYrCBnxcIZ/oOC7JmHyY3Z32dVq6R5j0+1MJtw8M=";
+    hash = "sha256-S9Rq49GulW3bryT66IfT1wvAtw5zswnT8JvfPwgxazM=";
   };
 
   # The web build's third-party-licenses vite plugin downloads SPDX license
@@ -167,7 +167,7 @@ stdenv.mkDerivation {
       pnpmWorkspaces
       ;
     fetcherVersion = 4;
-    hash = "sha256-lFfft09I1X4vK5owe3flHzTedI3xmwzriyypshwDxRc=";
+    hash = "sha256-31IUuLbrxYU+VN0UNEYZW5T/OO4bX1FKWqDoFSC21mk=";
   };
 
   nativeBuildInputs = [
