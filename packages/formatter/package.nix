@@ -35,6 +35,8 @@ in
 formatter.overrideAttrs (old: {
   passthru = old.passthru // {
     hideFromDocs = true;
+    # Its version is that of nixpkgs' treefmt.
+    skipUpdate = true;
     tests = {
       check = check;
     };
