@@ -8,6 +8,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from updater import http
 from updater.run import _json_pointer, _latest_git_tag, _version_getter, run
@@ -161,6 +162,25 @@ class TestRun(unittest.TestCase):
             self.assertTrue(callable(_version_getter(source)))
         with self.assertRaises(ValueError):
             _version_getter({"type": "bogus"})
+
+    def test_github_tag_pattern_skips_other_release_lines(self) -> None:
+        # zenbu-labs/terminal-browser also releases its pixel library there.
+        def fake(_url: str) -> list[Any]:
+            return [
+                {"tag_name": "pixel-v0.4.32", "draft": False, "prerelease": False},
+                {"tag_name": "v0.19.0", "draft": False, "prerelease": False},
+            ]
+
+        getter = _version_getter(
+            {
+                "type": "github",
+                "owner": "o",
+                "repo": "r",
+                "tagPattern": r"v\d+\.\d+\.\d+",
+            }
+        )
+        with mock.patch("updater.version.fetch_json", fake):
+            self.assertEqual(getter(), "0.19.0")
 
     def test_json_pointer(self) -> None:
         feed = {"version": "3", "stable": {"linux": {"version": "2"}}, "a/b": "1"}
