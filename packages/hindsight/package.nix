@@ -110,13 +110,13 @@ let
 in
 python3Packages.buildPythonApplication rec {
   pname = "hindsight";
-  version = "1.3.2";
+  version = "1.3.3";
 
   src = fetchFromGitHub {
     owner = "vectorize-io";
     repo = "hindsight";
     tag = "v${version}";
-    hash = "sha256-fDQmP7f7MBYgIRxwC6+5JR1ZAh+RQzCdBmoi9S1o9es=";
+    hash = "sha256-tOUsr8SIYMAF28l6uu/PgDjRTpnkZONtIYE7zrH/ouA=";
   };
 
   sourceRoot = "${src.name}/hindsight-api-slim";
@@ -155,6 +155,7 @@ python3Packages.buildPythonApplication rec {
       regex
       google-genai
       google-auth
+      azure-identity
       anthropic
       typer
       cohere
