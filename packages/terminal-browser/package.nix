@@ -160,6 +160,8 @@ stdenv.mkDerivation {
         type = "github";
         owner = "zenbu-labs";
         repo = "terminal-browser";
+        # The repository also releases the pixel library, as pixel-v*.
+        tagPattern = "v[0-9.]+";
       };
     }
   );
