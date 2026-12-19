@@ -207,7 +207,8 @@ stdenv.mkDerivation {
       --replace-fail \
         'function isReportingBuild(): boolean {' \
         'function isReportingBuild(): boolean {
-      if (process.env.CINDY_DISABLE_TELEMETRY === "1") return false;' \
+      if (process.env.CINDY_DISABLE_TELEMETRY === "1") return false;'
+    substituteInPlace apps/desktop/src/main/analyticsPreferenceStoreCore.ts \
       --replace-fail 'analyticsEnabled: true,' 'analyticsEnabled: false,'
 
     # only looks for a compiler in /usr/bin
