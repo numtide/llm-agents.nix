@@ -9,13 +9,14 @@ Environment variables:
 """
 
 import argparse
+import fnmatch
 import logging
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from lib import UpdateType, run
@@ -89,6 +90,12 @@ def build_config(
     )
 
 
+# auto-merge.yml skips pull requests that carry this label.
+REVIEW_LABEL = "needs-review"
+REVIEW_NOTE = (
+    "\n\nAuto-merge is off: this update changes files listed in `review-paths`."
+)
+
 BOT_NAME = "github-actions[bot]"
 BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -115,22 +122,27 @@ def git_ro(repo: Path, *args: str) -> str:
     return result.stdout
 
 
+def policy_lines(repo: Path, name: str, filename: str) -> list[str]:
+    """Read a package's policy file from origin/main, one entry per line.
+
+    Not from the work tree, which the updater could edit.
+    """
+    try:
+        text = git_ro(repo, "show", f"origin/main:packages/{name}/{filename}")
+    except subprocess.CalledProcessError:
+        return []
+    return [
+        entry
+        for line in text.splitlines()
+        if (entry := line.strip()) and not entry.startswith("#")
+    ]
+
+
 def allowed_roots(repo: Path, update_type: UpdateType, name: str) -> tuple[str, ...]:
     """Return the paths an update is allowed to touch."""
     match update_type:
         case UpdateType.PACKAGE:
-            # Read companions from origin/main, not the tree the updater could edit.
-            try:
-                companions = git_ro(
-                    repo, "show", f"origin/main:packages/{name}/update-companions"
-                )
-            except subprocess.CalledProcessError:
-                companions = ""
-            names = [name] + [
-                c
-                for line in companions.splitlines()
-                if (c := line.strip()) and not c.startswith("#")
-            ]
+            names = [name, *policy_lines(repo, name, "update-companions")]
             return tuple(f"packages/{n}/" for n in names)
         case UpdateType.FLAKE_INPUT:
             return ("flake.lock",)
@@ -158,6 +170,42 @@ def check_confinement(repo: Path, allowed: tuple[str, ...], name: str) -> None:
             ", ".join(stray),
         )
         sys.exit(1)
+
+
+def needs_review(changed: list[str], name: str, patterns: list[str]) -> bool:
+    """Tell whether an update changed a path its package wants a human to read.
+
+    Patterns are globs relative to the package directory. As in .gitignore,
+    a leading "!" excludes and the last matching pattern wins.
+    """
+    prefix = f"packages/{name}/"
+
+    def listed(path: str) -> bool:
+        result = False
+        for pattern in patterns:
+            if fnmatch.fnmatchcase(path, pattern.removeprefix("!")):
+                result = not pattern.startswith("!")
+        return result
+
+    return any(listed(p.removeprefix(prefix)) for p in changed if p.startswith(prefix))
+
+
+def hold_for_review(branch: str) -> None:
+    """Label an open pull request before its branch moves.
+
+    The push triggers auto-merge.yml, which reads the labels of that moment.
+    """
+    repo = os.environ["GITHUB_REPOSITORY"]
+    run(["gh", "label", "create", REVIEW_LABEL, "--repo", repo, "--force"], check=False)
+    # --repo, because gh would otherwise ask the updater's checkout.
+    lookup = ["gh", "pr", "list", "--repo", repo, "--head", branch]
+    lookup += ["--json", "number", "--jq", ".[0].number // empty"]
+    number = run(lookup, capture=True).stdout.strip()
+    if number:
+        run(["gh", "pr", "edit", number, "--repo", repo, "--add-label", REVIEW_LABEL])
+        run(
+            ["gh", "pr", "merge", number, "--repo", repo, "--disable-auto"], check=False
+        )
 
 
 def sync_path(src: Path, dst: Path) -> None:
@@ -223,6 +271,13 @@ def create_or_update_pr(
     """
     allowed = allowed_roots(Path.cwd(), update_type, name)
     check_confinement(Path.cwd(), allowed, name)
+    if update_type is UpdateType.PACKAGE and needs_review(
+        changed_paths(Path.cwd()), name, policy_lines(Path.cwd(), name, "review-paths")
+    ):
+        hold_for_review(config.branch)
+        auto_merge = False
+        labels = f"{labels},{REVIEW_LABEL}"
+        config = replace(config, body=config.body + REVIEW_NOTE)
     clean = clone_and_publish(config, allowed)
 
     pr_number = gh_get_pr_number(config.branch, clean)
