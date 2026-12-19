@@ -2,6 +2,7 @@
   mkUpdater,
   lib,
   stdenv,
+  buildPackages,
   fetchFromGitHub,
   bun2nixLib,
   bun,
@@ -17,7 +18,6 @@
   installShellFiles,
   rcodesign,
   formatelf,
-  python3,
   zig,
   oniguruma,
   zlib,
@@ -85,6 +85,12 @@ stdenv.mkDerivation {
   ++ lib.optionals stdenv.hostPlatform.isLinux [ formatelf ]
   ++ lib.optionals stdenv.hostPlatform.isDarwin [ rcodesign ];
 
+  depsBuildBuild = [
+    buildPackages.oniguruma
+    buildPackages.zstd
+    buildPackages.zlib
+  ];
+
   buildInputs = [
     oniguruma
     zstd
@@ -118,7 +124,7 @@ stdenv.mkDerivation {
   # Drop robomp-web workspace: its devDependencies aren't needed for the CLI.
   postUnpack = ''
         rm -rf $sourceRoot/python/robomp/web
-        ROOT="$sourceRoot" ${lib.getExe python3} -c "
+        ROOT="$sourceRoot" ${lib.getExe buildPackages.python3} -c "
     import json, re, os
     root = os.environ['ROOT']
 
@@ -184,8 +190,17 @@ stdenv.mkDerivation {
   buildPhase = ''
     runHook preBuild
 
-    ${lib.optionalString stdenv.hostPlatform.isLinux ''
-      export LD_LIBRARY_PATH="${lib.makeLibraryPath [ stdenv.cc.cc.lib ]}"
+    ${lib.optionalString stdenv.buildPlatform.isLinux ''
+      export LD_LIBRARY_PATH="${lib.makeLibraryPath [ buildPackages.stdenv.cc.cc.lib ]}"
+    ''}
+    ${lib.optionalString (stdenv.buildPlatform != stdenv.hostPlatform) ''
+      export PKG_CONFIG_ALLOW_CROSS="''${PKG_CONFIG_ALLOW_CROSS:-1}"
+      if [ -n "''${PKG_CONFIG_FOR_BUILD-}" ] && [ -z "''${HOST_PKG_CONFIG-}" ]; then
+        export HOST_PKG_CONFIG="$PKG_CONFIG_FOR_BUILD"
+      fi
+      if [ -n "''${PKG_CONFIG_PATH_FOR_BUILD-}" ] && [ -z "''${HOST_PKG_CONFIG_PATH-}" ]; then
+        export HOST_PKG_CONFIG_PATH="$PKG_CONFIG_PATH_FOR_BUILD"
+      fi
     ''}
 
     echo "Building Rust native addon..."
@@ -201,6 +216,7 @@ stdenv.mkDerivation {
       "$napiBin" build \
         --manifest-path crates/natives/Cargo.toml \
         --package-json-path packages/natives/package.json \
+        --target ${rustTarget} \
         --platform \
         --no-js \
         --dts index.d.ts \
@@ -276,7 +292,7 @@ stdenv.mkDerivation {
 
   # Workers and the stats dashboard only fail at runtime when their bunfs
   # entrypoints are missing. The smoke test catches that at build time.
-  doInstallCheck = true;
+  doInstallCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
   installCheckPhase = ''
     runHook preInstallCheck
     HOME=$TMPDIR $out/bin/omp --smoke-test | grep -q "smoke-test: ok"

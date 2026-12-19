@@ -65,6 +65,7 @@
         pkgs:
         let
           system = pkgs.stdenv.hostPlatform.system;
+          buildSystem = pkgs.stdenv.buildPlatform.system;
 
           # Generic {name}-template interpolation (Nix mirror of str.format) and
           # a templated fetchurl built on it — the single templated-URL primitive
@@ -78,7 +79,7 @@
           # Route bun2nix's per-dep fetches through naked-fetchurl: ~3.4s (~15%)
           # off eval, all in the bun packages. Output paths unchanged (FODs),
           # only bun-cache .drv inputs differ, so it is a one-time cache rebuild.
-          pkgsBun = pkgs // {
+          pkgsBun = pkgs.buildPackages // {
             fetchurl = import ./lib/naked-fetchurl.nix;
           };
 
@@ -112,7 +113,7 @@
               # Pinning it also keeps the bun packages substitutable for
               # shared-nixpkgs consumers, whose bun would otherwise change
               # every store path in the set.
-              bun = pkgsFor.${system}.bun or pkgs.bun;
+              bun = pkgsFor.${buildSystem}.bun or pkgs.buildPackages.bun;
               # bun2nix builder set (hook, fetchBunDeps, ...); the `bun2nix`
               # scope attribute is the CLI package. Apply the overlay directly
               # (final=prev=pkgs) instead of pkgs.extend, which would re-run the
