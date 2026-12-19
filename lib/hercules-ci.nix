@@ -72,12 +72,38 @@ let
       pkgs.openssl
       pkgs.python3
     ];
-    runtimeEnv.CI_SCRIPTS = ciScripts;
+    runtimeEnv = {
+      CI_SCRIPTS = ciScripts;
+      UPDATE_ITEMS = updateItems;
+      # Each update evaluates the flake, so this bounds the memory of a run.
+      UPDATE_JOBS = "8";
+    };
     text = builtins.readFile ./nixbot-update.sh;
   };
 
-  # Updates that outgrow the 15-minute limit of GitHub's ubuntu-slim runners.
-  nixbotUpdated = lib.filterAttrs (_: pkg: pkg.passthru.updateOnNixbot or false) packages;
+  # Companions are bumped by the update of their primary package.
+  companions = lib.concatMap (
+    dir:
+    let
+      file = ../packages + "/${dir}/update-companions";
+    in
+    lib.optionals (builtins.pathExists file) (
+      lib.filter (line: line != "" && !lib.hasPrefix "#" line) (
+        map lib.trim (lib.splitString "\n" (builtins.readFile file))
+      )
+    )
+  ) (builtins.attrNames (builtins.readDir ../packages));
+
+  updatedPackages = lib.filterAttrs (
+    name: pkg: pkg ? version && !(pkg.passthru.skipUpdate or false) && !lib.elem name companions
+  ) packages;
+
+  flakeInputs = lib.remove "root" (builtins.attrNames (lib.importJSON ../flake.lock).nodes);
+
+  updateItems = pkgs.writeText "update-items" (
+    lib.concatMapStrings (name: "package ${name}\n") (builtins.attrNames updatedPackages)
+    + lib.concatMapStrings (name: "flake-input ${name}\n") flakeInputs
+  );
 in
 { primaryRepo, ... }:
 {
@@ -91,17 +117,15 @@ in
       ];
       minute = 0;
     };
-    outputs.effects = lib.mapAttrs (
-      name: _:
-      mkEffect {
-        name = "update-${name}";
-        # Client ID and private key of the App that update.yml opens its pull requests as.
-        secretsMap.app = "update-app";
-        # bubblewrap cannot nest the updater sandbox as a capability-less root.
-        virtualUid = 1000;
-        effectScript = "${lib.getExe nixbotUpdate} ${name} ${toString primaryRepo.owner}/${primaryRepo.name}";
-      }
-    ) nixbotUpdated;
+    # One effect for all updates: nixbot would start one effect per package all at once.
+    outputs.effects.all = mkEffect {
+      name = "update-all";
+      # Client ID and private key of the App that opens the pull requests.
+      secretsMap.app = "update-app";
+      # bubblewrap cannot nest the updater sandbox as a capability-less root.
+      virtualUid = 1000;
+      effectScript = "${lib.getExe nixbotUpdate} all ${toString primaryRepo.owner}/${primaryRepo.name}";
+    };
   };
 
   onPush.default.outputs.effects.gh-pages = runIf ((primaryRepo.branch or null) == "main") (mkEffect {

@@ -327,7 +327,6 @@ buildGoModule (_finalAttrs: {
 
   passthru = {
     category = "Workflow & Project Management";
-    updateOnNixbot = true;
     inherit
       agentPath
       agentRuntimePackages

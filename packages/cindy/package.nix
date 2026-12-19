@@ -285,7 +285,6 @@ stdenv.mkDerivation {
 
   passthru = {
     category = "AI Assistants";
-    updateOnNixbot = true;
     updater = mkUpdater {
       kind = "github-source";
       purl = "pkg:github/makecindy/cindy";
