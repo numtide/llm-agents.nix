@@ -1,5 +1,6 @@
 {
   lib,
+  stdenv,
   flake,
   buildDotnetModule,
   dotnetCorePackages,
@@ -19,7 +20,12 @@ buildDotnetModule rec {
     hash = "sha256-uxf0lpKxbEJcWQyBofeIK5CkvdAQsWX/hfNAzyJvS1U=";
   };
 
-  dotnet-sdk = dotnetCorePackages.sdk_10_0;
+  # nixpkgs' source-built SDK fails to bootstrap on aarch64-linux.
+  dotnet-sdk =
+    if stdenv.hostPlatform.isLinux && stdenv.hostPlatform.isAarch64 then
+      dotnetCorePackages.sdk_10_0-bin
+    else
+      dotnetCorePackages.sdk_10_0;
   selfContainedBuild = true;
   projectFile = "src/officecli/officecli.csproj";
   executables = [ "officecli" ];

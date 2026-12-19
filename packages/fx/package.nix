@@ -23,6 +23,10 @@ stdenv.mkDerivation (finalAttrs: {
 
   zigBuildFlags = [ "-Doptimize=ReleaseSafe" ];
 
+  # The install step compiles again with different build options, and the
+  # farm kills builds that print nothing for 20 minutes.
+  dontBuild = true;
+
   doCheck = false;
 
   doInstallCheck = true;
