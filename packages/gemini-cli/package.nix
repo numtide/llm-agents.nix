@@ -170,6 +170,7 @@ buildNpmPackage (finalAttrs: {
 
   passthru = {
     category = "AI Coding Agents";
+    updateOnNixbot = true;
     jsonschema = "${placeholder "out"}/share/gemini-cli/settings.schema.json";
   };
 

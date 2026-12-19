@@ -398,6 +398,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   passthru = {
     inherit cli libghostty-vt;
+    updateOnNixbot = true;
     category = "AI Coding Agents";
     # Several hashes, and the libghostty-vt pin, change with each version.
     updater = mkUpdater { kind = "script"; };

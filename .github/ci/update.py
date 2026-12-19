@@ -39,25 +39,36 @@ def sandbox_works(bwrap: str) -> bool:
     return run(probe, check=False, capture=True).returncode == 0
 
 
+def unsandboxed(cmd: list[str], reason: str, *, required: bool) -> list[str]:
+    """Run the updater without bubblewrap, unless the sandbox is required."""
+    if required:
+        log.error("::error::%s; refusing to run updater unsandboxed", reason)
+        sys.exit(1)
+    log.warning("::warning::%s; running updater unsandboxed", reason)
+    return cmd
+
+
 def sandbox_wrap(cmd: list[str], name: str) -> list[str]:
     """Confine updater code with bubblewrap.
 
     The filesystem is read-only except the package's own directory, /nix,
     and a fresh tmpfs HOME and /tmp. Network stays available for upstream
-    APIs. Set UPDATE_SANDBOX=0 to opt out locally.
+    APIs. Set UPDATE_SANDBOX=0 to opt out locally, or UPDATE_SANDBOX=require
+    to fail instead of running unsandboxed.
     """
-    if sys.platform != "linux" or os.environ.get("UPDATE_SANDBOX") == "0":
+    mode = os.environ.get("UPDATE_SANDBOX")
+    required = mode == "require"
+    if mode == "0" or (sys.platform != "linux" and not required):
         return cmd
+    if sys.platform != "linux":
+        return unsandboxed(cmd, "bubblewrap needs Linux", required=required)
     bwrap = shutil.which("bwrap")
     if bwrap is None:
-        log.warning("::warning::bwrap not found; running updater unsandboxed")
-        return cmd
+        return unsandboxed(cmd, "bwrap not found", required=required)
     if not sandbox_works(bwrap):
-        log.warning(
-            "::warning::bubblewrap cannot create namespaces; "
-            "running updater unsandboxed"
+        return unsandboxed(
+            cmd, "bubblewrap cannot create namespaces", required=required
         )
-        return cmd
     pkg_dir = str(Path.cwd() / "packages" / name)
     # Fresh HOME instead of a tmpfs over the real one, which would hide
     # ~/.nix-profile/bin. Later binds override the read-only root.

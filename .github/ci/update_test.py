@@ -30,6 +30,33 @@ class TestSandboxWrap(unittest.TestCase):
         index = cmd.index("--unsetenv")
         self.assertEqual(cmd[index + 1], "XDG_RUNTIME_DIR")
 
+    def test_required_sandbox_refuses_to_run_unconfined(self) -> None:
+        with (
+            mock.patch.object(update.sys, "platform", "linux"),
+            mock.patch.dict(update.os.environ, {"UPDATE_SANDBOX": "require"}),
+            mock.patch.object(update.shutil, "which", return_value="/bin/bwrap"),
+            mock.patch.object(update, "sandbox_works", return_value=False),
+            self.assertRaises(SystemExit),
+        ):
+            update.sandbox_wrap(["true"], "kandev")
+
+    def test_required_sandbox_needs_bwrap(self) -> None:
+        with (
+            mock.patch.object(update.sys, "platform", "linux"),
+            mock.patch.dict(update.os.environ, {"UPDATE_SANDBOX": "require"}),
+            mock.patch.object(update.shutil, "which", return_value=None),
+            self.assertRaises(SystemExit),
+        ):
+            update.sandbox_wrap(["true"], "kandev")
+
+    def test_required_sandbox_needs_linux(self) -> None:
+        with (
+            mock.patch.object(update.sys, "platform", "darwin"),
+            mock.patch.dict(update.os.environ, {"UPDATE_SANDBOX": "require"}),
+            self.assertRaises(SystemExit),
+        ):
+            update.sandbox_wrap(["true"], "kandev")
+
 
 if __name__ == "__main__":
     unittest.main()
