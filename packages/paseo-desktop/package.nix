@@ -9,7 +9,7 @@
 #     convention) instead of reusing the daemon package's FOD.
 #   - electron: nixpkgs' electron_44, the major upstream pins.
 #   - meta/passthru: this repo's maintainer and category conventions.
-#   - installPhase: instead of copying the whole monorepo (packages/ +
+#   - Linux installPhase: instead of copying the whole monorepo (packages/ +
 #     node_modules/, ~1.3 GB with all devDependencies), reuse upstream's
 #     @vercel/nft runtime tracer (scripts/trace-daemon.mjs, also used by their
 #     daemon package) plus a supplemental trace of the Electron entry points
@@ -18,6 +18,7 @@
 #     node-gyp-build actually compiles it against nix libraries. The prebuilt
 #     pty.node has no rpath and needs a system libstdc++.so.6, which fails to
 #     dlopen on NixOS and silently breaks the terminal feature.
+#   - Darwin: follow upstream's v0.21.3 electron-builder bundle layout.
 {
   lib,
   stdenv,
@@ -33,8 +34,12 @@
   libuv,
   formatelf,
   gcc-unwrapped,
+  xcbuild,
 }:
 
+let
+  inherit (stdenv.hostPlatform) isDarwin isLinux;
+in
 buildNpmPackage (finalAttrs: {
   pname = "paseo-desktop";
   version = "0.22.0";
@@ -58,11 +63,16 @@ buildNpmPackage (finalAttrs: {
   nativeBuildInputs = [
     python3 # for node-gyp (node-pty)
     makeWrapper
+  ]
+  ++ lib.optionals isLinux [
     copyDesktopItems
     formatelf
+  ]
+  ++ lib.optionals isDarwin [
+    xcbuild
   ];
 
-  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
+  buildInputs = lib.optionals isLinux [
     libuv
     gcc-unwrapped.lib
   ];
@@ -74,6 +84,10 @@ buildNpmPackage (finalAttrs: {
     # Expo's web build pulls in some pre-bundled assets; ensure it doesn't try
     # to phone home during the build.
     CI = "1";
+  }
+  // lib.optionalAttrs isDarwin {
+    # Metro can exhaust the default heap on smaller macOS builders.
+    NODE_OPTIONS = "--max-old-space-size=4096";
   };
 
   buildPhase = ''
@@ -99,93 +113,137 @@ buildNpmPackage (finalAttrs: {
 
     # Desktop main process (tsc only — NOT electron-builder)
     npm run build:main --workspace=@getpaseo/desktop
-
+    ${lib.optionalString isDarwin ''
+      # electron-builder rewrites the helper plists in its input distribution.
+      cp -R ${electron_44.dist} "$TMPDIR/electron-dist"
+      chmod -R u+w "$TMPDIR/electron-dist"
+      (
+        cd packages/desktop
+        # Use the prebuilt icon; compiling the Icon Composer document requires Xcode.
+        CSC_IDENTITY_AUTO_DISCOVERY=false npm exec --offline -- electron-builder \
+          --config electron-builder.yml --dir --mac --publish never \
+          --config.electronDist="$TMPDIR/electron-dist" \
+          --config.electronVersion=${electron_44.version} \
+          --config.mac.identity=null \
+          --config.mac.hardenedRuntime=false \
+          --config.mac.notarize=false \
+          --config.mac.icon=assets/icon.icns
+      )
+    ''}
     runHook postBuild
   '';
 
-  installPhase = ''
-    runHook preInstall
+  installPhase =
+    if isDarwin then
+      ''
+        runHook preInstall
 
-    mkdir -p $out/share/paseo-desktop $out/bin
+        mkdir -p "$out/Applications" "$out/bin"
+        mv packages/desktop/release/mac-arm64/Paseo.app "$out/Applications/"
+        contents="$out/Applications/Paseo.app/Contents"
+        # Electron locates its helpers relative to the executable, not a symlink.
+        makeWrapper "$contents/MacOS/Paseo" "$out/bin/paseo-desktop"
 
-    # Compute the runtime file closure:
-    #  - upstream's tracer covers the daemon + CLI (spawned by the desktop
-    #    app's daemon-manager via @getpaseo/server and @getpaseo/cli);
-    #  - a supplemental @vercel/nft trace covers the Electron main/preload
-    #    entry points, the CLI passthrough module (dist/run.js) that the
-    #    desktop app imports at runtime, and the @getpaseo/server exports
-    #    barrel, which the CLI loads via require.resolve() where nft can't
-    #    follow it.
-    node scripts/trace-daemon.mjs > runtime-files.txt
-    node --input-type=module -e '
-      import { nodeFileTrace } from "@vercel/nft";
-      const { fileList } = await nodeFileTrace(
-        [
-          "packages/desktop/dist/main.js",
-          "packages/desktop/dist/preload.js",
-          "packages/server/dist/server/server/exports.js",
-          "node_modules/@getpaseo/cli/dist/run.js",
-        ],
+        plutil -lint "$contents/Info.plist"
+        test -f "$contents/Resources/app-dist/index.html"
+        test -x "$contents/Frameworks/Paseo Helper (Plugin).app/Contents/MacOS/Paseo Helper (Plugin)"
+        ELECTRON_RUN_AS_NODE=1 "$out/bin/paseo-desktop" -e '
+          const fromServer = require("node:module").createRequire(process.argv[1]);
+          const pty = fromServer("node-pty");
+          const child = pty.spawn("${stdenv.shell}", ["-c", "test -t 0"]);
+          const timer = setTimeout(() => { child.kill(); process.exit(1); }, 10000);
+          child.onExit(({ exitCode, signal }) => {
+            clearTimeout(timer);
+            process.exitCode = signal || exitCode;
+          });
+        ' "$contents/Resources/app.asar/node_modules/@getpaseo/server/package.json"
+
+        runHook postInstall
+      ''
+    else
+      ''
+        runHook preInstall
+
+        mkdir -p $out/share/paseo-desktop $out/bin
+
+        # Compute the runtime file closure:
+        #  - upstream's tracer covers the daemon + CLI (spawned by the desktop
+        #    app's daemon-manager via @getpaseo/server and @getpaseo/cli);
+        #  - a supplemental @vercel/nft trace covers the Electron main/preload
+        #    entry points, the CLI passthrough module (dist/run.js) that the
+        #    desktop app imports at runtime, and the @getpaseo/server exports
+        #    barrel, which the CLI loads via require.resolve() where nft can't
+        #    follow it.
+        node scripts/trace-daemon.mjs > runtime-files.txt
+        node --input-type=module -e '
+          import { nodeFileTrace } from "@vercel/nft";
+          const { fileList } = await nodeFileTrace(
+            [
+              "packages/desktop/dist/main.js",
+              "packages/desktop/dist/preload.js",
+              "packages/server/dist/server/server/exports.js",
+              "node_modules/@getpaseo/cli/dist/run.js",
+            ],
+            {
+              base: process.cwd(),
+              ignore: ["**/*.test.js", "**/*.e2e.test.js"],
+            },
+          );
+          for (const f of [...fileList].sort()) console.log(f);
+        ' >> runtime-files.txt
+
+        # Files read via fs APIs rather than require(): the pre-exported Expo web
+        # renderer (served through the paseo:// protocol handler), desktop assets
+        # (window icons), and the agent skills directory.
         {
-          base: process.cwd(),
-          ignore: ["**/*.test.js", "**/*.e2e.test.js"],
-        },
-      );
-      for (const f of [...fileList].sort()) console.log(f);
-    ' >> runtime-files.txt
+          find packages/app/dist -type f
+          echo packages/app/package.json
+          find packages/desktop/assets -type f
+          echo packages/desktop/package.json
+          # node-pty's compiled addon: loaded via a runtime-computed path that
+          # static tracing cannot follow (build/Release is checked first).
+          find packages/server/node_modules/node-pty/build/Release -maxdepth 1 -type f
+          if [ -d skills ]; then find skills -type f; fi
+          # Root package.json lets node resolve the workspace layout.
+          echo package.json
+        } >> runtime-files.txt
 
-    # Files read via fs APIs rather than require(): the pre-exported Expo web
-    # renderer (served through the paseo:// protocol handler), desktop assets
-    # (window icons), and the agent skills directory.
-    {
-      find packages/app/dist -type f
-      echo packages/app/package.json
-      find packages/desktop/assets -type f
-      echo packages/desktop/package.json
-      # node-pty's compiled addon: loaded via a runtime-computed path that
-      # static tracing cannot follow (build/Release is checked first).
-      find packages/server/node_modules/node-pty/build/Release -maxdepth 1 -type f
-      if [ -d skills ]; then find skills -type f; fi
-      # Root package.json lets node resolve the workspace layout.
-      echo package.json
-    } >> runtime-files.txt
+        # Materialize the traced closure, preserving directory structure and the
+        # node_modules/@getpaseo/* workspace symlinks (tar archives symlinks
+        # as-is, which node's module resolution requires).
+        sort -u runtime-files.txt | tar cf - --no-recursion -T - \
+          | tar xf - -C $out/share/paseo-desktop
 
-    # Materialize the traced closure, preserving directory structure and the
-    # node_modules/@getpaseo/* workspace symlinks (tar archives symlinks
-    # as-is, which node's module resolution requires).
-    sort -u runtime-files.txt | tar cf - --no-recursion -T - \
-      | tar xf - -C $out/share/paseo-desktop
+        # The trace pulls in prebuilt addons for every platform (musl, arm, ia32).
+        find $out/share/paseo-desktop -name '*.node' -path '*/@electron-internal/extract-zip/*' \
+          ! -name 'index.${
+            if stdenv.hostPlatform.isAarch64 then "linux-arm64-gnu" else "linux-x64-gnu"
+          }.node' -delete
 
-    # The trace pulls in prebuilt addons for every platform (musl, arm, ia32).
-    find $out/share/paseo-desktop -name '*.node' -path '*/@electron-internal/extract-zip/*' \
-      ! -name 'index.${
-        if stdenv.hostPlatform.isAarch64 then "linux-arm64-gnu" else "linux-x64-gnu"
-      }.node' -delete
+        # Hicolor icon for desktop environments
+        install -Dm644 packages/desktop/assets/icon.png \
+          $out/share/icons/hicolor/512x512/apps/paseo-desktop.png
 
-    # Hicolor icon for desktop environments
-    install -Dm644 packages/desktop/assets/icon.png \
-      $out/share/icons/hicolor/512x512/apps/paseo-desktop.png
+        # Launcher wraps nixpkgs electron.
+        # --no-sandbox: Chromium's setuid sandbox can't live in /nix/store
+        # (immutable, no setuid).
+        #
+        # EXPO_DEV_URL: We run unpackaged via `electron path/to/main.js`, so
+        # `app.isPackaged` is false. In that mode main.ts loads `DEV_SERVER_URL`
+        # (defaults to http://localhost:8081 — the Expo dev server, which doesn't
+        # exist here). Point it at the `paseo://` protocol handler instead, which
+        # serves from `__dirname/../../app/dist` (our install layout matches).
+        makeWrapper ${electron_44}/bin/electron $out/bin/paseo-desktop \
+          --add-flags "$out/share/paseo-desktop/packages/desktop/dist/main.js" \
+          --add-flags "--no-sandbox" \
+          --set EXPO_DEV_URL "paseo://app/"
 
-    # Launcher wraps nixpkgs electron.
-    # --no-sandbox: Chromium's setuid sandbox can't live in /nix/store
-    # (immutable, no setuid).
-    #
-    # EXPO_DEV_URL: We run unpackaged via `electron path/to/main.js`, so
-    # `app.isPackaged` is false. In that mode main.ts loads `DEV_SERVER_URL`
-    # (defaults to http://localhost:8081 — the Expo dev server, which doesn't
-    # exist here). Point it at the `paseo://` protocol handler instead, which
-    # serves from `__dirname/../../app/dist` (our install layout matches).
-    makeWrapper ${electron_44}/bin/electron $out/bin/paseo-desktop \
-      --add-flags "$out/share/paseo-desktop/packages/desktop/dist/main.js" \
-      --add-flags "--no-sandbox" \
-      --set EXPO_DEV_URL "paseo://app/"
+        copyDesktopItems
 
-    copyDesktopItems
+        runHook postInstall
+      '';
 
-    runHook postInstall
-  '';
-
-  desktopItems = [
+  desktopItems = lib.optionals isLinux [
     (makeDesktopItem {
       name = "paseo-desktop";
       desktopName = "Paseo";
@@ -208,6 +266,6 @@ buildNpmPackage (finalAttrs: {
     sourceProvenance = [ lib.sourceTypes.fromSource ];
     maintainers = with flake.lib.maintainers; [ smdex ];
     mainProgram = "paseo-desktop";
-    platforms = lib.platforms.linux;
+    platforms = lib.platforms.linux ++ [ "aarch64-darwin" ];
   };
 })
