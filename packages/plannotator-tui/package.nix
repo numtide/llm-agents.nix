@@ -61,6 +61,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # sandbox does not allow.
   checkFlags = lib.optionals stdenv.hostPlatform.isDarwin [
     "--skip=agent_homes::tests::the_homes_a_child_was_started_with_are_read"
+    "--skip=rex_last_tells_the_pane_the_homes_the_agent_was_started_with"
   ];
 
   doInstallCheck = true;
