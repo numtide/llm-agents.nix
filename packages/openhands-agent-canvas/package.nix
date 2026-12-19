@@ -5,6 +5,7 @@
   buildNpmPackage,
   fetchFromGitHub,
   makeWrapper,
+  nodejs,
   python3,
   uv,
   versionCheckHook,
@@ -45,11 +46,17 @@ buildNpmPackage (finalAttrs: {
   # The launcher fetches the Python agent-server/automation backend via uvx at
   # runtime. Pin uv to the nixpkgs interpreter so it does not download a
   # python-build-standalone that needs an FHS loader. The manylinux wheels it
-  # installs dlopen libstdc++.
+  # installs dlopen libstdc++. The launcher starts its `static` and `ingress`
+  # services as a bare `node`, thus `node` must also be on `PATH`.
   postInstall = ''
     find $out/lib/node_modules -name '*.map' -delete
     wrapProgram $out/bin/agent-canvas \
-      --prefix PATH : ${lib.makeBinPath [ uv ]} \
+      --prefix PATH : ${
+        lib.makeBinPath [
+          nodejs
+          uv
+        ]
+      } \
       --set-default UV_PYTHON ${python3.interpreter} \
       ${lib.optionalString stdenv.hostPlatform.isLinux "--prefix LD_LIBRARY_PATH : ${
         lib.makeLibraryPath [ stdenv.cc.cc.lib ]
