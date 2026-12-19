@@ -74,7 +74,9 @@ python3.pkgs.buildPythonApplication (finalAttrs: {
 
   # websockets<17 pin; the sync client apm uses is unchanged in 17.
   # truststore>=0.10.5; nixpkgs has 0.10.4.
+  # tomlkit>=0.15.3; nixpkgs has 0.15.2.
   pythonRelaxDeps = [
+    "tomlkit"
     "truststore"
     "websockets"
   ];
