@@ -33,10 +33,10 @@ Signed-off-by: mulatta <67085791+mulatta@users.noreply.github.com>
  create mode 100644 apps/backend/internal/agent/hostutility/native_binary_test.go
 
 diff --git a/apps/backend/internal/agent/agents/copilot_acp.go b/apps/backend/internal/agent/agents/copilot_acp.go
-index 2f28f187..e79b148c 100644
+index c6c65e65..4eb6761f 100644
 --- a/apps/backend/internal/agent/agents/copilot_acp.go
 +++ b/apps/backend/internal/agent/agents/copilot_acp.go
-@@ -21,8 +21,8 @@ const copilotACPPackage = "@github/copilot"
+@@ -26,8 +26,8 @@ const (
  const CopilotACPAgentID = "copilot-acp"
  
  // copilotNativeBinary is the standalone CLI installed by the @github/copilot
@@ -47,7 +47,7 @@ index 2f28f187..e79b148c 100644
  const copilotNativeBinary = "copilot"
  
  var (
-@@ -94,6 +94,9 @@ func (a *CopilotACP) IsInstalled(ctx context.Context) (*DiscoveryResult, error)
+@@ -100,6 +100,9 @@ func (a *CopilotACP) IsInstalled(ctx context.Context) (*DiscoveryResult, error)
  func (a *CopilotACP) NativeBinaryName() string { return copilotNativeBinary }
  
  func (a *CopilotACP) BuildCommand(opts CommandOptions) Command {
@@ -232,10 +232,10 @@ index 00000000..2eb85545
 +	}
 +}
 diff --git a/apps/backend/internal/agent/agents/opencode_acp.go b/apps/backend/internal/agent/agents/opencode_acp.go
-index e1be812e..aab465f2 100644
+index c3284b0a..1546801b 100644
 --- a/apps/backend/internal/agent/agents/opencode_acp.go
 +++ b/apps/backend/internal/agent/agents/opencode_acp.go
-@@ -92,12 +92,39 @@ func (a *OpenCodeACP) ResolveSelectedRuntimeWithReader(
+@@ -100,12 +100,39 @@ func (a *OpenCodeACP) ResolveSelectedRuntimeWithReader(
  	if version == "" {
  		version = selection.AppliedDefaultVersion
  	}
@@ -418,7 +418,7 @@ index f55aa472..b98f9adb 100644
  }
  
 diff --git a/apps/backend/internal/agent/hostutility/manager.go b/apps/backend/internal/agent/hostutility/manager.go
-index be9ac02b..8ed16d59 100644
+index ebc81dee..30a3d0e6 100644
 --- a/apps/backend/internal/agent/hostutility/manager.go
 +++ b/apps/backend/internal/agent/hostutility/manager.go
 @@ -7,6 +7,7 @@ import (
@@ -437,7 +437,7 @@ index be9ac02b..8ed16d59 100644
  	"github.com/kandev/kandev/internal/auth/authn"
  	"github.com/kandev/kandev/internal/common/acpprovider"
  	"github.com/kandev/kandev/internal/common/logger"
-@@ -1379,7 +1381,7 @@ func (m *Manager) resolveInferenceCommand(
+@@ -1402,7 +1404,7 @@ func (m *Manager) resolveInferenceCommand(
  		return selection.Command, selection.Env, err
  	}
  	ag, ok := ia.(agents.Agent)
@@ -446,7 +446,7 @@ index be9ac02b..8ed16d59 100644
  		return command, nil, nil
  	}
  	openCode, isOpenCode := ag.(*agents.OpenCodeACP)
-@@ -1388,6 +1390,17 @@ func (m *Manager) resolveInferenceCommand(
+@@ -1411,6 +1413,17 @@ func (m *Manager) resolveInferenceCommand(
  		resolved, err := m.resolveOpenCodeInferenceCommand(ctx, openCode, reader)
  		return resolved, nil, err
  	}
@@ -514,7 +514,7 @@ index 00000000..47d2a25f
 +	}
 +}
 diff --git a/apps/backend/internal/agent/registry/provider.go b/apps/backend/internal/agent/registry/provider.go
-index ee363e02..3bbcf36e 100644
+index 8105e78e..e7dcdb7d 100644
 --- a/apps/backend/internal/agent/registry/provider.go
 +++ b/apps/backend/internal/agent/registry/provider.go
 @@ -3,6 +3,7 @@ package registry
@@ -525,7 +525,7 @@ index ee363e02..3bbcf36e 100644
  	"path/filepath"
  	"runtime"
  	"strings"
-@@ -187,12 +188,22 @@ func (r *Registry) resolveProviderCommand(
+@@ -188,12 +189,22 @@ func (r *Registry) resolveProviderCommand(
  	if !ok || !ag.Enabled() {
  		return nil, nil, false
  	}
@@ -552,7 +552,7 @@ index ee363e02..3bbcf36e 100644
  	}
  	if openCode, isOpenCode := ag.(*agents.OpenCodeACP); isOpenCode {
 diff --git a/apps/backend/internal/agent/runtime/lifecycle/acp_preview.go b/apps/backend/internal/agent/runtime/lifecycle/acp_preview.go
-index 41839166..263e4cce 100644
+index d9f619e5..45f430a6 100644
 --- a/apps/backend/internal/agent/runtime/lifecycle/acp_preview.go
 +++ b/apps/backend/internal/agent/runtime/lifecycle/acp_preview.go
 @@ -51,7 +51,7 @@ func (m *Manager) buildPromotedAgentCommand(
@@ -565,10 +565,10 @@ index 41839166..263e4cce 100644
  		return agentCommands{}, false, err
  	}
 diff --git a/apps/backend/internal/agent/runtime/lifecycle/manager_launch.go b/apps/backend/internal/agent/runtime/lifecycle/manager_launch.go
-index 12bb3f42..62d07630 100644
+index ba5045e4..047f4584 100644
 --- a/apps/backend/internal/agent/runtime/lifecycle/manager_launch.go
 +++ b/apps/backend/internal/agent/runtime/lifecycle/manager_launch.go
-@@ -733,13 +733,26 @@ func (m *Manager) buildAgentCommandWithContext(
+@@ -787,13 +787,26 @@ func (m *Manager) buildAgentCommandWithContext(
  	runtime agentruntime.Runtime,
  	preferNative bool,
  ) (agentCommands, error) {
@@ -597,7 +597,7 @@ index 12bb3f42..62d07630 100644
  	ctx context.Context,
  	req *LaunchRequest,
 diff --git a/apps/backend/internal/agent/runtime/lifecycle/manager_launch_test.go b/apps/backend/internal/agent/runtime/lifecycle/manager_launch_test.go
-index 7f53195e..1ea9e831 100644
+index 15fa7ca6..dea7d104 100644
 --- a/apps/backend/internal/agent/runtime/lifecycle/manager_launch_test.go
 +++ b/apps/backend/internal/agent/runtime/lifecycle/manager_launch_test.go
 @@ -158,6 +158,9 @@ func TestBuildAgentCommand_UsesManagedNPMRuntimes(t *testing.T) {
@@ -655,7 +655,7 @@ index 7f53195e..1ea9e831 100644
  			cmds, err := mgr.buildAgentCommandWithContext(context.Background(), &LaunchRequest{}, nil, tt.agent, agentruntime.RuntimeStandalone, true)
  			require.NoError(t, err)
 diff --git a/apps/backend/internal/agent/runtime/lifecycle/utility.go b/apps/backend/internal/agent/runtime/lifecycle/utility.go
-index 87d33b0a..3878d8ca 100644
+index e25384a9..5bfafef0 100644
 --- a/apps/backend/internal/agent/runtime/lifecycle/utility.go
 +++ b/apps/backend/internal/agent/runtime/lifecycle/utility.go
 @@ -20,15 +20,22 @@ func (m *Manager) resolveSessionInferenceCommand(ctx context.Context, ia agents.
@@ -751,7 +751,7 @@ index 067e7255..604aca1a 100644
 +	}
 +}
 diff --git a/apps/backend/internal/agent/settings/controller/agent_config.go b/apps/backend/internal/agent/settings/controller/agent_config.go
-index 318faf95..df78ef9b 100644
+index 540623f3..75997e87 100644
 --- a/apps/backend/internal/agent/settings/controller/agent_config.go
 +++ b/apps/backend/internal/agent/settings/controller/agent_config.go
 @@ -255,9 +255,10 @@ func (c *Controller) PreviewAgentCommand(ctx context.Context, agentName string,
@@ -776,10 +776,10 @@ index 318faf95..df78ef9b 100644
  		})
  		if localRuntime, ok := agentConfig.(agents.LocalRuntimeAgent); ok {
 diff --git a/apps/backend/internal/agent/settings/controller/controller_test.go b/apps/backend/internal/agent/settings/controller/controller_test.go
-index 6177dc50..eaff82ab 100644
+index 0c0d89b6..6a32b2f3 100644
 --- a/apps/backend/internal/agent/settings/controller/controller_test.go
 +++ b/apps/backend/internal/agent/settings/controller/controller_test.go
-@@ -661,15 +661,14 @@ func TestDetectAgents_E2EMockPropagatesSupportsMCP(t *testing.T) {
+@@ -687,15 +687,14 @@ func TestDetectAgents_E2EMockPropagatesSupportsMCP(t *testing.T) {
  	}
  }
  
@@ -799,7 +799,7 @@ index 6177dc50..eaff82ab 100644
  	dir := t.TempDir()
  	if err := os.WriteFile(filepath.Join(dir, "copilot"), []byte("#!/bin/sh\n"), 0o755); err != nil {
  		t.Fatalf("write fake copilot: %v", err)
-@@ -679,8 +678,7 @@ func TestController_PreviewAgentCommand_CopilotKeepsManagedPackage(t *testing.T)
+@@ -705,8 +704,7 @@ func TestController_PreviewAgentCommand_CopilotKeepsManagedPackage(t *testing.T)
  	if err != nil {
  		t.Fatalf("PreviewAgentCommand() error = %v", err)
  	}
@@ -810,10 +810,10 @@ index 6177dc50..eaff82ab 100644
  		t.Errorf("preview with copilot on PATH = %v, want %v", got, want)
  	}
 diff --git a/apps/backend/internal/agentctl/server/utility/acp_executor.go b/apps/backend/internal/agentctl/server/utility/acp_executor.go
-index be64229c..f3c5385a 100644
+index f6746370..fd6c6e29 100644
 --- a/apps/backend/internal/agentctl/server/utility/acp_executor.go
 +++ b/apps/backend/internal/agentctl/server/utility/acp_executor.go
-@@ -1643,11 +1643,15 @@ var allowedProbeCommands = map[string]string{
+@@ -1649,13 +1649,17 @@ var allowedProbeCommands = map[string]string{
  	"agy_acp_server.par": "agy_acp_server.par",
  	"agy_acp_server.exe": "agy_acp_server.exe",
  	"auggie":             "auggie",
@@ -821,6 +821,7 @@ index be64229c..f3c5385a 100644
  	"cursor-agent":       "cursor-agent",
  	"devin":              "devin",
 +	"droid":              "droid",
+ 	"freehand":           "freehand",
 +	"gemini":             "gemini",
  	"goose":              "goose",
  	"grok":               "grok",
@@ -829,7 +830,8 @@ index be64229c..f3c5385a 100644
  	"kimi":               "kimi",
  	"mcode":              "mcode",
  	"kiro-cli-chat":      "kiro-cli-chat",
-@@ -1656,6 +1660,7 @@ var allowedProbeCommands = map[string]string{
+ 	"mock-agent":         "mock-agent",
+@@ -1663,6 +1667,7 @@ var allowedProbeCommands = map[string]string{
  	"omp":                "omp",
  	openCodeCommand:      openCodeCommand,
  	"qodercli":           "qodercli",
