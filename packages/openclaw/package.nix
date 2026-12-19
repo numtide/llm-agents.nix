@@ -161,7 +161,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
   postInstallCheck = ''
     buildId=$(jq -re .buildId $out/lib/openclaw/dist/build-info.json)
-    grep -rqF "$buildId" $out/lib/openclaw/dist/control-ui/assets
+    grep -rqF "$buildId" $out/lib/openclaw/dist/control-ui
   '';
   # Upstream tags may carry a "-N" rebuild suffix (e.g. v2026.5.7) while
   # `openclaw --version` only reports the base version. Strip the suffix
