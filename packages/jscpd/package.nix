@@ -4,6 +4,7 @@
   fetchFromGitHub,
   installAgentSkills,
   pkg-config,
+  aws-lc,
   oniguruma,
   versionCheckHook,
   versionCheckHomeHook,
@@ -40,7 +41,10 @@ rustPlatform.buildRustPackage rec {
     pkg-config
   ];
 
-  buildInputs = [ oniguruma ];
+  buildInputs = [
+    aws-lc
+    oniguruma
+  ];
 
   env.RUSTONIG_SYSTEM_LIBONIG = "1";
 
