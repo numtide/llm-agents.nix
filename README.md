@@ -1878,6 +1878,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>antt</strong> - Proof assistant for dependent type theory, with a language server</summary>
+
+- **Source**: source
+- **License**: Apache-2.0
+- **Homepage**: https://github.com/anthropics/rattle/tree/main/antt
+- **Usage**: `nix run github:numtide/llm-agents.nix#antt -- --help`
+- **Nix**: [packages/antt/package.nix](packages/antt/package.nix)
+
+</details>
+<details>
 <summary><strong>apm</strong> - Agent Package Manager — dependency manager for AI agents</summary>
 
 - **Source**: source
@@ -2115,6 +2125,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 - **Homepage**: https://pdfvision.dev/
 - **Usage**: `nix run github:numtide/llm-agents.nix#pdfvision -- --help`
 - **Nix**: [packages/pdfvision/package.nix](packages/pdfvision/package.nix)
+
+</details>
+<details>
+<summary><strong>rattle</strong> - Rust-like language whose compiler proves contracts and memory safety</summary>
+
+- **Source**: source
+- **License**: Apache-2.0
+- **Homepage**: https://github.com/anthropics/rattle
+- **Usage**: `nix run github:numtide/llm-agents.nix#rattle -- --help`
+- **Nix**: [packages/rattle/package.nix](packages/rattle/package.nix)
 
 </details>
 <details>
