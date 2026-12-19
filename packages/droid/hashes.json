@@ -1,9 +1,9 @@
 {
-  "version": "1.37.0",
+  "version": "1.38.0",
   "droid": {
-    "aarch64-darwin": "sha256-PAbFASqIAddU0MjifuwvSkMieVwxbBpC8xf+H9aoQzA=",
-    "x86_64-linux": "sha256-/Bh/Tvnarx5aT1MJguEK+c52YkdabSelGbhVU674ZxY=",
-    "aarch64-linux": "sha256-R4c8/pKWUB2oYRJah64Pp6HMw4V0YqB/aFYr1hz6W3k="
+    "aarch64-darwin": "sha256-CUgfeRdoPWfOAhzudWrtck56VmMWPKymHIEL5kuGvlU=",
+    "aarch64-linux": "sha256-84rmrPh7sHkmUg9taCicm/90/E+Y/bgug+b1nZjU1A4=",
+    "x86_64-linux": "sha256-M2Z8YdmfvdZSRtHLb65dTP8gouH8J0oULc1KYM79Y6g="
   },
   "ripgrep": {
     "aarch64-darwin": "sha256-Jz6MZQpCvuwShJEOGCW2Gj5698DOH87BN/4dbMcd77c=",
