@@ -3,12 +3,14 @@
   stdenv,
   fetchFromGitHub,
   rustPlatform,
+  cmake,
   pkg-config,
   perl,
   python3,
   aws-lc,
   openssl,
   dbus,
+  zstd,
   versionCheckHook,
   versionCheckHomeHook,
   unpinCargoMsrvHook,
@@ -31,6 +33,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # rustc in nixpkgs.
   nativeBuildInputs = [
     unpinCargoMsrvHook
+    cmake
     pkg-config
     perl
     python3
@@ -39,8 +42,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
   buildInputs = [
     aws-lc
     openssl
+    zstd
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [ dbus ];
+
+  # cmake only installs wasmtime's C headers for tree-sitter.
+  dontUseCmakeConfigure = true;
 
   env = {
     # isahc's native-tls-static would otherwise build OpenSSL from source.
