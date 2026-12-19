@@ -4,6 +4,7 @@
   fetchFromGitHub,
   installAgentSkills,
   pkg-config,
+  aws-lc,
   oniguruma,
   versionCheckHook,
   versionCheckHomeHook,
@@ -11,13 +12,13 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "jscpd";
-  version = "5.4.3";
+  version = "5.4.4";
 
   src = fetchFromGitHub {
     owner = "kucherenko";
     repo = "jscpd";
     tag = "v${version}";
-    hash = "sha256-ltvWxSJvnnCeRYozMPujFRQy2ADCiGbayzaHiacTEbw=";
+    hash = "sha256-YPrgBatHZ1DZMl3NKKdhAHOEe3rIkQJGVtoYk1kIasU=";
   };
 
   sourceRoot = "${src.name}/rust";
@@ -28,7 +29,7 @@ rustPlatform.buildRustPackage rec {
     patch -p1 -d "$cargoDepsCopy/source-registry-0/candle-core-0.11.1" < ${./candle-core-llvm21.patch}
   '';
 
-  cargoHash = "sha256-O7xyseezwHN/g+/q23frE3z9HAUXmnjB4e60USBYWLc=";
+  cargoHash = "sha256-JAB+WnuiYDyj9ZJwmZQHWNSqvV+FDEqJ+SgMbfzmNE8=";
 
   cargoBuildFlags = [
     "-p"
@@ -40,7 +41,10 @@ rustPlatform.buildRustPackage rec {
     pkg-config
   ];
 
-  buildInputs = [ oniguruma ];
+  buildInputs = [
+    aws-lc
+    oniguruma
+  ];
 
   env.RUSTONIG_SYSTEM_LIBONIG = "1";
 
