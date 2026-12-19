@@ -38,14 +38,14 @@ let
 in
 python3.pkgs.buildPythonApplication (finalAttrs: {
   pname = "apm";
-  version = "0.42.0";
+  version = "1.0.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "microsoft";
     repo = "apm";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-0Vuh0zGOZG+MwZLhAaGFtkoNUMfTA5s2Xhgxv+NwFMk=";
+    hash = "sha256-C0sIaykBkCGq0vOxrLmvyXYQr+WkWbUtSxzlqji5rAU=";
   };
 
   build-system = with python3.pkgs; [
@@ -74,7 +74,9 @@ python3.pkgs.buildPythonApplication (finalAttrs: {
 
   # websockets<17 pin; the sync client apm uses is unchanged in 17.
   # truststore>=0.10.5; nixpkgs has 0.10.4.
+  # tomlkit>=0.15.3; nixpkgs has 0.15.2.
   pythonRelaxDeps = [
+    "tomlkit"
     "truststore"
     "websockets"
   ];
