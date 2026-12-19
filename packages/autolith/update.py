@@ -1,33 +1,49 @@
-"""Update autolith and the crane revision its upstream flake pins."""
+"""Update autolith and re-vendor the Nix code its package.nix imports."""
 
 import json
+import shutil
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "scripts"))
 
 from updater import (
+    HashesJsonStore,
     fetch_github_latest_release,
-    fetch_json,
-    fetch_text,
     should_update,
+    update_dependency_hash,
 )
-from updater.nix import nix_command
+from updater.nix import nix_command, run_command
 
-HASHES = Path(__file__).parent / "hashes.json"
+PACKAGE_DIR = Path(__file__).parent
+HASHES = PACKAGE_DIR / "hashes.json"
+UPSTREAM = PACKAGE_DIR / "upstream"
 OWNER = "lambda-symbolics"
 REPO = "autolith"
 
+# nix/package.nix reads these at evaluation time.
+METADATA = ["VERSION", "sbcl-minimum.version", "qlfile.lock", "native/fff/commit"]
 
-def nar_hash(flake_ref: str) -> str:
-    """Return the narHash builtins.fetchTree expects for a flake reference."""
-    result = nix_command(["flake", "prefetch", "--json", flake_ref])
-    return str(json.loads(result.stdout)["hash"])
+
+def vendor(source: Path) -> None:
+    """Replace ./upstream with upstream's nix/ and the metadata it reads."""
+    shutil.rmtree(UPSTREAM, ignore_errors=True)
+    shutil.copytree(source / "nix", UPSTREAM / "nix")
+    for name in METADATA:
+        target = UPSTREAM / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / name, target)
+    # The store copy is read-only.
+    for path in UPSTREAM.rglob("*"):
+        path.chmod(0o755 if path.is_dir() else 0o644)
+    # Keep the vendored files in treefmt's style, or the treefmt check fails.
+    run_command(["nix", "fmt", "--", str(UPSTREAM)], cwd=PACKAGE_DIR.parent.parent)
 
 
 def main() -> None:
     """Update to the latest tagged release."""
-    data = json.loads(HASHES.read_text())
+    store = HashesJsonStore(HASHES)
+    data = store.read()
     current = data["version"]
     latest = fetch_github_latest_release(OWNER, REPO)
     print(f"Current: {current}, Latest: {latest}")
@@ -35,29 +51,15 @@ def main() -> None:
         print("Already up to date")
         return
 
-    commit = fetch_json(
-        f"https://api.github.com/repos/{OWNER}/{REPO}/commits/v{latest}"
+    prefetch = nix_command(
+        ["flake", "prefetch", "--json", f"github:{OWNER}/{REPO}/v{latest}"]
     )
-    if not isinstance(commit, dict):
-        msg = "unexpected GitHub API response"
-        raise TypeError(msg)
-    rev = commit["sha"]
-    lock = fetch_text(
-        f"https://raw.githubusercontent.com/{OWNER}/{REPO}/{rev}/flake.lock"
-    )
-    crane = json.loads(lock)["nodes"]["crane"]["locked"]
-
-    HASHES.write_text(
-        json.dumps(
-            {
-                "version": latest,
-                "rev": rev,
-                "narHash": nar_hash(f"github:{OWNER}/{REPO}/{rev}"),
-                "crane": {"rev": crane["rev"], "narHash": crane["narHash"]},
-            },
-            indent=2,
-        )
-        + "\n"
+    source = json.loads(prefetch.stdout)
+    vendor(Path(source["storePath"]))
+    data |= {"version": latest, "hash": source["hash"]}
+    store.write(data)
+    update_dependency_hash(
+        ".#autolith.defingerprinterNative", "defingerprinterCargoHash", HASHES, data
     )
     print(f"Updated to {latest}")
 
