@@ -103,6 +103,9 @@ let
       mistralai-otel-observability = callPackage ./mistralai-otel-observability.nix {
         python3 = python;
       };
+      mistralai-vibe-harness = callPackage ./mistralai-vibe-harness.nix {
+        python3 = python;
+      };
       opentelemetry-exporter-http-transport = callPackage ./opentelemetry-exporter-http-transport.nix {
         python3 = python;
       };
@@ -166,6 +169,7 @@ python.pkgs.buildPythonApplication {
     miniaudio
     mistralai
     mistralai-otel-observability
+    mistralai-vibe-harness
     opentelemetry-api
     opentelemetry-exporter-http-transport
     opentelemetry-exporter-otlp-common
@@ -186,6 +190,8 @@ python.pkgs.buildPythonApplication {
     setproctitle
     sounddevice
     socksio
+    structlog
+    tenacity
     textual
     textual-speedups
     tomlkit
@@ -203,16 +209,6 @@ python.pkgs.buildPythonApplication {
   # are newer but compatible.
   pythonRelaxDeps = true;
 
-  # Declared but never imported: the wheel vendors its own harness under
-  # `mistralai_vibe_local_harness` and imports nothing from the external
-  # (proprietary, binary) `mistralai-vibe-harness` wheel, `structlog` or
-  # `tenacity`. Re-check when bumping.
-  pythonRemoveDeps = [
-    "mistralai-vibe-harness"
-    "structlog"
-    "tenacity"
-  ];
-
   # `import vibe` alone is lazy and misses dependency drift: mistralai 2.1.3
   # lacked mistralai.extra.observability.telemetry yet built fine and crashed
   # at runtime (issue #6462). Import submodules that pull in the vendored deps
@@ -223,6 +219,7 @@ python.pkgs.buildPythonApplication {
     "vibe.acp.agent"
     "vibe.app_server.stdio"
     "vibe.app_server.local"
+    "vibe.app_server._agents_md_hooks"
     "mistralai_vibe_local_harness.vibe.adapters.mistral"
     "vibe.cli.transcribe.mistral_transcribe_client"
   ];
