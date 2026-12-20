@@ -1,5 +1,5 @@
 diff --git a/bun.lock b/bun.lock
-index 1909777..b67b692 100644
+index 1909777..eac26c8 100644
 --- a/bun.lock
 +++ b/bun.lock
 @@ -27,11 +27,11 @@
@@ -7,12 +7,12 @@ index 1909777..b67b692 100644
      "apps/cline-plugin": {
        "name": "@plannotator/cline",
 -      "version": "0.29.37",
-+      "version": "0.29.47",
++      "version": "0.29.48",
      },
      "apps/dsh-plugin": {
        "name": "@plannotator/dsh",
 -      "version": "0.29.37",
-+      "version": "0.29.47",
++      "version": "0.29.48",
      },
      "apps/feedback-service": {
        "name": "@plannotator/feedback-service",
@@ -21,12 +21,12 @@ index 1909777..b67b692 100644
      "apps/openclaw-plugin": {
        "name": "@plannotator/openclaw",
 -      "version": "0.29.37",
-+      "version": "0.29.47",
++      "version": "0.29.48",
      },
      "apps/opencode-plugin": {
        "name": "@plannotator/opencode",
 -      "version": "0.29.37",
-+      "version": "0.29.47",
++      "version": "0.29.48",
        "devDependencies": {
          "@opencode-ai/plugin": "1.19.3",
          "@opencode/plugin": "2.0.32",
@@ -35,7 +35,7 @@ index 1909777..b67b692 100644
      "apps/pi-extension": {
        "name": "@plannotator/pi-extension",
 -      "version": "0.29.37",
-+      "version": "0.29.47",
++      "version": "0.29.48",
        "dependencies": {
          "@agentclientprotocol/sdk": "1.9.0",
          "@joplin/turndown-plugin-gfm": "^1.0.68",
@@ -44,7 +44,7 @@ index 1909777..b67b692 100644
      "packages/server": {
        "name": "@plannotator/server",
 -      "version": "0.29.37",
-+      "version": "0.29.47",
++      "version": "0.29.48",
        "dependencies": {
          "@agentclientprotocol/sdk": "1.9.0",
          "@modelcontextprotocol/server": "2.3.1",
