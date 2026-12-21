@@ -37,7 +37,7 @@ let
     urlTemplate = "https://opencode.ai/files/bin/{version}/opencode-desktop-{platform}";
   };
 
-  desktopItem = makeDesktopItem {
+  desktopEntry = {
     name = "opencode2-desktop";
     desktopName = "OpenCode 2";
     comment = "Open source AI coding agent";
@@ -69,7 +69,18 @@ stdenvNoCC.mkDerivation {
       makeWrapper
     ];
 
-  desktopItems = lib.optional isLinux desktopItem;
+  desktopItems = lib.optionals isLinux [
+    (makeDesktopItem desktopEntry)
+    # Wayland compositors look up the window icon by app ID.
+    (makeDesktopItem (
+      desktopEntry
+      // {
+        name = desktopEntry.startupWMClass;
+        noDisplay = true;
+        mimeTypes = [ ];
+      }
+    ))
+  ];
 
   sourceRoot = lib.optionalString (!isLinux) ".";
 
@@ -180,5 +191,7 @@ stdenvNoCC.mkDerivation {
     maintainers = with flake.lib.maintainers; [ iainlane ];
     mainProgram = "opencode2-desktop";
     platforms = source.platforms;
+    # Let opencode-desktop own the shared app-ID entry when both are installed.
+    priority = lib.meta.defaultPriority + 1;
   };
 }
