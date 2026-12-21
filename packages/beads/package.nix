@@ -12,13 +12,13 @@
 
 buildGoModule.override { go = go-bin; } rec {
   pname = "beads";
-  version = "1.4.1";
+  version = "1.4.2";
 
   src = fetchFromGitHub {
     owner = "gastownhall";
     repo = "beads";
     tag = "v${version}";
-    hash = "sha256-03xZtK1hrafBLdzSAmgfc7Kn0L2NdYtljNn/kqdN9b4=";
+    hash = "sha256-fWNbwm9yVvrroCy4KrhOcdc2YLdLiAzqFkrvkNhpSI4=";
   };
 
   vendorHash = "sha256-32x9AJP24oy8AFxvdm+ytskKIj2jFCdMr3ZizrLW4YQ=";
