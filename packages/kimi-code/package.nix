@@ -19,13 +19,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "kimi-code";
-  version = "2.10.1";
+  version = "2.10.2";
 
   src = fetchFromGitHub {
     owner = "MoonshotAI";
     repo = "kimi-code";
     tag = "@moonshot-ai/kimi-code@${finalAttrs.version}";
-    hash = "sha256-LO56ldYsV8Y2+JApVUf6Q/BmZZZwkS4g3IPQlIc7eek=";
+    hash = "sha256-9s6dEpLqZCeDwftnTEhFJk6iYM+1OYoUdk3QHCnsKq0=";
   };
 
   pnpmDeps = fetchPnpmDeps {
