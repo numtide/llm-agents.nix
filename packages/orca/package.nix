@@ -119,9 +119,9 @@ let
     exec = "orca-ide %U";
     icon = "orca-ide";
     categories = [ "Development" ];
-    # Electron reports WM_CLASS=orca even though the executable is orca-ide,
-    # so docks only group the window with this exact value.
-    startupWMClass = "orca";
+    # Orca reports WM_CLASS=orca-ide since stablyai/orca#64034 (1.4.307);
+    # StartupWMClass must match it or Wayland docks cannot group the window.
+    startupWMClass = "orca-ide";
     mimeTypes = [
       "text/markdown"
       "text/csv"
