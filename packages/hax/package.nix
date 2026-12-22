@@ -13,13 +13,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "hax";
-  version = "0.7.0";
+  version = "0.8.0";
 
   src = fetchFromGitHub {
     owner = "OleksandrChekhovskyi";
     repo = "hax";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-ZDGRSKZtWcQwbSB5FWpmSvBPHuoc53RHm2JBxSDb11c=";
+    hash = "sha256-6QmEMDyFFfiQrNK9ApPApCeeMsC2Qk4rxvYB6rokM2U=";
   };
 
   nativeBuildInputs = [
