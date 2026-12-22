@@ -3,16 +3,16 @@
   "versions": {
     "x86_64-linux": "19.39161.7",
     "aarch64-linux": "19.39161.7",
-    "aarch64-darwin": "19.39161.7"
+    "aarch64-darwin": "19.56994.0"
   },
   "urls": {
     "x86_64-linux": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.7_amd64.deb",
     "aarch64-linux": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.7_arm64.deb",
-    "aarch64-darwin": "https://downloads.claude.ai/releases/darwin/universal/19.39161.7/Claude-8886f361d995f1da5d3c7526d77094a0002371a4.zip"
+    "aarch64-darwin": "https://downloads.claude.ai/releases/darwin/universal/19.56994.0/Claude-517b5691ab632dfd043d429ab4190eb8a9123060.zip"
   },
   "hashes": {
     "x86_64-linux": "sha256-4W42fbkU4pdvYxxobY+usFcvwfeDgtEPM1Jog3MMbbo=",
     "aarch64-linux": "sha256-a8hj212gZk/rOBHifQSpr+auYX0+11FrCS13O8fUSsc=",
-    "aarch64-darwin": "sha256-UmW4uHty7li0QS6tP7bc1DiyfeznHwyyudcc5f5Khm8="
+    "aarch64-darwin": "sha256-Ggiw/vceMQZaf9vpbhP1gADFXkbiaeu4Hmpeg3gNYxw="
   }
 }
