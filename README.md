@@ -816,6 +816,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>learnharness</strong> - AI tutor with adaptive lessons, practice, and a persistent knowledge graph</summary>
+
+- **Source**: binary
+- **License**: AGPL-3.0-only
+- **Homepage**: https://learnharness.ai
+- **Usage**: `nix run github:numtide/llm-agents.nix#learnharness -- --help`
+- **Nix**: [packages/learnharness/package.nix](packages/learnharness/package.nix)
+
+</details>
+<details>
 <summary><strong>localgpt</strong> - Local AI assistant with persistent markdown memory, autonomous tasks, and semantic search</summary>
 
 - **Source**: source

@@ -49,6 +49,11 @@ inputs."nixpkgs".lib.extend (
         githubId = 3385877;
         name = "Andrés Zambrano";
       };
+      atimofeev = {
+        github = "atimofeev";
+        githubId = 39891735;
+        name = "Artem Timofeev";
+      };
       Bad3r = {
         github = "Bad3r";
         githubId = 25513724;
