@@ -21,7 +21,7 @@ let
       aarch64-linux = "linux-arm64";
       aarch64-darwin = "darwin-arm64";
     };
-    urlTemplate = "https://github.com/opensec-git/Pi-Bolt/releases/download/bolt-v{version}/pi-bolt-{platform}.tar.xz";
+    urlTemplate = "https://github.com/opensec-git/Pi-Bolt/releases/download/pi-bolt-v{version}/pi-bolt-{platform}.tar.xz";
   };
   inherit (source) version;
 in
