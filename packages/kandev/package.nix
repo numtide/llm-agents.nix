@@ -55,13 +55,13 @@
 
 let
   pname = "kandev";
-  version = "0.109.0";
+  version = "0.110.0";
 
   src = fetchFromGitHub {
     owner = "kdlbs";
     repo = "kandev";
     tag = "v${version}";
-    hash = "sha256-khe/ZJgeSMN8sHERVp8aB1DoIErYdJSxJc+jfdoYJlM=";
+    hash = "sha256-KGXncdFbCHXT9/rFaYRetPvlvmdhNme9Ubm3wp+jwVk=";
   };
 
   runtimeTools = [
@@ -182,7 +182,7 @@ buildGoModule (_finalAttrs: {
   inherit pname version src;
 
   modRoot = "apps/backend";
-  vendorHash = "sha256-GERKW+Z60zR7W2oBdOB1jCoJmAfta9rtgPQgfIguwKg=";
+  vendorHash = "sha256-oaCTGE6JngRxpO22v5oF0alWLZoiAIqau+5GQ8VIGzY=";
   # Keep the vendor FOD independent of our source patch so nix-update can
   # compute vendorHash even when the patch needs a rebase.
   overrideModAttrs = _: _: {

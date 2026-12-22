@@ -32,18 +32,18 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "kandev-desktop";
-  version = "0.109.0";
+  version = "0.110.0";
 
   src = fetchFromGitHub {
     owner = "kdlbs";
     repo = "kandev";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-khe/ZJgeSMN8sHERVp8aB1DoIErYdJSxJc+jfdoYJlM=";
+    hash = "sha256-KGXncdFbCHXT9/rFaYRetPvlvmdhNme9Ubm3wp+jwVk=";
   };
 
   cargoRoot = "apps/desktop/src-tauri";
   buildAndTestSubdir = finalAttrs.cargoRoot;
-  cargoHash = "sha256-4YsZtxqix8z+sq3CEjRARsA1/qEa+kYffkmTpZXRGQI=";
+  cargoHash = "sha256-IB3hWFs36L++u2Wg/X7FWats1WnTI/xD5GZNFFy46/8=";
 
   pnpmRoot = "apps";
   pnpmDeps = fetchPnpmDeps {
