@@ -4,6 +4,7 @@
   buildNpmPackage,
   fetchurl,
   runCommand,
+  bun,
   nodejs,
   fd,
   ripgrep,
@@ -45,8 +46,14 @@ buildNpmPackage {
   dontNpmBuild = true;
   makeCacheWritable = true;
 
+  # Launch omo.js on bun directly. Its own re-exec probes ~/.bun/bin before
+  # PATH and stays on node (with a "Running on Node.js" notice) when that bun
+  # is older than 1.4.0; the engine is spawned with process.execPath, so it
+  # inherits bun from here.
   postInstall = ''
-    wrapProgram "$out/bin/omo" \
+    rm "$out/bin/omo"
+    makeWrapper ${lib.getExe bun} "$out/bin/omo" \
+      --add-flags "$out/lib/node_modules/omo-ai/bin/omo.js" \
       --prefix PATH : ${
         lib.makeBinPath [
           nodejs
@@ -85,7 +92,7 @@ buildNpmPackage {
     license = lib.licenses.mit;
     sourceProvenance = with lib.sourceTypes; [ binaryBytecode ];
     maintainers = with flake.lib.maintainers; [ ankarhem ];
-    inherit (nodejs.meta) platforms;
+    inherit (bun.meta) platforms;
     mainProgram = "omo";
   };
 }
