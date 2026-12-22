@@ -1,17 +1,17 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.3",
   "platforms": {
     "aarch64-darwin": {
-      "url": "https://qoder-ide.oss-accelerate.aliyuncs.com/qodercli/releases/1.2.2/qodercli-darwin-arm64.tar.gz",
-      "hash": "sha256-jp+AmNY+NKPFKokBySi54tXhq+i2qlqGm9qigoz5+ls="
+      "url": "https://qoder-ide.oss-accelerate.aliyuncs.com/qodercli/releases/1.2.3/qodercli-darwin-arm64.tar.gz",
+      "hash": "sha256-DX9AZz1Fq7y/TxwJFzeVl1pwEIcErFFcKuG/SnJL81A="
     },
     "aarch64-linux": {
-      "url": "https://qoder-ide.oss-accelerate.aliyuncs.com/qodercli/releases/1.2.2/qodercli-linux-arm64.tar.gz",
-      "hash": "sha256-Qq8v6MU3Q1ls1Qa0Jh9fGnbuKooK4J9xlMnoTMXBn5o="
+      "url": "https://qoder-ide.oss-accelerate.aliyuncs.com/qodercli/releases/1.2.3/qodercli-linux-arm64.tar.gz",
+      "hash": "sha256-UC9MnlWlVah78zWvTXFOMJWSH6A2VW6esPo2s99R4RQ="
     },
     "x86_64-linux": {
-      "url": "https://qoder-ide.oss-accelerate.aliyuncs.com/qodercli/releases/1.2.2/qodercli-linux-x64.tar.gz",
-      "hash": "sha256-aFrio+RiR/QHL4HdL5F4IJlLGG+nWf7Ll4FXYkiCQA0="
+      "url": "https://qoder-ide.oss-accelerate.aliyuncs.com/qodercli/releases/1.2.3/qodercli-linux-x64.tar.gz",
+      "hash": "sha256-0VXRbxJKhrcsqUYNtDqZDVpppd57IrefVzxQx5hxT/A="
     }
   }
 }
