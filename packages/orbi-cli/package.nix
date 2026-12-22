@@ -11,13 +11,13 @@
 
 python3.pkgs.buildPythonApplication rec {
   pname = "orbi-cli";
-  version = "0.7.93";
+  version = "0.7.94";
   pyproject = true;
 
   src = fetchPypi {
     pname = "orbi_cli";
     inherit version;
-    hash = "sha256-E+8oZjgwC/t3sNWt0y3F8vVcs/dZUIhekn20hTIJcis=";
+    hash = "sha256-Act6ZQXJbKQ3QpHmY7IHjyqL4JjO/te9Xn0T2JIW7Ww=";
   };
 
   build-system = [ python3.pkgs.setuptools ];
