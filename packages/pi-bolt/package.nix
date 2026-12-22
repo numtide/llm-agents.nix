@@ -82,7 +82,7 @@ stdenv.mkDerivation {
   meta = with lib; {
     description = "Pi, the coding agent, compiled ahead of time to one native executable";
     homepage = "https://github.com/opensec-git/Pi-Bolt";
-    changelog = "https://github.com/opensec-git/Pi-Bolt/releases/tag/bolt-v${version}";
+    changelog = "https://github.com/opensec-git/Pi-Bolt/releases/tag/pi-bolt-v${version}";
     license = licenses.mit;
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
     maintainers = with flake.lib.maintainers; [ dachxy ];
