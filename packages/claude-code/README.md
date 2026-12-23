@@ -27,7 +27,6 @@ The wrapper always sets these regardless of the `disableTelemetry` option:
 |---|---|
 | `DISABLE_AUTOUPDATER=1` | Nix handles updates, auto-updater is unnecessary |
 | `DISABLE_INSTALLATION_CHECKS=1` | Suppresses installation method warnings |
-| `DISABLE_NON_ESSENTIAL_MODEL_CALLS=1` | Suppresses chatty flavor text from the model (overridable via env) |
 
 ## Links
 
