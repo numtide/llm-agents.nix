@@ -74,6 +74,10 @@ let
         ++ extraPythonPackages ps
       );
       imports = lib.concatMap (name: importChecks.${name} or [ ]) extras;
+      installStamp = unwrapped.mkInstallStamp [
+        "${env}/${python.sitePackages}"
+        sitePackages
+      ];
       # Like .hermes-wrapped, but argv[0] names this wrapper so relaunches keep the environment.
       entryScript = name: module: ''
         cat > $out/libexec/hermes-agent/${name} <<EOF
@@ -87,6 +91,7 @@ let
         EOF
         chmod +x $out/libexec/hermes-agent/${name}
         makeWrapper $out/libexec/hermes-agent/${name} $out/bin/${name} \
+          --set HERMES_INSTALL_ROOT "$out/libexec/hermes-agent/install-root" \
           ${lib.escapeShellArgs (
             unwrapped.wrapperArgs {
               out = unwrapped;
@@ -106,6 +111,7 @@ let
             extras
             defaultExtras
             unwrapped
+            installStamp
             ;
           inherit (unwrapped) src;
           pythonEnv = env;
@@ -122,7 +128,14 @@ let
         inherit (unwrapped) meta;
       }
       ''
-        mkdir -p $out/bin $out/libexec/hermes-agent
+        mkdir -p $out/bin $out/libexec/hermes-agent/install-root
+        for item in ${sitePackages}/*; do
+          name=$(basename "$item")
+          if [ "$name" != "install-stamp.json" ]; then
+            ln -s "$item" "$out/libexec/hermes-agent/install-root/$name"
+          fi
+        done
+        ln -s ${installStamp} "$out/libexec/hermes-agent/install-root/install-stamp.json"
         ${lib.concatStrings (lib.mapAttrsToList entryScript entryPoints)}
         ln -s ${unwrapped}/share $out/share
 
@@ -139,6 +152,40 @@ let
           PYTHONPATH=${sitePackages} ${env}/bin/python3 -c ${lib.escapeShellArg "import ${lib.concatStringsSep ", " imports}"}
         ''}
         HOME=$TMPDIR $out/bin/hermes --version | grep -F ${version}
+        grep -q HERMES_INSTALL_ROOT $out/bin/hermes
+        HOME=$TMPDIR \
+          HERMES_INSTALL_ROOT="$out/libexec/hermes-agent/install-root" \
+          PYTHONPATH=${sitePackages} \
+          ${env}/bin/python3 - "${env}/${python.sitePackages}" "${sitePackages}" ${lib.boolToString (builtins.elem "anthropic" extras)} <<'EOF'
+        import pathlib
+        import subprocess
+        import sys
+        import tempfile
+        from hermes_cli._launchers import runtime_command
+        from pm.nix_admission import NixPackage, nix_package
+        from pm.paths import install_root
+
+        env_site, unwrapped_site, has_anthropic = sys.argv[1:]
+        expected = NixPackage((env_site, unwrapped_site))
+        actual = nix_package()
+        assert actual == expected, f"unexpected nix_package(): {actual!r} != {expected!r}"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            ok = root / "ok"
+            ok.mkdir()
+            (ok / "plugin.yaml").write_text("name: ok\npython_dependencies:\n  - httpx\n", encoding="utf-8")
+            bad = root / "bad"
+            bad.mkdir()
+            (bad / "plugin.yaml").write_text("name: bad\npython_dependencies:\n  - nonexistent-pkg-for-nix-check\n", encoding="utf-8")
+            assert actual.missing((), [ok]) == []
+            assert actual.missing((), [bad]) == ["nonexistent-pkg-for-nix-check (plugin 'bad')"]
+            if has_anthropic == "true":
+                anth = root / "anth"
+                anth.mkdir()
+                (anth / "plugin.yaml").write_text("name: anth\npython_dependencies:\n  - anthropic\n", encoding="utf-8")
+                assert actual.missing((), [anth]) == []
+        subprocess.run(runtime_command(install_root(), code="import hermes_bootstrap"), check=True)
+        EOF
       ''
   );
 in

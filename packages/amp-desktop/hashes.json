@@ -1,7 +1,7 @@
 {
-  "version": "0.1.29955361",
+  "version": "0.1.29965081",
   "hashes": {
-    "aarch64-linux": "sha256-bEgLeXYl6qM/bJKaOBLiXVUvZKEGeLaxHvRJwMSJvqI=",
-    "x86_64-linux": "sha256-w5qlk1TV2cyZ5I3DeL9/4fUlxJ7GPTOfcEdqnWnbrnM="
+    "aarch64-linux": "sha256-uM8nnP+mM2SXN3VDBJI4cYN01zWn6HPu12wQ3nqLE0s=",
+    "x86_64-linux": "sha256-xp1PF+OLCkPWXm3S2U1oAPSuXdR6BdGIe9+LrY/bBGk="
   }
 }

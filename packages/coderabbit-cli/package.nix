@@ -5,7 +5,8 @@
   stdenv,
   platformSource,
   unzip,
-  wrapBuddy,
+  makeWrapper,
+  formatelf,
   libsecret,
   versionCheckHook,
   versionCheckHomeHook,
@@ -29,9 +30,15 @@ stdenv.mkDerivation {
   pname = "coderabbit-cli";
   inherit (source) version src;
 
-  nativeBuildInputs = [ unzip ] ++ lib.optionals stdenv.hostPlatform.isLinux [ wrapBuddy ];
+  nativeBuildInputs = [
+    unzip
+    makeWrapper
+  ]
+  # The CLI runs a copy of itself from ~/.coderabbit, which only works when
+  # the executable itself is patched.
+  ++ lib.optionals stdenv.hostPlatform.isLinux [ formatelf ];
 
-  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ libsecret ];
+  runtimeDependencies = lib.optionals stdenv.hostPlatform.isLinux [ libsecret ];
 
   unpackPhase = ''
     unzip $src
@@ -43,9 +50,14 @@ stdenv.mkDerivation {
     runHook preInstall
 
     install -Dm755 coderabbit $out/bin/coderabbit
-    ln -s $out/bin/coderabbit $out/bin/cr
+    ln -s coderabbit $out/bin/cr
 
     runHook postInstall
+  '';
+
+  # Keep it from running application bundles it downloads on its own.
+  postFixup = ''
+    wrapProgram $out/bin/coderabbit --set CODERABBIT_CLI_UPDATE_MANAGED true
   '';
 
   doInstallCheck = true;

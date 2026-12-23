@@ -3,12 +3,14 @@
   stdenv,
   fetchFromGitHub,
   rustPlatform,
+  cmake,
   pkg-config,
   perl,
   python3,
   aws-lc,
   openssl,
   dbus,
+  zstd,
   versionCheckHook,
   versionCheckHomeHook,
   unpinCargoMsrvHook,
@@ -16,21 +18,22 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "maki";
-  version = "0.7.4";
+  version = "0.8.2";
 
   src = fetchFromGitHub {
     owner = "tontinton";
     repo = "maki";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-5TP0cvR9pG+6sd0ZNqTQrIHYEXLzmfEj/TDBI6tWbIA=";
+    hash = "sha256-59EwRvtncYWp6+Nrx8SmRIeQkObythKeyNqMwZQ1Evs=";
   };
 
-  cargoHash = "sha256-CnF7KAwZOI9TaUJttLyY/FFkniIdidFIN8bHEQULN9M=";
+  cargoHash = "sha256-+xSCB/E2GU1NodPmS6bwlKT2a3fuyubAoYMAqV4SsEI=";
 
   # unpinCargoMsrvHook: upstream pins rust-version = "1.99", newer than the
   # rustc in nixpkgs.
   nativeBuildInputs = [
     unpinCargoMsrvHook
+    cmake
     pkg-config
     perl
     python3
@@ -39,8 +42,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
   buildInputs = [
     aws-lc
     openssl
+    zstd
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [ dbus ];
+
+  # cmake only installs wasmtime's C headers for tree-sitter.
+  dontUseCmakeConfigure = true;
 
   env = {
     # isahc's native-tls-static would otherwise build OpenSSL from source.

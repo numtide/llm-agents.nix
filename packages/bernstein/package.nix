@@ -36,14 +36,14 @@ let
 in
 python3.pkgs.buildPythonApplication rec {
   pname = "bernstein";
-  version = "4.0.4";
+  version = "4.1.2";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "sipyourdrink-ltd";
     repo = "bernstein";
     tag = "v${version}";
-    hash = "sha256-Id5mpQE9rEojKSW46H+sGXOHx6wtOXthrXSCOg7JSdI=";
+    hash = "sha256-JYVdRmS+xDGPJYbmPvGw3MB7dnrxBdyrCtVLG840/gE=";
   };
 
   # Upstream sometimes tags a release without bumping the version in

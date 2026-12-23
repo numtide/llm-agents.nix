@@ -9,48 +9,21 @@
   makeWrapper,
   copyDesktopItems,
   makeDesktopItem,
-  undmg,
+  _7zz,
   codesignCheckHook,
   mkCodesignCheck,
 
   alsa-lib,
-  at-spi2-atk,
-  at-spi2-core,
-  atk,
-  cairo,
-  cups,
-  dbus,
-  expat,
-  gcc-unwrapped,
-  glib,
-  gtk3,
-  libX11,
-  libxcb,
-  libXcomposite,
-  libXdamage,
-  libXext,
-  libXfixes,
-  libXrandr,
-  libxkbcommon,
-  libgbm,
-  nspr,
-  nss,
-  pango,
-  systemdLibs,
-
-  libglvnd,
-  vulkan-loader,
-  libsecret,
-  libnotify,
+  fontconfig,
   libpulseaudio,
-  libayatana-appindicator,
-  libXcursor,
-  pipewire,
+  libx11,
+  libxcb,
+  libxkbcommon,
+  ripgrep,
+  stdenv,
+  vulkan-loader,
   wayland,
   xdg-utils,
-
-  adwaita-icon-theme,
-  gsettings-desktop-schemas,
 }:
 
 let
@@ -88,58 +61,13 @@ stdenvNoCC.mkDerivation {
   dontStrip = true;
 
   nativeBuildInputs =
-    lib.optionals stdenvNoCC.hostPlatform.isDarwin [ undmg ]
+    # The DMG is APFS, which undmg can't read.
+    lib.optionals stdenvNoCC.hostPlatform.isDarwin [ _7zz ]
     ++ lib.optionals isLinux [
       formatelf
       copyDesktopItems
       makeWrapper
     ];
-
-  buildInputs = lib.optionals isLinux [
-    adwaita-icon-theme
-    alsa-lib
-    at-spi2-atk
-    at-spi2-core
-    atk
-    cairo
-    cups
-    dbus
-    expat
-    gcc-unwrapped.lib
-    glib
-    gsettings-desktop-schemas
-    gtk3
-    libgbm
-    libX11
-    libxcb
-    libXcomposite
-    libXdamage
-    libXext
-    libXfixes
-    libXrandr
-    libxkbcommon
-    nspr
-    nss
-    pango
-    systemdLibs
-  ];
-
-  runtimeDependencies = lib.optionals isLinux [
-    libayatana-appindicator
-    libnotify
-    libpulseaudio
-    libsecret
-    libXcursor
-    pipewire
-    wayland
-  ];
-
-  appendRunpaths = lib.optionals isLinux (
-    map (package: "${lib.getLib package}/lib") [
-      libglvnd
-      vulkan-loader
-    ]
-  );
 
   desktopItems = lib.optional isLinux desktopItem;
 
@@ -157,19 +85,28 @@ stdenvNoCC.mkDerivation {
       ''
         runHook preInstall
 
-        mkdir -p $out/libexec $out/bin $out/share/icons/hicolor
-        cp -a opt/OpenCode $out/libexec/opencode2-desktop
+        # The app looks for its CLI in ../share/opencode.
+        install -Dm755 usr/bin/opencode $out/libexec/opencode2-desktop/bin/opencode
+        install -Dm755 -t $out/libexec/opencode2-desktop/share/opencode \
+          usr/share/opencode/opencode-cli
+        install -Dm644 -t $out/libexec/opencode2-desktop/share/opencode \
+          usr/share/opencode/opencode-cli.version
 
-        for size in 32 64 128; do
+        for size in 16 22 24 32 48 64 128 256 512; do
           install -Dm644 \
-            usr/share/icons/hicolor/''${size}x''${size}/apps/ai.opencode.png \
+            usr/share/icons/hicolor/''${size}x''${size}/apps/opencode.png \
             $out/share/icons/hicolor/''${size}x''${size}/apps/opencode2-desktop.png
         done
 
-        makeWrapper $out/libexec/opencode2-desktop/ai.opencode \
+        # The rg embedded in the aarch64 CLI can't start on NixOS.
+        makeWrapper $out/libexec/opencode2-desktop/bin/opencode \
           $out/bin/opencode2-desktop \
-          --suffix PATH : ${lib.makeBinPath [ xdg-utils ]} \
-          --prefix XDG_DATA_DIRS : "$XDG_ICON_DIRS:$GSETTINGS_SCHEMAS_PATH"
+          --suffix PATH : ${
+            lib.makeBinPath [
+              ripgrep
+              xdg-utils
+            ]
+          }
 
         runHook postInstall
       ''
@@ -185,9 +122,44 @@ stdenvNoCC.mkDerivation {
         runHook postInstall
       '';
 
+  postFixup = lib.optionalString isLinux ''
+    # Opened with dlopen() by the app.
+    formatelf --set-rpath ${
+      lib.makeLibraryPath [
+        alsa-lib
+        fontconfig
+        libpulseaudio
+        libx11
+        libxcb
+        libxkbcommon
+        vulkan-loader
+        wayland
+      ]
+    } $out/libexec/opencode2-desktop/bin/opencode
+
+    # The native addons embedded in the CLI's Bun executable cannot be patched:
+    # the file watcher needs libstdc++ and OpenTUI dlopen()s libwayland-client
+    # and libxcb for the clipboard. Unlike DT_RUNPATH, the executable's DT_RPATH
+    # also applies to lookups made by the libraries it loads.
+    formatelf --force-rpath --set-rpath ${
+      lib.makeLibraryPath [
+        stdenv.cc.cc
+        wayland
+        libxcb
+      ]
+    } $out/libexec/opencode2-desktop/share/opencode/opencode-cli
+  '';
+
   doInstallCheck = true;
   nativeInstallCheckInputs = lib.optionals stdenvNoCC.hostPlatform.isDarwin [ codesignCheckHook ];
   codesignTeamId = teamId;
+  installCheckPhase = lib.optionalString isLinux ''
+    runHook preInstallCheck
+    $out/bin/opencode2-desktop --version | grep -F "${source.version}"
+    HOME=$TMPDIR $out/libexec/opencode2-desktop/share/opencode/opencode-cli --version \
+      | grep -F "${source.version}"
+    runHook postInstallCheck
+  '';
 
   passthru.category = "AI Coding Agents";
 

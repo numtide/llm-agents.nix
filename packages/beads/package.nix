@@ -12,16 +12,16 @@
 
 buildGoModule.override { go = go-bin; } rec {
   pname = "beads";
-  version = "1.4.0";
+  version = "1.4.2";
 
   src = fetchFromGitHub {
     owner = "gastownhall";
     repo = "beads";
     tag = "v${version}";
-    hash = "sha256-dKmS7r0yerq1fa6VSurdg9tTj+e+GkpM4kUP9UY0NY8=";
+    hash = "sha256-fWNbwm9yVvrroCy4KrhOcdc2YLdLiAzqFkrvkNhpSI4=";
   };
 
-  vendorHash = "sha256-EKJ2KKjy4g/guiLqg3eBThklPtzQauyY7ohr2SupBSA=";
+  vendorHash = "sha256-32x9AJP24oy8AFxvdm+ytskKIj2jFCdMr3ZizrLW4YQ=";
 
   nativeBuildInputs = [
     makeWrapper

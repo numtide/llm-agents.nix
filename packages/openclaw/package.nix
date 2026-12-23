@@ -3,6 +3,7 @@
   stdenv,
   fetchFromGitHub,
   fetchPnpmDeps,
+  fetchurl,
   cmake,
   git,
   jq,
@@ -23,22 +24,40 @@ let
   stripPatchedDeps = ''
     sed -i '/^patchedDependencies:/,/^[^ ]/{/^patchedDependencies:/d;/^  /d;}' pnpm-lock.yaml pnpm-workspace.yaml
   '';
+
+  # The build bundles the macOS fs-safe addons for remote workers and downloads
+  # their npm tarballs itself unless they are in its cache. Version and hashes
+  # are those of @openclaw/fs-safe in upstream's package.json and pnpm-lock.yaml.
+  fsSafeVersion = "0.28.2";
+  fsSafeArchives =
+    lib.mapAttrs
+      (target: hash: {
+        inherit hash;
+        archive = fetchurl {
+          url = "https://registry.npmjs.org/@openclaw/fs-safe-${target}/-/fs-safe-${target}-${fsSafeVersion}.tgz";
+          inherit hash;
+        };
+      })
+      {
+        darwin-arm64 = "sha512-cixGTQu9nZkX1AdnII4MZzoywINyH7/BG9Pix0AJoE22U7lak3VVEeGKrJ7G9/8Os3SYSvtzk6eipVqNcX087Q==";
+        darwin-x64 = "sha512-+eGmrPB0xysts7HrPDi62Fu6gi69uNLNhJLYOXl/iJQxE2U9ubZWixSaY5bjlXjVSTGQii3qUU7+iDaKPIARVw==";
+      };
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "openclaw";
-  version = "2026.9.5";
+  version = "2026.12.18";
 
   src = fetchFromGitHub {
     owner = "openclaw";
     repo = "openclaw";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-M0nfeZDy6MafWCfqefwDRdL1MFLs8l1YZJmB6sV9IyU=";
+    hash = "sha256-RNqPksTLZe+ZaGNObCt88P9kTUiAwEuwHmZX1Xc3RPE=";
   };
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
-    hash = "sha256-c/ot2z4LLA6hNq9FJsg+7XXTElpWsb/iHNTCkYxpP68=";
+    hash = "sha256-UCZTBFYYmqiJzc+ucMIKz2zQ1jP4cE65L+8+dr7DLjQ=";
     fetcherVersion = 3;
     prePnpmInstall = stripPatchedDeps;
   };
@@ -77,6 +96,13 @@ stdenv.mkDerivation (finalAttrs: {
 
     # gateway and UI are separate builds and must agree on the build ID (#9242)
     export OPENCLAW_BUILD_TIMESTAMP="$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%S.000Z)"
+
+    mkdir -p .artifacts/worker-native-assets
+    ${lib.concatStrings (
+      lib.mapAttrsToList (target: a: ''
+        cp ${a.archive} .artifacts/worker-native-assets/${target}-${fsSafeVersion}-${builtins.hashString "sha256" a.hash}.tgz
+      '') fsSafeArchives
+    )}
     pnpm build
     pnpm ui:build
 
@@ -135,7 +161,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
   postInstallCheck = ''
     buildId=$(jq -re .buildId $out/lib/openclaw/dist/build-info.json)
-    grep -rqF "$buildId" $out/lib/openclaw/dist/control-ui/assets
+    grep -rqF "$buildId" $out/lib/openclaw/dist/control-ui
   '';
   # Upstream tags may carry a "-N" rebuild suffix (e.g. v2026.5.7) while
   # `openclaw --version` only reports the base version. Strip the suffix

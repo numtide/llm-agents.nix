@@ -12,13 +12,13 @@
 
 buildNpmPackage rec {
   pname = "gnhf";
-  version = "0.1.53";
+  version = "0.1.55";
 
   src = fetchFromGitHub {
     owner = "kunchenguid";
     repo = "gnhf";
     tag = "gnhf-v${version}";
-    hash = "sha256-SuOD09oqFUokZdFd1LStuyG6Ss8VGuZCMgJZxaQbB6A=";
+    hash = "sha256-pdFjdZnKePGjIlLBkznWz97V/r8tI1ANgcfkpIkUa9A=";
   };
 
   npmDeps = null;

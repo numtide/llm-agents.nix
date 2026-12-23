@@ -162,7 +162,7 @@ stdenv.mkDerivation {
 
   # makeShellWrapper, because --add-flags expands shell variables.
   postFixup = lib.optionalString stdenv.hostPlatform.isLinux ''
-    makeShellWrapper $out/share/antigravity/antigravity $out/bin/antigravity \
+    makeShellWrapper $out/share/antigravity/antigravity-app $out/bin/antigravity \
       "''${gappsWrapperArgs[@]}"
   '';
 

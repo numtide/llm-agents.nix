@@ -14,16 +14,16 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "prime-agent";
-  version = "0.10.5";
+  version = "0.10.10";
 
   src = fetchFromGitHub {
     owner = "PrimeIntellect-ai";
     repo = "prime-agent";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-sqKB6eIKVdlnHvy2IEMOpuxJQXr4gVnQgKpY3kSA3d8=";
+    hash = "sha256-NCCRmC5Ft9JeDgrFu/YQBAtRW2yBox1Oh59wDiwTTmY=";
   };
 
-  cargoHash = "sha256-ZkOUjwWpq8xq3CTxuVreNgelscvFTVydJHA4dip+g9E=";
+  cargoHash = "sha256-e4O9hJR2tJXX3cCP4MEJlCS9xYxSDcMvkWtHuyvpMjM=";
   cargoBuildType = "release";
   cargoBuildFlags = [
     "-p"
@@ -87,7 +87,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   ];
 
   postInstallCheck = ''
-    expectedSkills="agent-message agent-observe attach-image compact edit factory goal mcp prime-intellect refine rlm-heartbeat skill-creator websearch"
+    expectedSkills="agent-message agent-observe apply-patch artifact attach-image attach-video compact edit factory goal mcp prime-intellect refine rlm-heartbeat rlm-review-evidence skill-creator websearch"
     installedSkills="$(${finalAttrs.passthru.pythonRuntime}/bin/python3 - "$out/share/prime-agent/skills" <<'PY'
     from pathlib import Path
     import sys
@@ -226,6 +226,16 @@ stdenvNoCC.mkDerivation (finalAttrs: {
           dependencies = [ runtime ];
         })
         (buildSkill {
+          directory = "apply-patch";
+          version = "0.1.0";
+          dependencies = [ runtime ];
+        })
+        (buildSkill {
+          directory = "artifact";
+          version = "0.1.0";
+          dependencies = [ runtime ];
+        })
+        (buildSkill {
           directory = "attach-image";
           version = "0.1.0";
           pname = "prime-agent-skill-attach-image";
@@ -233,6 +243,12 @@ stdenvNoCC.mkDerivation (finalAttrs: {
             pillow
             runtime
           ];
+        })
+        (buildSkill {
+          directory = "attach-video";
+          version = "0.1.0";
+          pname = "prime-agent-skill-attach-video";
+          dependencies = [ runtime ];
         })
         (buildSkill {
           directory = "compact";

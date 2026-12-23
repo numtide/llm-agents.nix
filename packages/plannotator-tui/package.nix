@@ -1,5 +1,6 @@
 {
   lib,
+  stdenv,
   fetchFromGitHub,
   rustPlatform,
   pkg-config,
@@ -11,16 +12,16 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "plannotator-tui";
-  version = "0.23.0";
+  version = "0.24.0";
 
   src = fetchFromGitHub {
     owner = "plannotator";
     repo = "plannotator-tui";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-vRDvSlLJ7Hs9gnHnz1GwuMOTiyBH9Sf2ZXBJQNHkYjE=";
+    hash = "sha256-Ys6WJpspPb754aiaafxEHFOrRQ7e1gKcyXhktWwELPU=";
   };
 
-  cargoHash = "sha256-dhXsLTba9Qa7X6IsuPEYyIcQLQdhyyOnJ7iIZycUmzM=";
+  cargoHash = "sha256-W8QDmNy0x18rgHEbfQkTzdURy2DulItaHWJ+vf5Znss=";
 
   nativeBuildInputs = [ pkg-config ];
 
@@ -55,6 +56,13 @@ rustPlatform.buildRustPackage (finalAttrs: {
   preCheck = ''
     export HOME=$(mktemp -d)
   '';
+
+  # macOS reads a process's environment with the setuid /bin/ps, which the
+  # sandbox does not allow.
+  checkFlags = lib.optionals stdenv.hostPlatform.isDarwin [
+    "--skip=agent_homes::tests::the_homes_a_child_was_started_with_are_read"
+    "--skip=rex_last_tells_the_pane_the_homes_the_agent_was_started_with"
+  ];
 
   doInstallCheck = true;
   nativeInstallCheckInputs = [ versionCheckHook ];

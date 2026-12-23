@@ -24,6 +24,7 @@
   openssl,
   vulkan-loader,
   webkitgtk_4_1,
+  wrapGAppsHook3,
 }:
 
 let
@@ -70,6 +71,8 @@ stdenv.mkDerivation {
       formatelf
       dpkg
       copyDesktopItems
+      # unwrapped, the webview stays blank on Wayland
+      wrapGAppsHook3
     ]
     ++ lib.optionals stdenv.hostPlatform.isDarwin [
       makeWrapper

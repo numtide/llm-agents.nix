@@ -65,6 +65,12 @@ buildGoModule rec {
 
 Packages without upstream releases set `passthru.skipUpdate = true`.
 
+A package that vendors upstream code which runs outside the build sandbox
+(for example Nix files it imports) lists those files in
+`packages/<name>/review-paths`: one glob per line, relative to the package
+directory, `!` excludes. An update that changes a listed file gets the
+`needs-review` label and is not auto-merged.
+
 Only fall back to a custom `update.py` script when no declarative kind fits
 (special hash calculation, unusual upstream APIs). Custom updaters should use
 the `scripts/updater/` library and need

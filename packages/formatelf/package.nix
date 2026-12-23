@@ -7,7 +7,7 @@
 }:
 
 let
-  version = "0.2.2";
+  version = "0.2.3";
 
   # Nix packaging is vendored in-tree; the Rust source and the setup-hook shell
   # script are fetched from upstream as a fixed-output derivation.
@@ -15,14 +15,14 @@ let
     owner = "Mic92";
     repo = "formatelf";
     tag = "v${version}";
-    hash = "sha256-0Xm+KcrPidtFKF5TkNPVvMp0aYKPkXBStP4vrdVRXQY=";
+    hash = "sha256-9Hc3jh0dFlm5GeqgFNGl09/KdekUeQKINVsJxh9N8cc=";
   };
 
   formatelf = rustPlatform.buildRustPackage {
     pname = "formatelf";
     inherit version src;
 
-    cargoHash = "sha256-agrxlg96UT5OVK+eBiq+BhRGVU9noi4D/jKPUvGZzNE=";
+    cargoHash = "sha256-Iwt8ap+6KU2cWD+6HZKHFb8TPtx+LE3UqpC5IGLMJAc=";
 
     # The test suite needs zig-built fixtures and a reference patchelf, neither
     # of which exists in the build sandbox.

@@ -2,11 +2,16 @@
   lib,
   stdenv,
   fetchurl,
-  makeWrapper,
+  makeBinaryWrapper,
   unzip,
   wrapBuddy,
+  libxcb,
+  wayland,
+  alsa-lib,
+  libpulseaudio,
   fzf,
   ripgrep,
+  sysctl,
   versionCheckHook,
   versionCheckHomeHook,
   writeShellScriptBin,
@@ -46,7 +51,7 @@ stdenv.mkDerivation {
   inherit pname version src;
 
   nativeBuildInputs = [
-    makeWrapper
+    makeBinaryWrapper
   ]
   ++ lib.optionals platformInfo.isZip [
     unzip
@@ -109,16 +114,40 @@ stdenv.mkDerivation {
 
     install -Dm755 opencode $out/libexec/opencode/opencode
 
-    # Add fzf and ripgrep to PATH. Keep the real binary named opencode,
-    # unlike wrapProgram's .opencode-wrapped, so process monitors show it.
-    makeWrapper $out/libexec/opencode/opencode $out/bin/opencode \
-      --inherit-argv0 \
-      --prefix PATH : ${
+    wrapArgs=(
+      --set OPENCODE_DISABLE_AUTOUPDATE true
+      --suffix PATH : ${
         lib.makeBinPath [
           fzf
           ripgrep
         ]
       }
+    )
+    ${lib.optionalString stdenv.hostPlatform.isDarwin ''
+      wrapArgs+=(--prefix PATH : ${lib.makeBinPath [ sysctl ]})
+    ''}
+    ${lib.optionalString stdenv.hostPlatform.isLinux ''
+      wrapArgs+=(--prefix LD_LIBRARY_PATH : ${
+        lib.makeLibraryPath [
+          stdenv.cc.cc
+          wayland
+          # OpenTUI's audio engine enables only the ALSA and PulseAudio
+          # miniaudio backends on Linux, and both are loaded at runtime with
+          # dlopen. Without them the engine fails to initialise and every
+          # attention sound is silently dropped.
+          alsa-lib
+          libpulseaudio
+          # OpenTUI dlopens libxcb for its X11 clipboard fallback when the
+          # Wayland compositor does not expose a data-control protocol
+          # (e.g. GNOME/Mutter).
+          libxcb
+        ]
+      })
+    ''}
+
+    # Keep the real binary named opencode,
+    # unlike wrapProgram's .opencode-wrapped, so process monitors show it.
+    makeWrapper $out/libexec/opencode/opencode $out/bin/opencode "''${wrapArgs[@]}"
 
     runHook postInstall
   '';

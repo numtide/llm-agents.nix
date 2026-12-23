@@ -12,16 +12,16 @@
 # go.mod requires go >= 1.27.4; nixpkgs ships 1.27.3 so far.
 (buildGoModule.override { go = go-bin; }) rec {
   pname = "agent-manager";
-  version = "0.50.0";
+  version = "0.51.0";
 
   src = fetchFromGitHub {
     owner = "YoanWai";
     repo = "agent-manager";
     tag = "v${version}";
-    hash = "sha256-qku1XRy0v4Rs9u2bw5LGbrJKtxYDp/8c7cjcAmeZEoM=";
+    hash = "sha256-ZRmYd+HQNl44L1rHTkJyiileWUo+WawLBxCvwroczc8=";
   };
 
-  vendorHash = "sha256-mDZQjHs2HLW2fJS6QEU9JvGCUWuTULUfR9W2xB20T6k=";
+  vendorHash = "sha256-LEPWzcxgj1y1ZqHqBEU3867K3QB9JWL7CUqaHC2jW9E=";
 
   subPackages = [ "." ];
 

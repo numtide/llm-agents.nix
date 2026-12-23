@@ -1,0 +1,9 @@
+{
+  "version": "0.2.5867",
+  "hashes": {
+    "x86_64-linux": "sha256-wWlgylNqFEQ3bviWXACYL/R2+TvV3+E5z3b+QWZatAg=",
+    "aarch64-linux": "sha256-gsnctHK/e8Kmeh9AupYg5VhVPEwU5KChptkYMxb843c=",
+    "x86_64-darwin": "sha256-OzeVr5adY3EynTvG1GMDlVQ7chOk/ozFiCrKbZraq/Y=",
+    "aarch64-darwin": "sha256-LImcsX1Rz5TCjrr7uXTqorqzzaCQ7sfM4ctsIjXmPTE="
+  }
+}

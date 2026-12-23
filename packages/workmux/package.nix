@@ -11,16 +11,16 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "workmux";
-  version = "0.1.288";
+  version = "0.1.290";
 
   src = fetchFromGitHub {
     owner = "raine";
     repo = "workmux";
     tag = "v${version}";
-    hash = "sha256-KnnFBRCutrfG2n+mq1WzDviPrxJu7rGxQ2fox/M+z7k=";
+    hash = "sha256-E3BjQ9MSd8AYyuHo/BnNxFvAqRwURxGiysYN/SBxHfg=";
   };
 
-  cargoHash = "sha256-mVDhSw4Kfh0CVFhYpl9icEVz2c2BLK+Vb1/HGI1qEys=";
+  cargoHash = "sha256-C8dolDH3C/tWvQV0vQvvaYmy8jjVJ2EVdoGVfNwzrpo=";
 
   nativeBuildInputs = [
     installAgentSkills

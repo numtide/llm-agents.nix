@@ -196,10 +196,12 @@
 
       formatter = eachSystem (system: allPackages.${system}.formatter);
 
-      # Publishes the package search site to gh-pages via nixbot effects.
+      # nixbot effects: the gh-pages site and the package and flake input updates.
       herculesCI = import ./lib/hercules-ci.nix {
         pkgs = pkgsFor.x86_64-linux;
         site = packages.x86_64-linux.site;
+        packages = packages.x86_64-linux;
+        devShell = devShells.x86_64-linux.default;
       };
 
       checks = eachSystem (

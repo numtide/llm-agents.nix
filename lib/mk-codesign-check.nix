@@ -6,6 +6,7 @@
   codesignCheckHook,
   unzip,
   undmg,
+  _7zz,
 }:
 
 {
@@ -21,6 +22,8 @@ stdenvNoCC.mkDerivation {
   nativeBuildInputs = [
     unzip
     undmg
+    # For APFS disk images, which undmg can't read.
+    _7zz
   ];
   installPhase = "mkdir $out";
   doInstallCheck = true;

@@ -32,18 +32,18 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "kandev-desktop";
-  version = "0.104.0";
+  version = "0.110.0";
 
   src = fetchFromGitHub {
     owner = "kdlbs";
     repo = "kandev";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-iF7Tn8GhNusy6BTknIscYzdEoNREiosGRqv5EXBlc80=";
+    hash = "sha256-KGXncdFbCHXT9/rFaYRetPvlvmdhNme9Ubm3wp+jwVk=";
   };
 
   cargoRoot = "apps/desktop/src-tauri";
   buildAndTestSubdir = finalAttrs.cargoRoot;
-  cargoHash = "sha256-9IvjN9jQWT7bNNdi0tQYv4k8miE761Dt2Pzu+q+pJe4=";
+  cargoHash = "sha256-IB3hWFs36L++u2Wg/X7FWats1WnTI/xD5GZNFFy46/8=";
 
   pnpmRoot = "apps";
   pnpmDeps = fetchPnpmDeps {
@@ -51,7 +51,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     sourceRoot = "${finalAttrs.src.name}/apps";
     inherit pnpm;
     fetcherVersion = 4;
-    hash = "sha256-jGb7hm5wxI0rmRmHkRlWoREZyyLrAGc9yIfTdXiZgoc=";
+    hash = "sha256-akbpCFpwJQLUUxVQiLzQ05S+jEyW7sLBWhsJzmA0KaY=";
   };
 
   nativeBuildInputs = [
