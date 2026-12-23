@@ -175,8 +175,9 @@ stdenv.mkDerivation {
       export CSC_IDENTITY_AUTO_DISCOVERY=false
 
       # Upstream's run-electron-builder.mjs downloads Electron first.
+      # Bypass the .bin shim: its /bin/sh helper lookup fails in the darwin sandbox.
       HERMES_PREPARED_NATIVE_DEPS="$TMPDIR/native-deps" \
-      pnpm exec electron-builder \
+      pnpm exec node node_modules/electron-builder/cli.js \
         --config electron-builder.config.cjs \
         --publish never \
         -c.electronDist="$PWD/electron-dist" \
