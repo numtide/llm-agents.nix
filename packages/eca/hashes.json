@@ -1,7 +1,7 @@
 {
-  "version": "0.184.1",
-  "x86_64-linux": "sha256-L2pCRgiNNE+b09XhzJQseFoVcWrqnmhzmtRysy1//JE=",
-  "aarch64-linux": "sha256-Nb1qysTxkfW3xuBGtBqiI8i0XJp24H/gkz/8YjUQQno=",
-  "aarch64-darwin": "sha256-4NblP/KN8oQH09Smv1Vn0hc4goqo+lJQJCg5eeNGtXk=",
-  "jar": "sha256-vIpcs9qtUvqsravN044IGq+CufzOK7UXDp5PzHDpZz0="
+  "version": "0.184.2",
+  "x86_64-linux": "sha256-vvDiulcAFpGD10MQGknyN50y3h2j44wcjt3fLmaBAFw=",
+  "aarch64-linux": "sha256-t6ZmdLd5C1mGXFgOavqOtN4vWeX5io5nc5v5P0a90tI=",
+  "aarch64-darwin": "sha256-1LfUmRIQ8kXfBvsFLWGgiVrhqwtgl/8qskfVm9SW7rE=",
+  "jar": "sha256-YvhEYChCvGCd9QTnUNGnw7Jq1FcvLKp8LHL25iM5FiE="
 }
