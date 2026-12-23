@@ -61,6 +61,7 @@ stdenv.mkDerivation {
     # with the v1 `opencode` package.
     install -Dm755 bin/opencode $out/bin/opencode2
     wrapProgram $out/bin/opencode2 \
+      --set OPENCODE_DISABLE_AUTOUPDATE true \
       --prefix PATH : ${lib.makeBinPath [ ripgrep ]}
 
     runHook postInstall
@@ -72,6 +73,9 @@ stdenv.mkDerivation {
     versionCheckHomeHook
   ];
   versionCheckProgramArg = "--version";
+  postInstallCheck = ''
+    grep -q OPENCODE_DISABLE_AUTOUPDATE $out/bin/opencode2
+  '';
 
   passthru.category = "AI Coding Agents";
   passthru.updater = mkUpdater (

@@ -5,6 +5,7 @@
   stdenv,
   fetchurl,
   formatelf,
+  makeWrapper,
   versionCheckHook,
   versionCheckHomeHook,
   codesignCheckHook,
@@ -31,7 +32,7 @@ stdenv.mkDerivation {
 
   src = srcFor platform;
 
-  nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [ formatelf ];
+  nativeBuildInputs = [ makeWrapper ] ++ lib.optionals stdenv.hostPlatform.isLinux [ formatelf ];
 
   buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
     (lib.getLib stdenv.cc.cc)
@@ -45,6 +46,10 @@ stdenv.mkDerivation {
     runHook preInstall
 
     install -Dm755 antigravity $out/bin/agy
+    # Nix pins the version, so agy's self-updater can only nag about a
+    # release the store already controls.
+    wrapProgram $out/bin/agy \
+      --set AGY_CLI_DISABLE_AUTO_UPDATE true
 
     runHook postInstall
   '';
@@ -62,6 +67,7 @@ stdenv.mkDerivation {
   installCheckPhase = lib.optionalString stdenv.hostPlatform.isLinux ''
     runHook preInstallCheck
 
+    grep -q AGY_CLI_DISABLE_AUTO_UPDATE $out/bin/agy
     $out/bin/agy --help >/dev/null
 
     runHook postInstallCheck
