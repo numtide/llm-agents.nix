@@ -777,6 +777,7 @@ python3.pkgs.buildPythonApplication {
     category = "AI Assistants";
     inherit
       hermes-frontend
+      browser-harness
       nemo-relay
       mkInstallStamp
       pmRuntime
