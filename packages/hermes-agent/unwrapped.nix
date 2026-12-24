@@ -43,20 +43,20 @@ let
   # Version is kept in range of hermes' pyproject constraint by update.py.
   nemo-relay = python3.pkgs.buildPythonPackage rec {
     pname = "nemo-relay";
-    version = "0.11.3";
+    version = "1.0.1";
     pyproject = true;
 
     src = fetchFromGitHub {
       owner = "NVIDIA";
       repo = "NeMo-Relay";
       tag = version;
-      hash = "sha256-1zRCmKkQzWzRMiqqeu4AMwJF0d72Qz/HUnuEaYqOfm8=";
+      hash = "sha256-I0TSw9zEK93jO6f66rprNubjZNzSU2icWWExZUu1FQE=";
     };
 
     cargoDeps = rustPlatform.fetchCargoVendor {
       inherit src;
       name = "nemo-relay-${version}";
-      hash = "sha256-+yG3OUq1732l2j25lgdCWSnd+G05IRszDuplSw99BaI=";
+      hash = "sha256-KcsTAD858pl8wBbeQBYXOg0EKWRiWiwhpeYrORzeyBM=";
     };
 
     nativeBuildInputs =
@@ -261,15 +261,15 @@ let
     };
   };
 
-  version = "1.0.7";
+  version = "1.1.0";
   # The commit of the tag. Hermes ignores an install stamp without one.
-  rev = "364f6582025d4c9c85690e1030924699f175b02d";
+  rev = "064c0c9df2d1df27a813b5978bcd11fd757dcb2d";
 
   src = fetchFromGitHub {
     owner = "NousResearch";
     repo = "hermes-agent";
     tag = "v${version}";
-    hash = "sha256-xIsPgLsek3ENd3+cc/o81KDv131vQP8DZAQv9eHuoTA=";
+    hash = "sha256-pwum3rHXper8DN7gjFYY785/AhkPd4s9IbmiUmvjOrA=";
   };
 
   # Use the major-pinned pnpm from nixpkgs, like the other pnpm packages here.
@@ -289,7 +289,7 @@ let
       inherit src pnpm;
       # Do not archive the materialized virtual store and its local bin shims.
       fetcherVersion = 5;
-      hash = "sha256-62xj5QUhY7cAOi/B6xC/zn92jqaMSAF4rHsnxJ8Vuu4=";
+      hash = "sha256-M4R9vVPjg1u3WxUlVFM89jROUk1JlDNVt/nmpdh6s8w=";
       prePnpmInstall = ''
         export PATH=${nodejs_26}/bin:$PATH
         export NIX_NPM_REGISTRY="''${NIX_NPM_REGISTRY:-https://registry.npmjs.org/}"
