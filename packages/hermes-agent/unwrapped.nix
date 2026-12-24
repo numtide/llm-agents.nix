@@ -11,10 +11,12 @@
   nodejs_26,
   pnpm_12,
   pkg-config,
+  protobuf,
   aws-lc,
   olm,
   zstd,
   versionCheckHook,
+  writeShellScript,
   writeText,
   versionCheckHomeHook,
 }:
@@ -69,6 +71,7 @@ let
       ++ [
         python3.pkgs.pyprojectVersionPatchHook
         pkg-config
+        protobuf
       ];
 
     buildInputs = [
@@ -78,6 +81,12 @@ let
     env = {
       AWS_LC_SYS_USE_SYSTEM = "1";
       ZSTD_SYS_USE_PKG_CONFIG = "1";
+      # worker-proto's build.rs runs `buf export` to download this file, and the sandbox has no network.
+      BUF = writeShellScript "buf-export-vendored" ''
+        install -Dm644 \
+          ${cargoDeps}/*/prost-protovalidate-types-*/proto/buf/validate/validate.proto \
+          "''${@: -1}/buf/validate/validate.proto"
+      '';
     };
 
     pythonImportsCheck = [
@@ -150,18 +159,18 @@ let
 
   browser-harness = python3.pkgs.buildPythonPackage rec {
     pname = "browser-harness";
-    version = "0.1.13";
+    version = "0.1.16";
     pyproject = true;
 
     src = fetchPypi {
       pname = "browser_harness";
       inherit version;
-      hash = "sha256-KE3FR6BCwwn+r9mp9KdLKoZRt5Y+o6xssvLWSIn2qPM=";
+      hash = "sha256-N8UCfw3ewvbEvlrMrPJuONPWdr5rgT3K/3svOcqWgCs=";
     };
 
     build-system = [ python3.pkgs.setuptools ];
 
-    # Upstream pins setuptools==84.0.0 in build-system.requires.
+    # Upstream pins setuptools==84.1.0 in build-system.requires.
     pypaBuildFlags = [ "--skip-dependency-check" ];
 
     dependencies = [
@@ -184,6 +193,33 @@ let
       license = licenses.mit;
       sourceProvenance = with sourceTypes; [ fromSource ];
       platforms = platforms.all;
+    };
+  };
+
+  quickjs-ng = python3.pkgs.buildPythonPackage rec {
+    pname = "quickjs-ng";
+    version = "0.18.0.2";
+    pyproject = true;
+
+    src = fetchPypi {
+      pname = "quickjs_ng";
+      inherit version;
+      hash = "sha256-oaiQMApcRg13NUgbw46KsQ5vBrczpRf3+piH9tEh30A=";
+    };
+
+    build-system = [ python3.pkgs.setuptools ];
+
+    nativeCheckInputs = [ python3.pkgs.pytestCheckHook ];
+    disabledTestMarks = [ "slow" ];
+
+    pythonImportsCheck = [ "quickjs" ];
+
+    meta = with lib; {
+      description = "Python bindings for the QuickJS-NG JavaScript engine";
+      homepage = "https://github.com/genotrance/quickjs-ng";
+      license = licenses.mit;
+      sourceProvenance = with sourceTypes; [ fromSource ];
+      platforms = platforms.unix;
     };
   };
 
@@ -352,6 +388,7 @@ let
     psutil
     websockets
     browser-harness
+    quickjs-ng
     pathspec
     fastapi
     uvicorn
@@ -651,6 +688,8 @@ python3.pkgs.buildPythonApplication {
     "pillow"
     "prompt_toolkit"
     "rich"
+    # nixpkgs has not reached upstream's == pin
+    "snowballstemmer"
   ];
 
   # Only used by upstream's icon generator, which is not installed.
