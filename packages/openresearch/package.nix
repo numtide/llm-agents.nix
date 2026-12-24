@@ -80,10 +80,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   postPatch = ''
     cp -r ${finalAttrs.passthru.ui} ui/dist
-    substituteInPlace $(grep -rl '#!/bin/sh' src) \
+    substituteInPlace $(grep -rl '#!/bin/sh' crates/*/src) \
       --replace-fail '#!/bin/sh' '#!${bash}/bin/sh'
     # its fixed PATH has no cat in the sandbox
-    substituteInPlace src/process.rs \
+    substituteInPlace crates/system/src/process.rs \
       --replace-fail '"/usr/bin:/bin:/run/current-system/sw/bin"' '"${coreutils}/bin:/usr/bin:/bin:/run/current-system/sw/bin"'
     # the test PATH has no cat, tar or python in the sandbox
     substituteInPlace tests/support/src/lib.rs \
