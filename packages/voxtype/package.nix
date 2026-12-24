@@ -29,13 +29,13 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "voxtype";
-  version = "1.3.2";
+  version = "1.4.0";
 
   src = fetchFromGitHub {
     owner = "peteonrails";
     repo = "voxtype";
     tag = "v${version}";
-    hash = "sha256-PtnVXhyOqUb11bmpwGBY9l5e3fDbkPQfDr7/lHaplZ0=";
+    hash = "sha256-2zpvhl6ugiRvyUK4cWzBWHMd/LFJa7P7yL7LZEZtRgo=";
   };
 
   cargoDeps = rustPlatform.fetchCargoVendor {
@@ -47,7 +47,7 @@ rustPlatform.buildRustPackage rec {
     postBuild = ''
       rm -r $out/git/*/crates/openvino-sys/upstream/thirdparty
     '';
-    hash = "sha256-878ebMgYLYIVdIUoRqHu7CSIAgh03zeVu9459mdJI88=";
+    hash = "sha256-+hmkIZIug+E5oyPivXJ9Et5z9wZD0zOisDwlfL/9dwQ=";
   };
 
   nativeBuildInputs = [
