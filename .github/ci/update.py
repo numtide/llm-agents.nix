@@ -143,7 +143,7 @@ def has_declarative_updater(name: str) -> bool:
         [
             "nix",
             "eval",
-            f".#packages.x86_64-linux.{name}.updater",
+            f".#legacyPackages.x86_64-linux.{name}.updater",
             "--apply",
             "_: true",
         ],
@@ -174,7 +174,8 @@ def run_package_updater(name: str) -> None:
         log.info("Running updateScript for %s...", name)
         run_update_command(
             sandbox_wrap(
-                ["nix", "run", f".#packages.x86_64-linux.{name}.updateScript"], name
+                ["nix", "run", f".#legacyPackages.x86_64-linux.{name}.updateScript"],
+                name,
             ),
             f"updateScript failed for package {name}",
         )
@@ -206,7 +207,7 @@ def refuse_downgrade(name: str, old_version: str, new_version: str) -> None:
 
 def update_package(name: str) -> None:
     """Update a package and its companions."""
-    attr = f".#packages.x86_64-linux.{name}"
+    attr = f".#legacyPackages.x86_64-linux.{name}"
     old_version = nix_eval_raw(f"{attr}.version") or "unknown"
 
     run_package_updater(name)
