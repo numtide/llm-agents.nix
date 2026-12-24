@@ -5,7 +5,6 @@
   rustPlatform,
   installShellFiles,
   pkg-config,
-  libgit2,
   oniguruma,
   sqlite,
   zlib,
@@ -64,10 +63,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "kimi_code_apply_preserves_providers_and_third_party_hooks"
   ];
 
+  # libgit2-sys needs libgit2 2.x; use libgit2_2 once the nixpkgs pin has it
+  dontCargoUseSystemLibs = true;
+
   env = {
     # build.rs would otherwise try to download the tailwind CLI for the web UI.
     TAILWIND_SKIP = "1";
-    LIBGIT2_NO_VENDOR = "1";
     LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
     LIBZ_SYS_STATIC = "0";
     RUSTONIG_SYSTEM_LIBONIG = "1";
@@ -90,7 +91,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ];
 
   buildInputs = [
-    libgit2
     oniguruma
     sqlite
     zlib
