@@ -23,9 +23,8 @@ let
   # Mirrors upstream package.json; reading it from src would need IFD.
   patchedDependencies = {
     "@capacitor/barcode-scanner@3.1.5" = "apps/mobile/patches/@capacitor%2Fbarcode-scanner@3.1.5.patch";
-    "@legendapp/list@3.9.2" = "patches/@legendapp%2Flist@3.9.2.patch";
+    "@legendapp/list@3.9.4" = "patches/@legendapp%2Flist@3.9.4.patch";
     "@tanstack/highlight@1.2.12" = "patches/@tanstack%2Fhighlight@1.2.12.patch";
-    "bun-types@1.4.5" = "patches/bun-types@1.4.5.patch";
   };
   # fetchBunDeps ignores overrides for packages absent from bun.nix, which would drop a patch silently.
   missingPatched = lib.filter (name: !(bunPackages ? ${name})) (lib.attrNames patchedDependencies);
@@ -92,7 +91,7 @@ stdenv.mkDerivation {
     runHook preInstall
     mkdir -p $out/share/ovis/bin
     # node_modules links every workspace, so all of apps and packages have to be there.
-    cp -r server apps packages dist node_modules package.json bunfig.toml $out/share/ovis/
+    cp -r server apps packages skills dist node_modules package.json bunfig.toml $out/share/ovis/
     # For pi's and GJC's extension directories; the server itself never loads them.
     install -Dm644 $HOME/.pi/agent/extensions/herdr-web-ui.js $out/share/ovis/integrations/pi/herdr-web-ui.js
     install -Dm644 $HOME/.gjc/agent/extensions/herdr-web-ui.js $out/share/ovis/integrations/gjc/herdr-web-ui.js
