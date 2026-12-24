@@ -32,7 +32,7 @@ let
 
   # Adapters swallow ImportError (#4175); acp_adapter needs the pre-0.11 ACP schema (#7650).
   importChecks = {
-    acp = [ "acp_adapter.server" ];
+    acp = [ "acp_adapter.gateway_server" ];
     messaging = [
       "slack_bolt"
       "discord"
