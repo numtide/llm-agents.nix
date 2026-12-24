@@ -54,16 +54,16 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "openresearch";
-  version = "0.2.32";
+  version = "0.3.0";
 
   src = fetchFromGitHub {
     owner = "alphaXiv";
     repo = "OpenResearch";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-p24LNov+dLGScArMGliqNhOkm4s3EtGGhMczJrtnHeE=";
+    hash = "sha256-rOtH49t314WS+Yzc93Gj0DrK4ESunwOCXYAJUxkIBY0=";
   };
 
-  cargoHash = "sha256-lyQiODbh36hcTp4jeHFX55FVSuCcSjVQwQ1zxQAOVmU=";
+  cargoHash = "sha256-y47jlFrUAHOCId7eWyzOi4Dd0+ERJQmMOrOmo0cyt2g=";
 
   nativeBuildInputs = [
     makeWrapper
@@ -80,10 +80,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   postPatch = ''
     cp -r ${finalAttrs.passthru.ui} ui/dist
-    substituteInPlace $(grep -rl '#!/bin/sh' src) \
+    substituteInPlace $(grep -rl '#!/bin/sh' crates/*/src) \
       --replace-fail '#!/bin/sh' '#!${bash}/bin/sh'
     # its fixed PATH has no cat in the sandbox
-    substituteInPlace src/process.rs \
+    substituteInPlace crates/system/src/process.rs \
       --replace-fail '"/usr/bin:/bin:/run/current-system/sw/bin"' '"${coreutils}/bin:/usr/bin:/bin:/run/current-system/sw/bin"'
     # the test PATH has no cat, tar or python in the sandbox
     substituteInPlace tests/support/src/lib.rs \
@@ -192,7 +192,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
           ;
         pnpm = pnpm_11;
         fetcherVersion = 4;
-        hash = "sha256-da109E3c2PcJ0Km9AXXUCZOINYmmK/g6Fq/Gb7GZaKI=";
+        hash = "sha256-57ZNu+0ZaSXhPmnzEiml1YNqurMgyLYcRjvj4IbX+ck=";
       };
 
       nativeBuildInputs = [
