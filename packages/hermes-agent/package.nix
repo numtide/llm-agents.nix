@@ -1,7 +1,6 @@
 {
   mkUpdater,
   lib,
-  stdenv,
   callPackage,
   runCommand,
   makeWrapper,
@@ -38,8 +37,6 @@ let
       "discord"
       "telegram.ext"
     ];
-  }
-  // lib.optionalAttrs stdenv.hostPlatform.isLinux {
     matrix = [
       "mautrix.crypto"
       "asyncpg"

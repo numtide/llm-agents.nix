@@ -27,7 +27,7 @@ extra names. All of the following extras are in the default:
 | `tts-premium` | ElevenLabs text-to-speech |
 | `voice` | Voice input, with local transcription on Linux only |
 | `messaging` | Telegram, Discord, and Slack gateway adapters |
-| `matrix` | Matrix gateway adapter with E2EE, on Linux only |
+| `matrix` | Matrix gateway adapter with E2EE |
 | `modal` | Modal sandbox backend |
 
 Upstream moved `cron`, `pty`, `web`, `vision`, `nemo-relay`, and
