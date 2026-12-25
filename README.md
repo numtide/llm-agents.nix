@@ -521,6 +521,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>oppi</strong> - Pi coding agent with tools and a system prompt rebuilt from benchmark findings</summary>
+
+- **Source**: source
+- **License**: Apache-2.0
+- **Homepage**: https://github.com/huggingface/oppi
+- **Usage**: `nix run github:numtide/llm-agents.nix#oppi -- --help`
+- **Nix**: [packages/oppi/package.nix](packages/oppi/package.nix)
+
+</details>
+<details>
 <summary><strong>orca</strong> - ADE for working with a fleet of parallel coding agents</summary>
 
 - **Source**: binary
