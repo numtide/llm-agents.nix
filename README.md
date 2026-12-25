@@ -371,6 +371,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>mini-swe-agent</strong> - Minimal AI software engineering agent that uses only bash</summary>
+
+- **Source**: source
+- **License**: MIT
+- **Homepage**: https://mini-swe-agent.com
+- **Usage**: `nix run github:numtide/llm-agents.nix#mini-swe-agent -- --help`
+- **Nix**: [packages/mini-swe-agent/package.nix](packages/mini-swe-agent/package.nix)
+
+</details>
+<details>
 <summary><strong>minimax-code</strong> - Open-source coding agent for your terminal, powered by MiniMax</summary>
 
 - **Source**: bytecode
