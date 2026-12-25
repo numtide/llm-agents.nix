@@ -640,12 +640,13 @@ python3.pkgs.buildPythonApplication {
   # Upstream keeps runtime data outside site-packages and locates it through
   # wrapper environment variables. Preserve that layout because setuptools
   # intentionally omits plugin manifests from the wheel since 2026.8.3.
+  # Copy from the build directory, not `src`, so that patches apply here too.
   postInstall = ''
     mkdir -p $out/share/hermes
-    cp -r ${src}/skills $out/share/hermes/skills
-    cp -r ${src}/optional-skills $out/share/hermes/optional-skills
-    cp -r ${src}/plugins $out/share/hermes/plugins
-    cp -r ${src}/locales $out/share/hermes/locales
+    cp -r skills $out/share/hermes/skills
+    cp -r optional-skills $out/share/hermes/optional-skills
+    cp -r plugins $out/share/hermes/plugins
+    cp -r locales $out/share/hermes/locales
     # The sources only carry a 0.0.0 placeholder version. Bake the unwrapped
     # closure's site directories here because $out is only known during build.
     ${python3.interpreter} - ${lib.escapeShellArg (builtins.toJSON installStampBase)} \
