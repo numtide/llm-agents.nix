@@ -475,7 +475,9 @@ let
       slack-sdk
     ];
     # nixpkgs mautrix lacks the encryption extra, so add its crypto deps explicitly.
-    matrix = lib.optionals stdenv.hostPlatform.isLinux [
+    # Upstream limits this extra to Linux because python-olm's vendored libolm
+    # does not build with current clang; nixpkgs links its own patched libolm.
+    matrix = [
       mautrix
       (python-olm.override { olm = clearedOlm; })
       unpaddedbase64
