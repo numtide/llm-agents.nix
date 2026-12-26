@@ -9,16 +9,16 @@
 buildNpmPackage rec {
   npmDepsFetcherVersion = 2;
   pname = "claude-agent-acp";
-  version = "0.120.0";
+  version = "0.120.1";
 
   src = fetchFromGitHub {
     owner = "agentclientprotocol";
     repo = "claude-agent-acp";
     tag = "v${version}";
-    hash = "sha256-48Z0QI2tnaaq82ZziqUlNCdk18KjZ6fQklQJTcg2eC0=";
+    hash = "sha256-bTn1X6EelsB0ahQvMRpEBihzNZMAx/fP5Jq8osn2a8I=";
   };
 
-  npmDepsHash = "sha256-HLyxBbSmT9k++uF3xXX+CvnWwghG9CtlwT0AME60BVM=";
+  npmDepsHash = "sha256-004l9nVc+Oiyb1yy857Q4fnw/ZYQslxXIWS45Mq5HkU=";
   makeCacheWritable = true;
 
   # Disable install scripts to avoid platform-specific dependency fetching issues
