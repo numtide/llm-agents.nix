@@ -53,5 +53,7 @@ makeSetupHook {
   };
   passthru = {
     hideFromDocs = true;
+    # The version is that of nixpkgs.
+    skipUpdate = true;
   };
 } hookScript

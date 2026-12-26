@@ -725,6 +725,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>claude-duet</strong> - Desktop app for Claude Duet, Anthropic's proactive AI agent for work</summary>
+
+- **Source**: binary
+- **License**: unfree
+- **Homepage**: https://claude.com/product/claude-duet
+- **Usage**: `nix run github:numtide/llm-agents.nix#claude-duet -- --help`
+- **Nix**: [packages/claude-duet/package.nix](packages/claude-duet/package.nix)
+
+</details>
+<details>
 <summary><strong>grok-bot</strong> - Grok Bot desktop agent — AI teammates that finish the work</summary>
 
 - **Source**: binary
