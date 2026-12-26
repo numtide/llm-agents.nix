@@ -7,7 +7,7 @@
 }:
 
 let
-  version = "0.1.49";
+  version = "0.1.53";
 
   wheelPlatforms = {
     x86_64-linux = "manylinux_2_28_x86_64";
@@ -16,9 +16,9 @@ let
   };
 
   hashes = {
-    x86_64-linux = "sha256-X2j0YX1pcrWIpuBoTkEJG7XRV9UXDvhTXePm6IhGXqI=";
-    aarch64-linux = "sha256-9fbMorzCGF3u7q1FqKevEd/6k/hF9R0gTcpduj14Ar4=";
-    aarch64-darwin = "sha256-Mfhp8L+t//ZSXJohu4pXKTIRlZJUdbr+J+RH+fSckxY=";
+    x86_64-linux = "sha256-W/1xFxmWHlUVLofnhDzdNOqPpIKJaXTBsSUC0satdB4=";
+    aarch64-linux = "sha256-l04DcxymmMKSS7qTpTHFdv97eFwxbY2eAOdwDAP/o2I=";
+    aarch64-darwin = "sha256-KM2GTp49NhQ15MTtfZagO69R03O20wJMOmJZTKSJCRs=";
   };
 in
 python3.pkgs.buildPythonPackage rec {
