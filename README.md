@@ -2189,6 +2189,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>tinfoil-proxy</strong> - Local proxy that secures connections to Tinfoil enclaves</summary>
+
+- **Source**: source
+- **License**: Apache-2.0
+- **Homepage**: https://github.com/tinfoilsh/tinfoil-proxy
+- **Usage**: `nix run github:numtide/llm-agents.nix#tinfoil-proxy -- --help`
+- **Nix**: [packages/tinfoil-proxy/package.nix](packages/tinfoil-proxy/package.nix)
+
+</details>
+<details>
 <summary><strong>toon</strong> - Rust implementation of TOON - Token-Oriented Object Notation for LLM prompts</summary>
 
 - **Source**: source
