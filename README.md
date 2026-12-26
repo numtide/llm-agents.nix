@@ -1878,6 +1878,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>agentrinse</strong> - Inventory agent storage and plan cleanup of developer workspaces</summary>
+
+- **Source**: source
+- **License**: MIT
+- **Homepage**: https://github.com/vincentkoc/agentrinse
+- **Usage**: `nix run github:numtide/llm-agents.nix#agentrinse -- --help`
+- **Nix**: [packages/agentrinse/package.nix](packages/agentrinse/package.nix)
+
+</details>
+<details>
 <summary><strong>apm</strong> - Agent Package Manager — dependency manager for AI agents</summary>
 
 - **Source**: source
