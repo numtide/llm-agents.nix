@@ -612,6 +612,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>sakana-code</strong> - Coding agent from Sakana AI, built for Sakana Fugu</summary>
+
+- **Source**: binary
+- **License**: Apache-2.0
+- **Homepage**: https://sakana.ai/code/
+- **Usage**: `nix run github:numtide/llm-agents.nix#sakana-code -- --help`
+- **Nix**: [packages/sakana-code/package.nix](packages/sakana-code/package.nix)
+
+</details>
+<details>
 <summary><strong>t3code</strong> - Control surface for coding agents</summary>
 
 - **Source**: source

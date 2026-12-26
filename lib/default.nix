@@ -374,6 +374,11 @@ inputs."nixpkgs".lib.extend (
         githubId = 6445619;
         name = "Ruben Cano";
       };
+      siraken = {
+        github = "siraken";
+        githubId = 36360692;
+        name = "Kento Shirasawa";
+      };
     };
   }
 )
