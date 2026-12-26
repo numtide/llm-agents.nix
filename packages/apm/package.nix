@@ -38,14 +38,14 @@ let
 in
 python3.pkgs.buildPythonApplication (finalAttrs: {
   pname = "apm";
-  version = "1.0.1";
+  version = "1.0.2";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "microsoft";
     repo = "apm";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-uYe1ieATy1EOlVV3tlL97isEr0RCm5p0SXmoZWXs52E=";
+    hash = "sha256-/cwPrKoR5gkVZo/372ZNLcvO//X5hg4s5Zyz2mZ4FBM=";
   };
 
   build-system = with python3.pkgs; [
