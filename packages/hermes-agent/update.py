@@ -1,8 +1,8 @@
-"""Update Hermes Agent and its vendored nemo-relay.
+"""Update Hermes Agent and its vendored nemo-relay and browser-harness.
 
-The vendored nemo-relay build is bumped to the newest upstream tag that
-satisfies the agent's pyproject constraint, since upstream raises the lower
-bound regularly.
+Both follow the agent's pyproject constraints, which upstream raises
+regularly: nemo-relay moves to the newest upstream tag that satisfies its
+range, and browser-harness to the exact version that the agent pins.
 """
 
 import re
@@ -34,6 +34,8 @@ PACKAGE_NIX = Path(__file__).parent / "unwrapped.nix"
 
 
 NEMO_RELAY_REQ_RE = re.compile(r"nemo-relay\s*([<>=!,.\d\s]+)")
+# Only a single exact pin matches, so anything else stops the update.
+BROWSER_HARNESS_PIN_RE = re.compile(r"browser-harness\s*==\s*([\w.]+)\s*(?:;|$)")
 SPEC_RE = re.compile(r"(>=|<=|==|<|>)\s*([\d.]+)")
 SPEC_OPS = {
     ">=": lambda c: c >= 0,
@@ -44,18 +46,21 @@ SPEC_OPS = {
 }
 
 
-def fetch_nemo_relay_spec(agent_version: str) -> list[tuple[str, str]]:
-    """Return the nemo-relay (op, version) constraints from pyproject.toml."""
+def match_core_dependency(agent_version: str, pattern: re.Pattern[str]) -> str:
+    """Return what ``pattern`` captures from the agent's core dependencies."""
     url = (
         f"https://raw.githubusercontent.com/{OWNER}/{REPO}/"
         f"v{agent_version}/pyproject.toml"
     )
     pyproject = tomllib.loads(fetch_text(url))
     for dep in pyproject["project"]["dependencies"]:
-        m = NEMO_RELAY_REQ_RE.match(dep)
+        m = pattern.match(dep)
         if m:
-            return SPEC_RE.findall(m.group(1))
-    msg = f"v{agent_version} pyproject.toml has no nemo-relay dependency"
+            return m.group(1)
+    msg = (
+        f"v{agent_version} pyproject.toml has no core dependency "
+        f"matching {pattern.pattern}"
+    )
     raise ValueError(msg)
 
 
@@ -87,7 +92,7 @@ def resolve_nemo_relay_version(spec: list[tuple[str, str]]) -> str:
 
 def update_nemo_relay(agent_version: str) -> None:
     """Bump the vendored nemo-relay if the agent's constraint demands it."""
-    spec = fetch_nemo_relay_spec(agent_version)
+    spec = SPEC_RE.findall(match_core_dependency(agent_version, NEMO_RELAY_REQ_RE))
     current = nix_eval(".#hermes-agent.nemo-relay.version")
     target = resolve_nemo_relay_version(spec)
     print(f"nemo-relay: current {current}, target {target} {spec}")
@@ -95,6 +100,19 @@ def update_nemo_relay(agent_version: str) -> None:
         return
     subprocess.run(
         ["nix-update", "--flake", "hermes-agent.nemo-relay", "--version", target],
+        check=True,
+    )
+
+
+def update_browser_harness(agent_version: str) -> None:
+    """Move the vendored browser-harness to the version the agent pins."""
+    target = match_core_dependency(agent_version, BROWSER_HARNESS_PIN_RE)
+    current = nix_eval(".#hermes-agent.browser-harness.version")
+    print(f"browser-harness: current {current}, target {target}")
+    if current == target:
+        return
+    subprocess.run(
+        ["nix-update", "--flake", "hermes-agent.browser-harness", "--version", target],
         check=True,
     )
 
@@ -140,6 +158,7 @@ def main() -> None:
         update_rev(current)
 
     update_nemo_relay(current)
+    update_browser_harness(current)
 
 
 if __name__ == "__main__":
