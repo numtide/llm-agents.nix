@@ -3,56 +3,44 @@
   lib,
   pkgs,
   flake,
+  fetchFromGitHub,
 }:
 
 let
   versionData = lib.importJSON ./hashes.json;
   inherit (versionData) version;
 
-  # Upstream's nix/package.nix reads its dependency locks from the source, so
-  # the source has to exist at evaluation time; a derivation would need IFD.
-  src = builtins.fetchTree {
-    type = "github";
+  src = fetchFromGitHub {
     owner = "lambda-symbolics";
     repo = "autolith";
-    inherit (versionData) rev narHash;
+    tag = "v${version}";
+    inherit (versionData) hash;
   };
 
-  craneSrc = builtins.fetchTree {
-    type = "github";
-    owner = "ipetkov";
-    repo = "crane";
-    inherit (versionData.crane) rev narHash;
+  # Upstream builds this from its flake input with crane, which would have to
+  # exist at evaluation time. The Lisp binding and the native library must
+  # come from the same revision, so reuse the binding's pin.
+  defingerprinterSrc = fetchFromGitHub {
+    inherit ((import ./upstream/nix/sources.nix).releases.defingerprinter.github)
+      owner
+      repo
+      rev
+      hash
+      ;
   };
-  crane.mkLib = pkgs: import craneSrc { inherit pkgs; };
-
-  upstream = import "${src}/nix/package.nix" {
-    inherit src crane;
-    pkgs = pkgs // {
-      inherit sbcl;
-      # cargoSetupHook forbids the vendored libgit2 that fff-c relies on
-      rustPlatform = pkgs.rustPlatform // {
-        buildRustPackage =
-          args:
-          pkgs.rustPlatform.buildRustPackage (
-            args // { buildInputs = args.buildInputs or [ ] ++ [ pkgs.libgit2 ]; }
-          );
-      };
+  defingerprinter = {
+    inherit (defingerprinterSrc) rev outPath;
+    packages.${pkgs.stdenv.hostPlatform.system}.default = pkgs.callPackage ./defingerprinter.nix {
+      src = defingerprinterSrc;
+      cargoHash = versionData.defingerprinterCargoHash;
     };
   };
 
-  # Empty entries are meaningful in ASDF's search paths, but makeBinaryWrapper
-  # rejects them for --prefix.
-  sbcl = pkgs.sbcl // {
-    withPackages =
-      f:
-      (pkgs.sbcl.withPackages f).overrideAttrs (old: {
-        installPhase =
-          lib.replaceStrings
-            [ "--prefix CL_SOURCE_REGISTRY :" "--prefix ASDF_OUTPUT_TRANSLATIONS :" ]
-            [ "--set CL_SOURCE_REGISTRY" "--set ASDF_OUTPUT_TRANSLATIONS" ]
-            old.installPhase;
-      });
+  # update.py copies upstream's nix/ and the files it reads at evaluation
+  # time into ./upstream, so that importing them needs no IFD.
+  upstream = import ./upstream/nix/package.nix {
+    inherit pkgs src defingerprinter;
+    metadataSource = ./upstream;
   };
 in
 upstream.overrideAttrs (old: {

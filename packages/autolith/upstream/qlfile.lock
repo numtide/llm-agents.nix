@@ -1,0 +1,276 @@
+("quicklisp" .
+ (:class qlot/source/dist:source-dist
+  :initargs (:distribution "https://beta.quicklisp.org/dist/quicklisp.txt" :%version :latest)
+  :version "2026-01-01"))
+("bordeaux-threads" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2026-01-01")
+  :version "ql-2024-10-12"))
+("cl-base64" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2026-01-01")
+  :version "ql-2020-10-16"))
+("cffi" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2026-01-01")
+  :version "ql-2026-01-01"))
+("clingon" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2026-01-01")
+  :version "ql-2026-01-01"))
+("closer-mop" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2026-01-01")
+  :version "ql-2026-01-01"))
+("fiveam" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2026-01-01")
+  :version "ql-2024-10-12"))
+("ironclad" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2026-01-01")
+  :version "ql-2024-10-12"))
+("nyaml" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2026-01-01")
+  :version "ql-2025-06-22"))
+("opticl" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2022-02-20")
+  :version "ql-2022-02-20"))
+("quri" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2026-01-01")
+  :version "ql-2026-01-01"))
+("serapeum" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2026-01-01")
+  :version "ql-2026-01-01"))
+("trivial-gray-streams" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2026-01-01")
+  :version "ql-2024-10-12"))
+("winhttp" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2026-01-01")
+  :version "ql-2024-10-12"))
+("yason" .
+ (:class qlot/source/ql:source-ql
+  :initargs (:%version "2026-01-01")
+  :version "ql-2025-06-22"))
+("agentcomms" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/agentcomms.git" :ref "faec0f0ff0420e86e5b104587683f3d142883112")
+  :version "git-faec0f0ff0420e86e5b104587683f3d142883112"))
+("autolith-asdf" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/autolith-asdf.git" :ref "6e8d6bd90f65b1cd441018294858e1ad3134438d")
+  :version "git-6e8d6bd90f65b1cd441018294858e1ad3134438d"))
+("fetch-gist" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/fetch-gist.git" :ref "4a9fddb70be16feddf427099da9f8ec41219605e")
+  :version "git-4a9fddb70be16feddf427099da9f8ec41219605e"))
+("cl-colorist" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-colorist.git" :ref "13b82d035dc2dae8f9ede7edf946cad2bccbf4d9")
+  :version "git-13b82d035dc2dae8f9ede7edf946cad2bccbf4d9"))
+("cl+ssl" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/cl-plus-ssl/cl-plus-ssl.git" :ref "d7a92f9ed0cbae10f07b1b9a9c3c5cc179798748")
+  :version "git-d7a92f9ed0cbae10f07b1b9a9c3c5cc179798748"))
+("dexador" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/fukamachi/dexador.git" :ref "bed37df7c1dc56185572f24adef4819f57b74920")
+  :version "git-bed37df7c1dc56185572f24adef4819f57b74920"))
+("cl-jpeg" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-jpeg.git" :ref "c34f3f796f94b40eafc4b8084c8d03bfe8a4c28d")
+  :version "git-c34f3f796f94b40eafc4b8084c8d03bfe8a4c28d"))
+("clinedi" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/clinedi.git" :ref "7386b55a40612f3275a67ab89632b4e45f5873de")
+  :version "git-7386b55a40612f3275a67ab89632b4e45f5873de"))
+("clermaid" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/clermaid.git" :ref "8d106b0123dd6a6b04dc2a035880a762db126ec2")
+  :version "git-8d106b0123dd6a6b04dc2a035880a762db126ec2"))
+("cl-jobpond" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-jobpond.git" :ref "6766f3ca1d35ef54d9abae14373e217f8329df1c")
+  :version "git-6766f3ca1d35ef54d9abae14373e217f8329df1c"))
+("clinker-transcript" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/clinker-transcript.git" :ref "17da56c365bf911087f462ddfab40b18a49ce192")
+  :version "git-17da56c365bf911087f462ddfab40b18a49ce192"))
+("clockfree" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/clockfree.git" :ref "17d3f804a599baa483a3c17f94ab91c1c4de89b2")
+  :version "git-17d3f804a599baa483a3c17f94ab91c1c4de89b2"))
+("cl-rfc8252" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-rfc8252.git" :ref "50066ec1997720e44185069c31900b65812922bd")
+  :version "git-50066ec1997720e44185069c31900b65812922bd"))
+("cl-rfc8628" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-rfc8628.git" :ref "32647f3334ac034a8f0ea81de596e6f5bd565d8e")
+  :version "git-32647f3334ac034a8f0ea81de596e6f5bd565d8e"))
+("cl-llm-provider-api" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-llm-provider-api.git" :ref "15eb1a6bd1a544856422c32b476c359211f72754")
+  :version "git-15eb1a6bd1a544856422c32b476c359211f72754"))
+("cl-lsp" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-lsp.git" :ref "dfdff7967bb33f1d05b289f4e6d800534a61cbb9")
+  :version "git-dfdff7967bb33f1d05b289f4e6d800534a61cbb9"))
+("cl-resources" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-resources.git" :ref "04704fd830f6bc485d825e9569994cf39c85e26a")
+  :version "git-04704fd830f6bc485d825e9569994cf39c85e26a"))
+("clasted" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/clasted.git" :ref "18df0948f9726d49706c5c0892290a05d97ae54c")
+  :version "git-18df0948f9726d49706c5c0892290a05d97ae54c"))
+("daphne" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/daphne.git" :ref "637ab3396c8c48d60734d19d82f2fbe0ffc1cadb")
+  :version "git-637ab3396c8c48d60734d19d82f2fbe0ffc1cadb"))
+("datalisp" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/datalisp.git" :ref "a2514e98cd7230193a989ad73d47b66bfa8c83f0")
+  :version "git-a2514e98cd7230193a989ad73d47b66bfa8c83f0"))
+("cl-skills" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-skills.git" :ref "b7eb619cf2d1c85c74374186c8a42ce4d432a6a4")
+  :version "git-b7eb619cf2d1c85c74374186c8a42ce4d432a6a4"))
+("cl-termdown" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-termdown.git" :ref "8cecc038d9ad0b5a0bc4e238e0a5ee716fb7f328")
+  :version "git-8cecc038d9ad0b5a0bc4e238e0a5ee716fb7f328"))
+("cl-worktree" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-worktree.git" :ref "f0cacf3e525fc6093228d67b773d2f43c9379948")
+  :version "git-f0cacf3e525fc6093228d67b773d2f43c9379948"))
+("cl-exec-sandbox" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-exec-sandbox.git" :ref "f66a68297a856a8503c003782be2fbf4d4fb1319")
+  :version "git-f66a68297a856a8503c003782be2fbf4d4fb1319"))
+("cl-hashline" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-hashline.git" :ref "539f02e2eb333b97af0c8c7b9626683d06203bf4")
+  :version "git-539f02e2eb333b97af0c8c7b9626683d06203bf4"))
+("clifff" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/clifff.git" :ref "fea60b5bd5ed1bbfad30f66a18b36f7da992a1d9")
+  :version "git-fea60b5bd5ed1bbfad30f66a18b36f7da992a1d9"))
+("colorlisp" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/colorlisp.git" :ref "f4420173bd1ac4c2810a9c0dd4ac8ec3c62f224e")
+  :version "git-f4420173bd1ac4c2810a9c0dd4ac8ec3c62f224e"))
+("colordiff" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/colordiff.git" :ref "5c6eeb484488d5ce5fa195839281f5a9c23414c4")
+  :version "git-5c6eeb484488d5ce5fa195839281f5a9c23414c4"))
+("parenchek" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/parenchek.git" :ref "78a0bd83bbbb85e41a9a99875f224b8dd2255dae")
+  :version "git-78a0bd83bbbb85e41a9a99875f224b8dd2255dae"))
+("org-templater" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/org-templater.git" :ref "8238c31cf08153c77b2983b5176400cccb34a5cc")
+  :version "git-8238c31cf08153c77b2983b5176400cccb34a5cc"))
+("image-daemon" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/image-daemon.git" :ref "b9a93e1018b530c77aa08a422c0626fc7f609e4e")
+  :version "git-b9a93e1018b530c77aa08a422c0626fc7f609e4e"))
+("lisp-em" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/lisp-em.git" :ref "8ab7b2720bc0f58263c8668dcb0e4ba971b70738")
+  :version "git-8ab7b2720bc0f58263c8668dcb0e4ba971b70738"))
+("lisp-layout" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/lisp-layout.git" :ref "b84839768ac1dfe96fc0ab26bde7f11380a47beb")
+  :version "git-b84839768ac1dfe96fc0ab26bde7f11380a47beb"))
+("ls-compat" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/ls-compat.git" :ref "dd088a1c46a0ecff0adf47055be2cf94a399623c")
+  :version "git-dd088a1c46a0ecff0adf47055be2cf94a399623c"))
+("ls-flock" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/ls-flock.git" :ref "4c69de24b6da0b5e8749159049abe8424a9a3e7e")
+  :version "git-4c69de24b6da0b5e8749159049abe8424a9a3e7e"))
+("idsmall" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/idsmall.git" :ref "5ce4b69fc27b56644af5eb8f094e9d03ccbc0ab6")
+  :version "git-5ce4b69fc27b56644af5eb8f094e9d03ccbc0ab6"))
+("mcparen" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/mcparen.git" :ref "759041148db983219370d933652faded6813a20c")
+  :version "git-759041148db983219370d933652faded6813a20c"))
+("sbcl-generations" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/sbcl-generations.git" :ref "f623d1e001d7fb6a3505d932a9e6d905fc3f9a54")
+  :version "git-f623d1e001d7fb6a3505d932a9e6d905fc3f9a54"))
+("sexp-config" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/sexp-config.git" :ref "e32f763ede30334b77426bdefc3351e5fd95a795")
+  :version "git-e32f763ede30334b77426bdefc3351e5fd95a795"))
+("sexp-store" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/sexp-store.git" :ref "8745812c9aa39f41bd938d16ce3debc4125cc6c8")
+  :version "git-8745812c9aa39f41bd938d16ce3debc4125cc6c8"))
+("sophisticated-clipboard" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/sophisticated-clipboard.git" :ref "cd42130f481ffb6d9c555fabb731aa526107ea44")
+  :version "git-cd42130f481ffb6d9c555fabb731aa526107ea44"))
+("sbcl-workers" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/sbcl-workers.git" :ref "d35a1c37f8ebccb82e6927f120b66c9de187274c")
+  :version "git-d35a1c37f8ebccb82e6927f120b66c9de187274c"))
+("surgeon" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/surgeon.git" :ref "8e65190bcbc4e5e5a5bb0fff6594d5e5256c518d")
+  :version "git-8e65190bcbc4e5e5a5bb0fff6594d5e5256c518d"))
+("structlisp" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/structlisp.git" :ref "ec25eaeef981c72279fe0352abe1de0e71a0248a")
+  :version "git-ec25eaeef981c72279fe0352abe1de0e71a0248a"))
+("llh2" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/llh2.git" :ref "3d4dab65b1995dfdb767db67b447a73b161c30b6")
+  :version "git-3d4dab65b1995dfdb767db67b447a73b161c30b6"))
+("argo" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/argo.git" :ref "f46d7804d404274c6fbdc7d6c94f70e95573d4d6")
+  :version "git-f46d7804d404274c6fbdc7d6c94f70e95573d4d6"))
+("autolith-protocol" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/autolith-protocol.git" :ref "579bab9e2a03c5532ff062cdbec8fde8d2134416")
+  :version "git-579bab9e2a03c5532ff062cdbec8fde8d2134416"))
+("prezdivka" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/prezdivka.git" :ref "0fd6b14df39cc1e21e0ecefdb7b6b030b84cd3fd")
+  :version "git-0fd6b14df39cc1e21e0ecefdb7b6b030b84cd3fd"))
+("sito" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/sito.git" :ref "e1320f96e0438e233f1094571c0c5dc48361df72")
+  :version "git-e1320f96e0438e233f1094571c0c5dc48361df72"))
+("setinka" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/setinka.git" :ref "13185f1c367423e899aebd1d34ecfb6791996f4f")
+  :version "git-13185f1c367423e899aebd1d34ecfb6791996f4f"))
+("lambda-debugger" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/lambda-debugger.git" :ref "caba059be24f285ceaa865f73b341bfa78c628a9")
+  :version "git-caba059be24f285ceaa865f73b341bfa78c628a9"))
+("yolokuva" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/yolokuva.git" :ref "5c9ce50452db35aedccd21eb7144be66bcd9b5f8")
+  :version "git-5c9ce50452db35aedccd21eb7144be66bcd9b5f8"))
+("defingerprinter" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/chakanysystems/defingerprinter.git" :ref "20ff2c26a89ce18fad0dc8bb4fdfd97f3d98327d")
+  :version "git-20ff2c26a89ce18fad0dc8bb4fdfd97f3d98327d"))
+("komissar" .
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/lambda-symbolics/komissar.git" :ref "041c5cd4c28a9ea3957e959ee4b06912a657d979")
+  :version "git-041c5cd4c28a9ea3957e959ee4b06912a657d979"))
