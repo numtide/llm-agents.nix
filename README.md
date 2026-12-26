@@ -1978,6 +1978,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>gguf-radar</strong> - Scanner for hidden malware and poisoned chat templates in LLM model files</summary>
+
+- **Source**: source
+- **License**: MIT
+- **Homepage**: https://github.com/Root0ne/gguf-radar
+- **Usage**: `nix run github:numtide/llm-agents.nix#gguf-radar -- --help`
+- **Nix**: [packages/gguf-radar/package.nix](packages/gguf-radar/package.nix)
+
+</details>
+<details>
 <summary><strong>git-ai</strong> - Git extension for tracking AI-generated code in repositories</summary>
 
 - **Source**: source
