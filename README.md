@@ -572,6 +572,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>qoder</strong> - Qoder desktop agent workbench</summary>
+
+- **Source**: binary
+- **License**: unfree
+- **Homepage**: https://qoder.com/qoder
+- **Usage**: `nix run github:numtide/llm-agents.nix#qoder -- --help`
+- **Nix**: [packages/qoder/package.nix](packages/qoder/package.nix)
+
+</details>
+<details>
 <summary><strong>qoder-cli</strong> - Qoder AI CLI tool - Terminal-based AI assistant for code development</summary>
 
 - **Source**: binary
@@ -589,6 +599,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 - **Homepage**: https://qoder.cn
 - **Usage**: `nix run github:numtide/llm-agents.nix#qoder-cli-cn -- --help`
 - **Nix**: [packages/qoder-cli-cn/package.nix](packages/qoder-cli-cn/package.nix)
+
+</details>
+<details>
+<summary><strong>qoder-cn</strong> - Qoder CN desktop agent workbench</summary>
+
+- **Source**: binary
+- **License**: unfree
+- **Homepage**: https://qoder.cn/qoder
+- **Usage**: `nix run github:numtide/llm-agents.nix#qoder-cn -- --help`
+- **Nix**: [packages/qoder-cn/package.nix](packages/qoder-cn/package.nix)
 
 </details>
 <details>

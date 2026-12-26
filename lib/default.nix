@@ -374,6 +374,11 @@ inputs."nixpkgs".lib.extend (
         githubId = 6445619;
         name = "Ruben Cano";
       };
+      yanghanlin = {
+        github = "yanghanlin";
+        githubId = 8692892;
+        name = "Yang Hanlin";
+      };
     };
   }
 )
