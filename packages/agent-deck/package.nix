@@ -17,23 +17,25 @@
 
 buildGo127Module rec {
   pname = "agent-deck";
-  version = "1.16.47";
+  version = "1.16.48";
 
   src = fetchFromGitHub {
     owner = "asheshgoplani";
     repo = "agent-deck";
     tag = "v${version}";
-    hash = "sha256-ktcnbWMpqGxw6xj2vkM5SYFfvbL6NCGvQAgFAbE4oFY=";
+    hash = "sha256-j13/N5LOU6Dmu8Jrlgi3B9yA9epkNl0VoIKNKjIF47U=";
   };
 
   vendorHash = "sha256-L+RZ9yCC8Bmhk82jErhaaa7gp4ZQNymfadEOn03hU7g=";
 
   subPackages = [ "cmd/agent-deck" ];
 
-  # launch-subagent.sh tests write stub agent-deck/jq scripts with a
-  # /bin/bash shebang, which is absent from the linux sandbox.
+  # These tests write stub scripts (agent-deck, jq, agy) with a /bin/bash
+  # shebang, which is absent from the linux sandbox.
   postPatch = ''
-    substituteInPlace cmd/agent-deck/fanout_hint_docs_test.go \
+    substituteInPlace \
+      cmd/agent-deck/fanout_hint_docs_test.go \
+      cmd/agent-deck/session_cmd_antigravity_fork_test.go \
       --replace-fail '#!/bin/bash' '#!${lib.getExe bash}'
     # darwin's /bin/sh keeps escaped quotes inside a parameter default, so
     # the fake provider would print invalid JSON
