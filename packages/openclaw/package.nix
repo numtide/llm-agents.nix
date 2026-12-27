@@ -28,7 +28,7 @@ let
   # The build bundles the macOS fs-safe addons for remote workers and downloads
   # their npm tarballs itself unless they are in its cache. Version and hashes
   # are those of @openclaw/fs-safe in upstream's package.json and pnpm-lock.yaml.
-  fsSafeVersion = "0.28.2";
+  fsSafeVersion = "0.29.1";
   fsSafeArchives =
     lib.mapAttrs
       (target: hash: {
@@ -39,25 +39,25 @@ let
         };
       })
       {
-        darwin-arm64 = "sha512-cixGTQu9nZkX1AdnII4MZzoywINyH7/BG9Pix0AJoE22U7lak3VVEeGKrJ7G9/8Os3SYSvtzk6eipVqNcX087Q==";
-        darwin-x64 = "sha512-+eGmrPB0xysts7HrPDi62Fu6gi69uNLNhJLYOXl/iJQxE2U9ubZWixSaY5bjlXjVSTGQii3qUU7+iDaKPIARVw==";
+        darwin-arm64 = "sha512-edPKuNmB2NUZLNrjo9gSkTaRV7YRoITuFxyBjIyNxrdFG+RIcMmYL5gbMgzxo9pm+glQqjy2adNh8UATtXdlIg==";
+        darwin-x64 = "sha512-etFIpuq+QkshgbqNxUEztyZQfH8y36BAXVuFY+eEvMerpiEguBaTGpHZudryiOIwPluQMgFYfcC2xYs44z4dIQ==";
       };
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "openclaw";
-  version = "2026.12.18";
+  version = "2026.12.21";
 
   src = fetchFromGitHub {
     owner = "openclaw";
     repo = "openclaw";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-RNqPksTLZe+ZaGNObCt88P9kTUiAwEuwHmZX1Xc3RPE=";
+    hash = "sha256-qriYqycd4mA7a/PIWsMe/i3aUI1xsIDJCBqauuQ+8kk=";
   };
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
-    hash = "sha256-UCZTBFYYmqiJzc+ucMIKz2zQ1jP4cE65L+8+dr7DLjQ=";
+    hash = "sha256-j5DnN7o5oSv46uAwTIoHK2gHPy3H2piRjtwq48J7c+E=";
     fetcherVersion = 3;
     prePnpmInstall = stripPatchedDeps;
   };
