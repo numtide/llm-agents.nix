@@ -5,6 +5,9 @@
   stdenv,
   platformSource,
   makeWrapper,
+  formatelf,
+  gcc-unwrapped,
+  zlib,
   versionCheckHook,
   versionCheckHomeHook,
   codesignCheckHook,
@@ -32,29 +35,46 @@ stdenv.mkDerivation {
 
   dontUnpack = true;
 
-  nativeBuildInputs = [ makeWrapper ];
+  nativeBuildInputs = [ makeWrapper ] ++ lib.optionals stdenv.hostPlatform.isLinux [ formatelf ];
+
+  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
+    gcc-unwrapped.lib
+    zlib
+  ];
 
   dontStrip = true;
+  dontAutoPatchelf = true;
 
   installPhase = ''
     runHook preInstall
 
     install -Dm755 $src $out/libexec/grok/grok
 
+    wrapperArgs=(--set GROK_DISABLE_AUTOUPDATER 1)
+  ''
+  + lib.optionalString stdenv.hostPlatform.isLinux ''
+    runtimeDir=$out/libexec/grok/runtime
+    HOME=$TMPDIR GROK_AGENT_HOST_RUNTIME_DIR=$runtimeDir \
+      $out/libexec/grok/grok agent-host unpack
+    rm -f $runtimeDir/.lock-* $runtimeDir/.host-*
+    wrapperArgs+=(--set GROK_AGENT_HOST_RUNTIME_DIR $runtimeDir)
+  ''
+  + ''
+
     # Disable self-updates without injecting --no-auto-update into argv. Callers
     # such as Kandev already pass that documented flag themselves.
     makeWrapper $out/libexec/grok/grok $out/libexec/grok/grok-launcher \
       --argv0 grok \
-      --set GROK_DISABLE_AUTOUPDATER 1
+      "''${wrapperArgs[@]}"
 
     makeWrapper $out/libexec/grok/grok $out/libexec/grok/agent-launcher \
       --argv0 agent \
-      --set GROK_DISABLE_AUTOUPDATER 1
+      "''${wrapperArgs[@]}"
 
     # The unified build replaces the Cursor CLI and answers to its name too.
     makeWrapper $out/libexec/grok/grok $out/libexec/grok/cursor-agent-launcher \
       --argv0 cursor-agent \
-      --set GROK_DISABLE_AUTOUPDATER 1
+      "''${wrapperArgs[@]}"
 
     # bin → launcher on all platforms. A former Linux-only bubblewrap shim
     # faked /bin/{bash,zsh} for older Grok builds that hardcoded those paths
@@ -67,6 +87,20 @@ stdenv.mkDerivation {
     ln -s $out/libexec/grok/cursor-agent-launcher $out/bin/cursor-agent
 
     runHook postInstall
+  '';
+
+  # Grok unpacks a fresh copy unless every file has the size and mtime (in ns)
+  # that .unpacked records, so record the patched sizes and the store's mtime.
+  postFixup = lib.optionalString stdenv.hostPlatform.isLinux ''
+    autoPatchelf $runtimeDir
+
+    for manifest in $runtimeDir/*/.unpacked; do
+      while read -r _ _ file; do
+        touch -d @1 "''${manifest%/*}/$file"
+        echo "$(stat -c %s "''${manifest%/*}/$file") 1000000000 $file"
+      done <"$manifest" >"$TMPDIR/unpacked"
+      cp "$TMPDIR/unpacked" "$manifest"
+    done
   '';
 
   doInstallCheck = true;
@@ -84,6 +118,17 @@ stdenv.mkDerivation {
     $out/bin/grok --no-auto-update --version
     $out/bin/agent --no-auto-update --version
     $out/bin/cursor-agent --no-auto-update --version
+  ''
+  + lib.optionalString stdenv.hostPlatform.isLinux ''
+    runtime=$(echo $out/libexec/grok/runtime/*)
+    chmod -R a-w $out/libexec/grok/runtime
+    for bin in grok agent cursor-agent; do
+      [[ $($out/bin/$bin agent-host unpack) == "$runtime" ]]
+    done
+    $runtime/node/bin/node --version
+    $runtime/deno/bin/deno --version
+    find $runtime/host-dist $runtime/grok-host-server.node -name '*.node' -print0 |
+      xargs -0 -n1 $runtime/node/bin/node -e 'require(process.argv[1])'
   '';
 
   passthru.category = "AI Coding Agents";
