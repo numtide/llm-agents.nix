@@ -8,13 +8,13 @@
 }:
 
 let
-  version = "2.2.3";
+  version = "2.3.0";
 
   src = fetchFromGitHub {
     owner = "Willxup";
     repo = "cpa-usage-keeper";
     tag = "v${version}";
-    hash = "sha256-CD9QOtIGQhzaXC7zDXaxoWGfqpR1+tEFxxrL09XblvM=";
+    hash = "sha256-PEf4fkw4vjrCx9gmhqkoadOX0IQyf57xWmSfFJn/Ouk=";
   };
 
   frontend = buildNpmPackage {
