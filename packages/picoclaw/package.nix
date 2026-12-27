@@ -10,16 +10,16 @@
 
 buildGoModule rec {
   pname = "picoclaw";
-  version = "0.5.9";
+  version = "0.5.11";
 
   src = fetchFromGitHub {
     owner = "afjcjsbx";
     repo = "picoclaw";
     tag = "v${version}";
-    hash = "sha256-vGGS2WOWEWHGIpnJKT5Fqmjuj1FZffQlE5TsL0TTqBc=";
+    hash = "sha256-1onMBm3pPOyP1p4XwLtId7fcjxSA4GmK/71370alY4o=";
   };
 
-  vendorHash = "sha256-59Gyma8dIyt3yum3HOmKHRVLMaJRCAKaNTqjeWqFdQI=";
+  vendorHash = "sha256-H0zRZ6mgN/rPHYLC/FjzoTTxpkClxzCDBVVQ5jPGMb0=";
 
   nativeBuildInputs = [ unpinGoModVersionHook ];
 
@@ -35,7 +35,7 @@ buildGoModule rec {
   ldflags = [
     "-s"
     "-w"
-    "-X github.com/sipeed/picoclaw/pkg/config.Version=${version}"
+    "-X github.com/afjcjsbx/picoclaw/pkg/config.Version=${version}"
   ];
 
   # Tests require runtime configuration and network access
