@@ -37,7 +37,7 @@ let
       };
 in
 python3.pkgs.buildPythonApplication (finalAttrs: {
-  pname = "apm";
+  pname = "apm-cli";
   version = "1.0.2";
   pyproject = true;
 
@@ -102,7 +102,7 @@ python3.pkgs.buildPythonApplication (finalAttrs: {
   # The usage guide is hidden under .apm; exclude templates and test fixtures.
   dontInstallAgentSkills = true;
   postInstall = ''
-    installSkill packages/apm-guide/.apm/skills/apm-usage
+    installSkill packages/apm-guide/.apm/skills/apm-usage apm
   '';
 
   postInstallCheck = ''
