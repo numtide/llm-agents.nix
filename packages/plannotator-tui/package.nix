@@ -5,23 +5,22 @@
   rustPlatform,
   pkg-config,
   procps,
-  coreutils,
   git,
   sqlite,
   versionCheckHook,
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "plannotator-tui";
-  version = "0.24.0";
+  version = "0.26.0";
 
   src = fetchFromGitHub {
     owner = "plannotator";
     repo = "plannotator-tui";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Ys6WJpspPb754aiaafxEHFOrRQ7e1gKcyXhktWwELPU=";
+    hash = "sha256-mA/iEWRoy7rVDfBYCfQaQyRoWhgfvQbKOhsSKCxzGvA=";
   };
 
-  cargoHash = "sha256-W8QDmNy0x18rgHEbfQkTzdURy2DulItaHWJ+vf5Znss=";
+  cargoHash = "sha256-ajsP8izfOhMw10SOJoK/eBYtTLch3uZZ5f/Yx8DjH2g=";
 
   nativeBuildInputs = [ pkg-config ];
 
@@ -43,14 +42,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
   postPatch = ''
     substituteInPlace crates/plannotator-tui/tests/terminal.rs \
       --replace-fail ' ü-' ' u-'
-    # the fixed test PATH has neither git nor cat in the sandbox
-    substituteInPlace crates/plannotator-tui/tests/rex_hc_review.rs \
-      --replace-fail '{}:/usr/bin:/bin' '{}:${
-        lib.makeBinPath [
-          coreutils
-          git
-        ]
-      }'
   '';
 
   preCheck = ''
