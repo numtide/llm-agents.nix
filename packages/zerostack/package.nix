@@ -11,16 +11,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "zerostack";
-  version = "1.8.6";
+  version = "1.8.8";
 
   src = fetchFromGitHub {
     owner = "gi-dellav";
     repo = "zerostack";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-lexZZHDAMsaRyoaa7ptxMUWNZmj/1Mv8apMhbBep6zU=";
+    hash = "sha256-wRMAZDmoQopPKzg5TB8RJNgmf3lOXzfXTsG1ITjqMqM=";
   };
 
-  cargoHash = "sha256-szlDZa4Z9tG+YQWpwcAmjtZSo96ss7nBOLN8nZTb7no=";
+  cargoHash = "sha256-hO3pC9r/oPoc4382jQw7/0zDhrdNym1FEReOdvEQUzM=";
 
   # .cargo/config.toml forces mold as the linker on x86_64-linux; use the
   # stdenv linker instead.
