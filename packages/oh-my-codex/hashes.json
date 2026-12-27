@@ -1,6 +1,6 @@
 {
-  "version": "0.31.3",
-  "hash": "sha256-yJJPM66Z/GembqcUEQ/P9z2Umw454nz3bFuymPdKsg4=",
-  "cargoHash": "sha256-zzpTpObNBSrlADOT+bHwc5S3LvBQWSou4NS8bemaIzQ=",
-  "npmDepsHash": "sha256-A0lTjS+2u6d4HItl3uNLh2oc5qk5zFFurWBGYPPsiX8="
+  "version": "0.31.6",
+  "hash": "sha256-XQoh+jBUJ9fDjoeamvxHJorUzDQqI/7whB0WNEthJwM=",
+  "cargoHash": "sha256-tO/aWwQnlQisDdTpsF0IGCg+j+qIqG4vas9d+fsQnMs=",
+  "npmDepsHash": "sha256-nc3bcwTru6dYhq0ev6upgEZVyvIBYcov/Z72GCFSQlo="
 }
