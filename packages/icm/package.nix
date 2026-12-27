@@ -6,6 +6,7 @@
   rustPlatform,
   fetchFromGitHub,
   pkg-config,
+  aws-lc,
   oniguruma,
   onnxruntime,
   openssl,
@@ -82,6 +83,7 @@ rustPlatform.buildRustPackage {
 
   nativeBuildInputs = [ pkg-config ];
   buildInputs = [
+    aws-lc
     oniguruma
     onnxruntime
     openssl
@@ -89,6 +91,7 @@ rustPlatform.buildRustPackage {
   ];
 
   env = {
+    AWS_LC_SYS_USE_SYSTEM = "1";
     ORT_LIB_LOCATION = "${lib.getLib onnxruntime}/lib";
     ORT_PREFER_DYNAMIC_LINK = "1";
     LIBRARY_PATH = "${lib.getLib onnxruntime}/lib";
