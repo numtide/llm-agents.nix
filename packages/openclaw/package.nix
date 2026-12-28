@@ -45,13 +45,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "openclaw";
-  version = "2026.12.21";
+  version = "2026.12.22";
 
   src = fetchFromGitHub {
     owner = "openclaw";
     repo = "openclaw";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-qriYqycd4mA7a/PIWsMe/i3aUI1xsIDJCBqauuQ+8kk=";
+    hash = "sha256-ylNPl9GgA/+sTfclhcrqrTKu3vlco3thap07zqgJbo4=";
   };
 
   pnpmDeps = fetchPnpmDeps {
