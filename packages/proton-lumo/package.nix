@@ -28,62 +28,51 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "proton-lumo";
-  version = "0.5.11";
+  version = "0.5.12";
 
   src = fetchFromGitHub {
     owner = "ProtonLumo";
     repo = "lumo-desktop";
     # Upstream does not push tags; this is the merge commit of the release branch.
-    rev = "8009991dd07446206fbd65e101406c4b9d1a22b7";
-    hash = "sha256-hDtRhM712sTNyReJXSZRFOc92Zhzn6bn6H+JQG1hSFk=";
+    rev = "54d374ad3db80d844e22fe67ba352b788728ac31";
+    hash = "sha256-Rmim7njaHAMaFxuJSML4SIxwTS93oMPPclRW3miroKI=";
   };
 
   cargoRoot = "src-tauri";
   buildAndTestSubdir = finalAttrs.cargoRoot;
-  cargoHash = "sha256-81DOyNG/8AneUSW+1xbudlnITLCWvVejvOvEBPCLi1c=";
+  cargoHash = "sha256-rfUrHowaG+UOJ8zV+myhktr/jPvdZrylY+TJLcBmTbI=";
 
   npmDeps = fetchNpmDeps {
     name = "${finalAttrs.pname}-${finalAttrs.version}-npm-deps";
     inherit (finalAttrs) src;
-    hash = "sha256-7rG2tsf8McHaytY2Kj78UpCH7G+GuIw3ouTBWKbmj4U=";
+    hash = "sha256-mkloJHWIQiuGTieQguaa+nmA5C/Dx7pT/10iIkYK1Hw=";
   };
 
   strictDeps = true;
   __structuredAttrs = true;
 
-  patches = [
-    # Updates are delivered through Nix, not the in-app updater
-    ./disable-updater.patch
-  ];
+  # Updates are delivered through Nix, not the in-app updater
+  buildNoDefaultFeatures = true;
 
-  postPatch = ''
-    # disable-updater.patch only covers update checks made through updater.rs
-    if grep -rn --include='*.rs' --exclude=updater.rs \
-      -e updater_builder -e UpdaterExt -e '\.updater()' src-tauri/src; then
-      echo "Found an update check outside updater.rs; extend disable-updater.patch" >&2
-      exit 1
-    fi
-  ''
-  + lib.optionalString stdenv.hostPlatform.isLinux ''
+  postPatch =
+    lib.optionalString stdenv.hostPlatform.isLinux ''
+      substituteInPlace $cargoDepsCopy/*/libappindicator-sys-*/src/lib.rs \
+        --replace-fail "libayatana-appindicator3.so.1" "${libayatana-appindicator}/lib/libayatana-appindicator3.so.1"
 
-    substituteInPlace $cargoDepsCopy/*/libappindicator-sys-*/src/lib.rs \
-      --replace-fail "libayatana-appindicator3.so.1" "${libayatana-appindicator}/lib/libayatana-appindicator3.so.1"
-
-    # The autostart entry would otherwise point at the unwrapped binary in this store path
-    substituteInPlace $cargoDepsCopy/*/tauri-plugin-autostart-*/src/lib.rs \
-      --replace-fail "builder.set_app_path(&current_exe.display().to_string());" \
-                     'builder.set_app_path("${finalAttrs.meta.mainProgram}");'
-  ''
-  + lib.optionalString stdenv.hostPlatform.isDarwin ''
-
-    # The tauri hook shares one cargo target directory with the helper build.
-    # codesign is not available in the sandbox, and strip would replace the
-    # signature anyway, so postFixup signs the bundle.
-    substituteInPlace scripts/build-tools-helper.mjs \
-      --replace-fail "join(crateDir, 'target', target, 'release', 'lumo-tools')" \
-                     "join(process.env.CARGO_TARGET_DIR, target, 'release', 'lumo-tools')" \
-      --replace-fail "run('codesign', ['--force', '--sign', '-', ...launchConstraint, appDir])" ""
-  '';
+      # The autostart entry would otherwise point at the unwrapped binary in this store path
+      substituteInPlace $cargoDepsCopy/*/tauri-plugin-autostart-*/src/lib.rs \
+        --replace-fail "builder.set_app_path(&current_exe.display().to_string());" \
+                       'builder.set_app_path("${finalAttrs.meta.mainProgram}");'
+    ''
+    + lib.optionalString stdenv.hostPlatform.isDarwin ''
+      # The tauri hook shares one cargo target directory with the helper build.
+      # codesign is not available in the sandbox, and strip would replace the
+      # signature anyway, so postFixup signs the bundle.
+      substituteInPlace scripts/build-tools-helper.mjs \
+        --replace-fail "join(crateDir, 'target', target, 'release', 'lumo-tools')" \
+                       "join(process.env.CARGO_TARGET_DIR, target, 'release', 'lumo-tools')" \
+        --replace-fail "run('codesign', ['--force', '--sign', '-', ...launchConstraint, appDir])" ""
+    '';
 
   nativeBuildInputs = [
     cargo-tauri.hook
