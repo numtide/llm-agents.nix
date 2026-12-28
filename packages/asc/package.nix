@@ -12,16 +12,16 @@
 
 buildGoModule.override { go = go-bin; } rec {
   pname = "asc";
-  version = "7.22.1";
+  version = "7.23.0";
 
   src = fetchFromGitHub {
     owner = "rorkai";
     repo = "App-Store-Connect-CLI";
     tag = version;
-    hash = "sha256-1TEW/aK0hk1OITFHoc9FGUDKNzlhiwHyLTWFu48V0TE=";
+    hash = "sha256-UPOW5YSW+PMn9BwAyHAuCFD0s4m20KGtHUhfVGqFmnU=";
   };
 
-  vendorHash = "sha256-mAEa+wND40yhx9M2WfMe92AWcDnrGhg3MMD9Qu/U/Io=";
+  vendorHash = "sha256-kw0dH8k/mwqSvFEV/XqUKC303CXMjo+W4Sp834+qaLs=";
 
   subPackages = [ "." ];
 
