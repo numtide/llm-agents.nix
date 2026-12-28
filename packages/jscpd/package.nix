@@ -12,13 +12,13 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "jscpd";
-  version = "5.4.4";
+  version = "5.5.0";
 
   src = fetchFromGitHub {
     owner = "kucherenko";
     repo = "jscpd";
     tag = "v${version}";
-    hash = "sha256-YPrgBatHZ1DZMl3NKKdhAHOEe3rIkQJGVtoYk1kIasU=";
+    hash = "sha256-iPnmdc6nPGvJ3s1YmyNwizSNrb7N39dphhxQ0Y216Go=";
   };
 
   sourceRoot = "${src.name}/rust";
@@ -29,7 +29,7 @@ rustPlatform.buildRustPackage rec {
     patch -p1 -d "$cargoDepsCopy/source-registry-0/candle-core-0.11.1" < ${./candle-core-llvm21.patch}
   '';
 
-  cargoHash = "sha256-JAB+WnuiYDyj9ZJwmZQHWNSqvV+FDEqJ+SgMbfzmNE8=";
+  cargoHash = "sha256-tkZKsBMg40JCIhlQGf+dV31MNrMeEan07LkydD2nwB8=";
 
   cargoBuildFlags = [
     "-p"
