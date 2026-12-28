@@ -297,15 +297,15 @@ let
     };
   };
 
-  version = "1.1.1";
+  version = "1.1.2";
   # The commit of the tag. Hermes ignores an install stamp without one.
-  rev = "4f19896848cf7d09d934ec99c12f1c2e6c7de6ec";
+  rev = "d8778557d325ba4ad5c7da02ec9717c7e7b72e66";
 
   src = fetchFromGitHub {
     owner = "NousResearch";
     repo = "hermes-agent";
     tag = "v${version}";
-    hash = "sha256-bak/RxrGK/Kq12yJQ5s3ACrW9XU5UsEUtqtFP8Y/PLs=";
+    hash = "sha256-XCBqNsk+4Y9HlsLNSWeb9/q1qowRrdt6BlAjhZlBXZU=";
   };
 
   # Use the major-pinned pnpm from nixpkgs, like the other pnpm packages here.
