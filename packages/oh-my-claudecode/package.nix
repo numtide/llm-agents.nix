@@ -9,16 +9,16 @@
 buildNpmPackage (finalAttrs: {
   npmDepsFetcherVersion = 2;
   pname = "oh-my-claudecode";
-  version = "5.30.0";
+  version = "5.30.1";
 
   src = fetchFromGitHub {
     owner = "yeachan-heo";
     repo = "oh-my-claudecode";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-HwZg3Wq7S7ZoKKgN6PFTzfCOenK/BrUIuTBcs11wk28=";
+    hash = "sha256-c+ojoYcUc9C2jtFJ0L1CBlciLROy4BGRzXu07wU1T3E=";
   };
 
-  npmDepsHash = "sha256-GZAKC6h5Ep7OAQqVnxrLbHgZW/y40m4ZuY+3iepquLw=";
+  npmDepsHash = "sha256-pc+TBkxDX8Qc0acpEyLRlRFQW944aLp2v/c18Twe2QE=";
   makeCacheWritable = true;
 
   # Native deps (better-sqlite3, @ast-grep/napi) need rebuild skipped
