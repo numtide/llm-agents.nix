@@ -12,18 +12,18 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "claw-code";
-  version = "0.1.360-unstable-2026-12-29";
+  version = "0.1.361-unstable-2026-12-29";
 
   src = fetchFromGitHub {
     owner = "ultraworkers";
     repo = "claw-code";
-    rev = "19648b2ce4a7e92ff8ba65f8b7186c22cceaddf5";
-    hash = "sha256-wBsI/r1qg1Vq1lwYD+9OguFNyaVcjeC9tazfrXbk16c=";
+    rev = "ed53428412f98769d4e77797c8fb4dc9614e7f44";
+    hash = "sha256-jJHGZsqlUS2GUrsvjjdxFpTSoHjxXx7x8T+OA1SrPjE=";
   };
 
   sourceRoot = "source/rust";
 
-  cargoHash = "sha256-kA2DZAIocvZkrlwttsmUGvhM3IZEsNlEw0xCZOvE2iA=";
+  cargoHash = "sha256-wO5wAvUdYlJHfYoksHN6hGBI+VixLVdmZySJ5/bYgEY=";
 
   nativeBuildInputs = [ pkg-config ];
 
