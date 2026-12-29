@@ -10,13 +10,13 @@
 
 buildNpmPackage rec {
   pname = "nanocoder";
-  version = "1.32.0";
+  version = "1.33.0";
 
   src = fetchFromGitHub {
     owner = "Nano-Collective";
     repo = "nanocoder";
     tag = "v${version}";
-    hash = "sha256-cq+GC+obqPcvKewMY4ZeMQT1Ir51Wlmk281yxLUd/fE=";
+    hash = "sha256-dn2Mfm6sIPYL1EXpYPckI0dP3iwL94V/rcVJQakrqlU=";
   };
 
   npmDeps = null;
@@ -24,7 +24,7 @@ buildNpmPackage rec {
     inherit pname version src;
     pnpm = pnpm_11;
     fetcherVersion = 4;
-    hash = "sha256-vKLdWxKe++cLZAG+TrMBxM0WM0KkIhUl+kLq4G/Xx4o=";
+    hash = "sha256-RxFpPH2C2UtH/eSPWwOX13xaJ1hk2SKo1QfP7wD2v1Q=";
   };
 
   nativeBuildInputs = [ pnpm_11 ];
