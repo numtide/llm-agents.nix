@@ -38,17 +38,9 @@ stdenv.mkDerivation (finalAttrs: {
   env.ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
 
   # Bundle main-process deps so no node_modules is needed at runtime.
-  # Change the finished config: upstream often edits the plugin list.
   postPatch = ''
     substituteInPlace apps/desktop/electron.vite.config.ts \
-      --replace-fail "export default defineConfig(" "const config: any = defineConfig("
-    cat >> apps/desktop/electron.vite.config.ts <<'EOF'
-    config.main.plugins = config.main.plugins.filter(
-      (plugin: any) => plugin.name !== "vite:externalize-deps",
-    );
-    config.main.build = { ...config.main.build, externalizeDeps: false };
-    export default config;
-    EOF
+      --replace-fail "plugins: [externalizeDepsPlugin()]," "build: { externalizeDeps: false },"
   '';
 
   buildPhase = ''
