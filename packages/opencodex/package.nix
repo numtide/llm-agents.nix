@@ -57,7 +57,9 @@ stdenvNoCC.mkDerivation {
     # Nix provides bun. Drop the npm copy of the runtime.
     rm -rf node_modules/.bun/bun@* node_modules/.bun/@oven+* node_modules/.bin
     find node_modules -xtype l -delete
-    cp -r bin gui src package.json node_modules $out/lib/opencodex/
+    # The sources import files from other folders of the npm package, and new
+    # versions add more of them, so copy all of it.
+    cp -r . $out/lib/opencodex/
 
     makeWrapper ${lib.getExe bun} $out/bin/ocx \
       --add-flags "$out/lib/opencodex/src/cli/index.ts"
