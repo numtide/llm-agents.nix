@@ -1,8 +1,8 @@
 {
-  "version": "2.6.7",
-  "hash": "sha256-pkiPyOek0zTL6rzXarDC2mvJOozJckXx/H6IpHxELoc=",
-  "nodeModulesHash": "sha256-ShR5hUQ1EodeT+d/h5zvOOsE1ZcD3oBZb5m9HxRrypI=",
-  "cargoHash": "sha256-0JNXE0KtXzThEn54+XV6t/MLteNsAQ+VUGAnyRqMnko=",
+  "version": "2.7.0",
+  "hash": "sha256-sQaMx1kDdsgA6WiDwSWCKtsgCSXv9OT1Go6NlZ7Uoic=",
+  "nodeModulesHash": "sha256-ZzRdFjLgM5HKfx1nnTTdJP8hXdTKuD9VtqoBIrtZ+b4=",
+  "cargoHash": "sha256-ibELQ3gVLJycMhbNxwTm+GCtVoYXWQIEmyiIIPw5FA4=",
   "ghosttyVersion": "1.4.0-main+83fb956",
   "ghosttyCommit": "83fb95624b0439ee660c2679b43b38c8b63769cd",
   "ghosttyHash": "sha256-7Veum5VYHIjyYU6XbB0/FGwC1EOjwmE5IA653m5kXrQ=",
