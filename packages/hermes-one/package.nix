@@ -10,6 +10,7 @@
   makeDesktopItem,
   python3,
   node-gyp,
+  rcodesign,
 }:
 
 let
@@ -36,17 +37,25 @@ buildNpmPackage rec {
 
   env.ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
 
+  # The store manages updates, so skip upstream's electron-updater code path.
+  postPatch = ''
+    substituteInPlace src/main/app/updater.ts \
+      --replace-fail "if (!app.isPackaged || isPortableBuild) {" "if (true) {"
+  '';
+
   nativeBuildInputs = [
     makeWrapper
     python3
     node-gyp
   ]
-  ++ lib.optionals stdenv.hostPlatform.isLinux [ copyDesktopItems ];
+  ++ lib.optionals stdenv.hostPlatform.isLinux [ copyDesktopItems ]
+  ++ lib.optionals stdenv.hostPlatform.isDarwin [ rcodesign ];
 
   buildPhase = ''
     runHook preBuild
 
     npx electron-vite build
+    cp -r node_modules "$NIX_BUILD_TOP/"
 
     # Prune first, it reinstalls better-sqlite3 and would drop the addon.
     npm prune --omit=dev
@@ -60,26 +69,38 @@ buildNpmPackage rec {
   installPhase = ''
     runHook preInstall
 
-    mkdir -p $out/share/hermes-one $out/bin
+    ${lib.optionalString stdenv.hostPlatform.isLinux ''
+      mkdir -p $out/share/hermes-one $out/bin
 
-    cp -r out package.json $out/share/hermes-one/
+      cp -r out package.json $out/share/hermes-one/
 
-    # Runtime dependencies for the main process: electron-vite externalizes
-    # everything in package.json "dependencies" (better-sqlite3, i18next,
-    # electron-updater, ...), so they must exist in node_modules.
-    mv node_modules/better-sqlite3/build/Release/better_sqlite3.node .
-    rm -r node_modules/better-sqlite3/build
-    install -D better_sqlite3.node node_modules/better-sqlite3/build/Release/better_sqlite3.node
-    cp -r node_modules $out/share/hermes-one/
+      # Runtime dependencies for the main process: electron-vite externalizes
+      # everything in package.json "dependencies" (better-sqlite3, i18next,
+      # electron-updater, ...), so they must exist in node_modules.
+      mv node_modules/better-sqlite3/build/Release/better_sqlite3.node .
+      rm -r node_modules/better-sqlite3/build
+      install -D better_sqlite3.node node_modules/better-sqlite3/build/Release/better_sqlite3.node
+      cp -r node_modules $out/share/hermes-one/
 
-    install -Dm644 build/icon.png $out/share/icons/hicolor/512x512/apps/hermes-one.png
+      install -Dm644 build/icon.png $out/share/icons/hicolor/512x512/apps/hermes-one.png
 
-    # app.isPackaged stays false on purpose: upstream skips its
-    # electron-updater code path in that case, which is what we want for a
-    # store-managed install.
-    makeWrapper ${lib.getExe electron} $out/bin/hermes-one \
-      --add-flags $out/share/hermes-one \
-      --inherit-argv0
+      makeWrapper ${lib.getExe electron} $out/bin/hermes-one \
+        --add-flags $out/share/hermes-one \
+        --inherit-argv0
+    ''}
+
+    ${lib.optionalString stdenv.hostPlatform.isDarwin ''
+      cp -R ${electron.dist} dist
+      chmod -R u+w dist
+      node "$NIX_BUILD_TOP/node_modules/electron-builder/cli.js" --dir --publish never \
+        -c.electronDist=dist -c.electronVersion=${electron.version} \
+        -c.npmRebuild=false -c.mac.identity=null -c.directories.output=release
+
+      mkdir -p $out/Applications $out/bin
+      cp -R release/mac*/*.app $out/Applications/
+      rcodesign sign $out/Applications/*.app
+      makeWrapper $out/Applications/*.app/Contents/MacOS/* $out/bin/hermes-one
+    ''}
 
     runHook postInstall
   '';
