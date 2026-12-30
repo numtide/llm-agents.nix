@@ -1,5 +1,6 @@
 {
   alsa-lib,
+  aws-lc,
   bun,
   cctools,
   copyDesktopItems,
@@ -286,6 +287,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ++ lib.optionals isDarwin [ darwin.autoSignDarwinBinariesHook ];
 
   buildInputs = [
+    aws-lc
     sqlite
     zstd
   ]
