@@ -4,18 +4,20 @@
   python3,
   fetchFromGitHub,
   git,
+  procps,
+  tzdata,
 }:
 
 python3.pkgs.buildPythonApplication rec {
   pname = "hermes-hud";
-  version = "0.5.0";
+  version = "0.6.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "joeynyc";
     repo = "hermes-hud";
     tag = "v${version}";
-    hash = "sha256-Osn/+7qnRQORBJLWgngLT2BU0EVu2xyRN7De619IDNI=";
+    hash = "sha256-YMHMwESgj1zouneuUldN6KsEFtAOEFRwiLY5bU42kzQ=";
   };
 
   build-system = with python3.pkgs; [
@@ -35,6 +37,10 @@ python3.pkgs.buildPythonApplication rec {
     python3.pkgs.pytestCheckHook
     # tests create git repos to exercise the projects collector
     git
+    # the health collector runs ps to look up a pid
+    procps
+    # tests set TZ to a named zone
+    tzdata
   ];
 
   passthru.category = "AI Assistants";
