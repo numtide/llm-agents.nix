@@ -161,6 +161,9 @@ stdenv.mkDerivation {
         mkdir -p "$out/bin" "$out/lib" "$out/share"
         cp -r usr/lib/chatgpt "$out/lib/"
         cp -r usr/share/applications usr/share/pixmaps "$out/share/"
+        # Fuzzel only looks for pixmaps in /usr/share.
+        install -Dm644 usr/share/pixmaps/chatgpt.png \
+          "$out/share/icons/hicolor/512x512/apps/chatgpt.png"
         ln -s ../lib/chatgpt/codex-launcher "$out/bin/chatgpt"
 
         # Plasma 5 is gone from nixpkgs.
