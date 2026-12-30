@@ -17,8 +17,8 @@ rustPlatform.buildRustPackage rec {
   src = fetchFromGitHub {
     owner = "ultraworkers";
     repo = "claw-code";
-    rev = "ed53428412f98769d4e77797c8fb4dc9614e7f44";
-    hash = "sha256-jJHGZsqlUS2GUrsvjjdxFpTSoHjxXx7x8T+OA1SrPjE=";
+    rev = "fd37fef26a5dbd678bc96d1cc0f77ba1aa06b21f";
+    hash = "sha256-YxkxZNDz01Mmt5qGTFlYAjzCUp58H5KVGriGRHvK5bs=";
   };
 
   sourceRoot = "source/rust";
