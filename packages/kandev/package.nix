@@ -53,13 +53,13 @@
 
 let
   pname = "kandev";
-  version = "0.110.0";
+  version = "0.112.0";
 
   src = fetchFromGitHub {
     owner = "kdlbs";
     repo = "kandev";
     tag = "v${version}";
-    hash = "sha256-KGXncdFbCHXT9/rFaYRetPvlvmdhNme9Ubm3wp+jwVk=";
+    hash = "sha256-KPgdiw4rrrOR1+RlcvgivmZ4DBsUgxnyZull1cDdiDY=";
   };
 
   runtimeTools = [
@@ -178,7 +178,7 @@ buildGoModule (_finalAttrs: {
   inherit pname version src;
 
   modRoot = "apps/backend";
-  vendorHash = "sha256-oaCTGE6JngRxpO22v5oF0alWLZoiAIqau+5GQ8VIGzY=";
+  vendorHash = "sha256-ugqbtFBTPBlQ+nrwQ7sTPhtUlHaS1eZbTokj71xvKfk=";
   # Keep the vendor FOD independent of our source patch so nix-update can
   # compute vendorHash even when the patch needs a rebase.
   overrideModAttrs = _: _: {
@@ -202,9 +202,11 @@ buildGoModule (_finalAttrs: {
   patches = [ ./prefer-native-acp-runtimes.patch ];
 
   postPatch = ''
-    # Install-script tests run sh with a fake curl first on an FHS PATH.
-    substituteInPlace apps/backend/internal/agent/agents/{devin,goose,muse,freehand}_acp_test.go \
-      --replace-fail '":/usr/bin:/bin"' '":" + os.Getenv("PATH")'
+    # Install-script tests run sh with a fake curl first on an FHS PATH. New
+    # agents bring new tests of this kind, so change all of them.
+    sed -i apps/backend/internal/agent/agents/*_test.go \
+      -e 's|":/usr/bin:/bin"|":" + os.Getenv("PATH")|' \
+      -e 's|"/usr/bin", "/bin"|os.Getenv("PATH")|'
 
     # The auth setup script runs under an empty env; nix's bash has no default PATH.
     substituteInPlace apps/backend/internal/agent/agents/claude_acp_test.go \

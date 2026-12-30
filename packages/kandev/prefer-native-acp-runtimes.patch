@@ -813,32 +813,18 @@ diff --git a/apps/backend/internal/agentctl/server/utility/acp_executor.go b/app
 index f6746370..fd6c6e29 100644
 --- a/apps/backend/internal/agentctl/server/utility/acp_executor.go
 +++ b/apps/backend/internal/agentctl/server/utility/acp_executor.go
-@@ -1649,13 +1649,17 @@ var allowedProbeCommands = map[string]string{
+@@ -1649,6 +1649,11 @@ var allowedProbeCommands = map[string]string{
  	"agy_acp_server.par": "agy_acp_server.par",
  	"agy_acp_server.exe": "agy_acp_server.exe",
  	"auggie":             "auggie",
 +	"copilot":            "copilot",
++	"droid":              "droid",
++	"gemini":             "gemini",
++	"kilocode":           "kilocode",
++	"qwen":               "qwen",
  	"cursor-agent":       "cursor-agent",
  	"devin":              "devin",
-+	"droid":              "droid",
  	"freehand":           "freehand",
-+	"gemini":             "gemini",
- 	"goose":              "goose",
- 	"grok":               "grok",
- 	"hermes":             "hermes",
-+	"kilocode":           "kilocode",
- 	"kimi":               "kimi",
- 	"mcode":              "mcode",
- 	"kiro-cli-chat":      "kiro-cli-chat",
- 	"mock-agent":         "mock-agent",
-@@ -1663,6 +1667,7 @@ var allowedProbeCommands = map[string]string{
- 	"omp":                "omp",
- 	openCodeCommand:      openCodeCommand,
- 	"qodercli":           "qodercli",
-+	"qwen":               "qwen",
- 	"traecli":            "traecli",
- }
- 
 diff --git a/apps/backend/internal/agentctl/server/utility/probe_allowlist_test.go b/apps/backend/internal/agentctl/server/utility/probe_allowlist_test.go
 index c6d2ef0e..ecb5d499 100644
 --- a/apps/backend/internal/agentctl/server/utility/probe_allowlist_test.go
