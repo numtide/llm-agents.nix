@@ -15,16 +15,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "but";
-  version = "0.23.7";
+  version = "0.23.8";
 
   src = fetchFromGitHub {
     owner = "gitbutlerapp";
     repo = "gitbutler";
     tag = "release/${finalAttrs.version}";
-    hash = "sha256-2q7OBZmk7/R+uZ96k6PYIn3F1SyzN61D7/6p+LjYFbA=";
+    hash = "sha256-PeoI6FGNqvFTC5b3pklzNG9gvl+hp9lYPfVeeIXrD5U=";
   };
 
-  cargoHash = "sha256-8IJvzWCqHdP1DFCs0Uo5sjSjHn8Nfhd2j91dxcrljNk=";
+  cargoHash = "sha256-OcehwfEaYKnFPvSW/WN4BCBsWjdeYw79BG1rEaKEeqI=";
 
   # Upstream enables git2's `unstable-sha256`, so libgit2-sys probes the
   # `libgit2-experimental` pkg-config module, which nixpkgs does not ship;
@@ -34,9 +34,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # Upstream pins a specific stable channel; allow building with nixpkgs' rustc.
   postPatch = ''
     rm -f rust-toolchain.toml
-    # nixpkgs' rustc uses LLVM 21, whose vpdpbusd.256 signature does not match
-    # core::arch's; drop adler32furious' VNNI kernels until rustc uses LLVM 22.
-    patch -p1 -d "$cargoDepsCopy/source-registry-0/adler32furious-0.1.1" < ${./adler32furious-llvm21.patch}
   '';
 
   nativeBuildInputs = [
