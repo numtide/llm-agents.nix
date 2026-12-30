@@ -10,13 +10,13 @@
 
 buildGoModule.override { go = go-bin; } rec {
   pname = "mardi-gras";
-  version = "0.37.0";
+  version = "0.37.1";
 
   src = fetchFromGitHub {
     owner = "quietpublish";
     repo = "mardi-gras";
     tag = "v${version}";
-    hash = "sha256-kgj/ZFByLlv8AIa7Dv9giaUm6+z0jq6VhPbMvXYZm7k=";
+    hash = "sha256-359WXMGMVGAeIMXEcy1bTyqwRCiQ6pcN6+n5Lt8kqLU=";
   };
 
   vendorHash = "sha256-odLTQpKlRXb13SD1VhUxhNf7kJaAnuSwhFCzTCMMTmQ=";
