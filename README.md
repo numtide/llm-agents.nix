@@ -281,6 +281,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>grok-build-desktop</strong> - Grok Build (formerly Cursor) desktop code editor</summary>
+
+- **Source**: binary
+- **License**: unfree
+- **Homepage**: https://cursor.com/
+- **Usage**: `nix run github:numtide/llm-agents.nix#grok-build-desktop -- --help`
+- **Nix**: [packages/grok-build-desktop/package.nix](packages/grok-build-desktop/package.nix)
+
+</details>
+<details>
 <summary><strong>hax</strong> - Minimalist, terminal-native coding agent written in C</summary>
 
 - **Source**: source
