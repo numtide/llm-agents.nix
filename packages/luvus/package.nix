@@ -64,6 +64,13 @@ rustPlatform.buildRustPackage (finalAttrs: {
         let mut reader = pair.master.try_clone_reader().expect("reader");
         std::thread::spawn(move || std::io::copy(&mut reader, &mut std::io::sink()));' \
       --replace-fail 'Duration::from_secs(6)' 'Duration::from_secs(10)'
+
+    # On a busy builder the detached child needs more than 0.05 s to start, and
+    # the three rounds more than 2 s. The child sleeps 30 s, so a pipe that
+    # stays open still fails the test.
+    substituteInPlace src/app/board/tests.rs \
+      --replace-fail 'gate_detached_child_helper & sleep 0.05;' 'gate_detached_child_helper & sleep 1;' \
+      --replace-fail 'started.elapsed() < std::time::Duration::from_secs(2)' 'started.elapsed() < std::time::Duration::from_secs(20)'
   '';
 
   # needs git worktrees and curl for a file:// fetch
