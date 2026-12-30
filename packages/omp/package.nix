@@ -59,11 +59,20 @@ stdenv.mkDerivation {
   pname = "omp";
   inherit version src;
 
-  cargoDeps = rustPlatform.fetchCargoVendor {
-    name = "omp-${version}-cargo-vendor";
-    inherit src;
-    hash = cargoHash;
-  };
+  # The vendor step runs cargo on the git dependencies. The workspace of tern
+  # sets `trim-paths` too, see `env` below.
+  cargoDeps =
+    (rustPlatform.fetchCargoVendor {
+      name = "omp-${version}-cargo-vendor";
+      inherit src;
+      hash = cargoHash;
+    }).overrideAttrs
+      {
+        env = {
+          RUSTC_BOOTSTRAP = 1;
+          CARGO_UNSTABLE_TRIM_PATHS = "true";
+        };
+      };
 
   nativeBuildInputs = [
     bun2nixLib.hook
@@ -189,7 +198,8 @@ stdenv.mkDerivation {
     ''}
 
     echo "Building Rust native addon..."
-    cargo build --release -p omp-natives \
+    # etude (git dependency) declares a newer rustc than nixpkgs has.
+    cargo build --release --ignore-rust-version -p omp-natives \
       --target ${rustTarget} --target-dir target
 
     mkdir -p packages/natives/native
