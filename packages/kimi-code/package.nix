@@ -19,20 +19,20 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "kimi-code";
-  version = "2.11.1";
+  version = "2.12.0";
 
   src = fetchFromGitHub {
     owner = "MoonshotAI";
     repo = "kimi-code";
     tag = "@moonshot-ai/kimi-code@${finalAttrs.version}";
-    hash = "sha256-2giCpWc74i0voRUUUP1r+xeXmiiyEEYUp2jJduZHzJg=";
+    hash = "sha256-Z2soDPSD8rmxC0QUagbL5lNO2+szweT5atSMqitqJrk=";
   };
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
     fetcherVersion = 3;
-    hash = "sha256-P9gFuJR993lrGWIeA1oM46xpYCKEMjp/UJ8xCHUR73o=";
+    hash = "sha256-i0aJkVJnPrMyl3kXf6lNNsumJNGeAzcIQH+S7dtixYA=";
   };
 
   nativeBuildInputs = [
