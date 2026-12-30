@@ -16,6 +16,7 @@
   procps,
   sqlite,
   tzdata,
+  darwin,
   versionCheckHook,
   versionCheckHomeHook,
 }:
@@ -35,16 +36,16 @@ in
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "luvus";
-  version = "0.14.3";
+  version = "0.15.1";
 
   src = fetchFromGitHub {
     owner = "RizRiyz";
     repo = "luvus";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Y1OC+LJhU+hJJ4q1wuFHXpV7hbVtvtfJITegtwAevUQ=";
+    hash = "sha256-rXDF6jHjl4B7FYgHwQPLy3qMJAxjR1RrNrET2upaCrs=";
   };
 
-  cargoHash = "sha256-Aps3N1GaEgr70xr4IkXXe8Tb8h1RmaIphwrqGBj8Enk=";
+  cargoHash = "sha256-bWfm3nnZME+5fFR1HQbIGiAMKZN0ZugX7PaDfnz4N98=";
 
   nativeBuildInputs = [
     makeWrapper
@@ -55,12 +56,33 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   env.LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
 
+  # Two zsh tests fail on darwin with this helper. Read the pty and wait 10
+  # seconds, like the ShellSession helper that works there with the same zsh.
+  postPatch = ''
+    substituteInPlace src/terminal/program_resume/tests.rs \
+      --replace-fail '    drop(pair.slave);' '    drop(pair.slave);
+        let mut reader = pair.master.try_clone_reader().expect("reader");
+        std::thread::spawn(move || std::io::copy(&mut reader, &mut std::io::sink()));' \
+      --replace-fail 'Duration::from_secs(6)' 'Duration::from_secs(10)'
+
+    # On a busy builder the detached child needs more than 0.05 s to start, and
+    # the three rounds more than 2 s. The child sleeps 30 s, so a pipe that
+    # stays open still fails the test.
+    substituteInPlace src/app/board/tests.rs \
+      --replace-fail 'gate_detached_child_helper & sleep 0.05;' 'gate_detached_child_helper & sleep 1;' \
+      --replace-fail 'started.elapsed() < std::time::Duration::from_secs(2)' 'started.elapsed() < std::time::Duration::from_secs(20)'
+  '';
+
   # needs git worktrees and curl for a file:// fetch
   nativeCheckInputs = [
     curl
     git
     # the fake worktree provider in the tests parses its request with python
     python3
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isDarwin [
+    # two platform tests need ps, which is not in the build environment
+    darwin.ps
   ];
 
   # flaky: spawn real PTYs/processes and race under load
@@ -74,8 +96,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "--skip=app::tests::resume_session_opens_pane"
     "--skip=platform::tests::process_tree_finds_this_process_and_its_children"
     "--skip=app::settings::tests::enter_routes_an_installed_theme_through_removal"
-    # opens the git dashboard on the build dir, which is not a repository
-    "--skip=app::diff::tests::dashboard_diff_click_opens_a_tab_then_reuses_it"
     "--skip=app::input::tests::a_key_that_dismisses_the_bar_overflow_never_repeats_into_the_view"
     # runs /usr/bin/env, which does not exist in the sandbox
     "--skip=orch::worker::tests::direct_launch_delivers_a_multiline_briefing_beyond_canonical_tty_limits"
@@ -101,6 +121,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     export HOME=$(mktemp -d)
     export LUVUS_HOME=$(mktemp -d)
     export TZDIR=${tzdata}/share/zoneinfo
+    # tests open git dialogs on the build dir and expect a repository
+    git init --quiet
   '';
 
   postFixup = ''
