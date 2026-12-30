@@ -29,6 +29,7 @@
   libicns,
   writeDarwinBundle,
   xcbuild,
+  connectEnv ? { },
 }:
 
 let
@@ -156,7 +157,8 @@ stdenv.mkDerivation {
     T3CODE_CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsudDMuY29kZXMk";
     T3CODE_CLERK_JWT_TEMPLATE = "t3-relay";
     T3CODE_CLERK_CLI_OAUTH_CLIENT_ID = "hzxSgY2cH10sDU2r";
-  };
+  }
+  // connectEnv;
 
   pnpmDeps = fetchPnpmDeps {
     inherit

@@ -3,7 +3,9 @@
   callPackage,
   stdenvNoCC,
   makeBinaryWrapper,
-  t3code-unwrapped ? callPackage ./unwrapped.nix { },
+  # Overrides for the T3 Connect identifiers, e.g. for a self-hosted relay.
+  connectEnv ? { },
+  t3code-unwrapped ? callPackage ./unwrapped.nix { inherit connectEnv; },
   codex,
   claude-code,
   grok,
