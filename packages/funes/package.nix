@@ -13,16 +13,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "funes";
-  version = "1.15.0";
+  version = "1.16.0";
 
   src = fetchFromGitHub {
     owner = "huggingface";
     repo = "funes";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-I9J0lQiA2yRLDlmTUQvOWhtsUYHTS56ean9OojEzSO0=";
+    hash = "sha256-5PhMJohyUYQL5V4RA67MOxBOoksnAPFNw5PeVWYcGIw=";
   };
 
-  cargoHash = "sha256-0kCpk36MJVBgkJelrbgT6YU15J+wz77qiltGfqKP/rI=";
+  cargoHash = "sha256-6Ea9aUi9zxETfP5QFxLwT2Y4SQc3qKlmhc7ImkyAK/0=";
 
   postPatch = ''
     # Release CI stamps the version on the tag; the tagged Cargo.toml still
