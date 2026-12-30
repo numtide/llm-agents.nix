@@ -49,13 +49,13 @@ in
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "gitbutler";
-  version = "0.23.7";
+  version = "0.23.8";
 
   src = fetchFromGitHub {
     owner = "gitbutlerapp";
     repo = "gitbutler";
     tag = "release/${finalAttrs.version}";
-    hash = "sha256-2q7OBZmk7/R+uZ96k6PYIn3F1SyzN61D7/6p+LjYFbA=";
+    hash = "sha256-PeoI6FGNqvFTC5b3pklzNG9gvl+hp9lYPfVeeIXrD5U=";
   };
 
   # Upstream enables git2's `unstable-sha256`, so libgit2-sys probes the
@@ -69,10 +69,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
   postPatch = ''
     ${stripNodeRuntime}
 
-    # nixpkgs' rustc uses LLVM 21, whose vpdpbusd.256 signature does not match
-    # core::arch's; drop adler32furious' VNNI kernels until rustc uses LLVM 22.
-    patch -p1 -d "$cargoDepsCopy/source-registry-0/adler32furious-0.1.1" < ${./adler32furious-llvm21.patch}
-
     tauriConfRelease="crates/gitbutler-tauri/tauri.conf.release.json"
     jq '.
         | (.version = "${finalAttrs.version}")
@@ -85,14 +81,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   '';
 
-  cargoHash = "sha256-8IJvzWCqHdP1DFCs0Uo5sjSjHn8Nfhd2j91dxcrljNk=";
+  cargoHash = "sha256-OcehwfEaYKnFPvSW/WN4BCBsWjdeYw79BG1rEaKEeqI=";
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
     fetcherVersion = 3;
     postPatch = stripNodeRuntime;
-    hash = "sha256-StHsa/7OP7kLBbaqnruIjPArXjtO6u20V0GpRBq97kI=";
+    hash = "sha256-aFDq01EYhM7hfOgLAx6/n0hTLeNbdWZbA0Jl0TdWs3A=";
   };
 
   nativeBuildInputs = [
