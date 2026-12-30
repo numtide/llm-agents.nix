@@ -3,6 +3,7 @@
   callPackage,
   stdenvNoCC,
   makeBinaryWrapper,
+  rcodesign,
   # Overrides for the T3 Connect identifiers, e.g. for a self-hosted relay.
   connectEnv ? { },
   t3code-unwrapped ? callPackage ./unwrapped.nix { inherit connectEnv; },
@@ -28,6 +29,12 @@ let
   # Without this the desktop app falls back to process.execPath (bare electron)
   # for `Exec=` in the t3code:// URL handler entry it writes on Linux.
   launcherPathFlag = lib.optionalString stdenvNoCC.hostPlatform.isLinux ''--set-default T3CODE_DESKTOP_LAUNCHER_PATH "$desktop/bin/t3code-desktop"'';
+  macApp = "$desktop/Applications/${t3code-unwrapped.appName}.app";
+  launcher =
+    if stdenvNoCC.hostPlatform.isDarwin then
+      "${macApp}/Contents/MacOS/${t3code-unwrapped.appName}"
+    else
+      "${t3code-unwrapped.desktop}/bin/t3code-desktop";
 in
 stdenvNoCC.mkDerivation {
   pname = "t3code";
@@ -41,7 +48,10 @@ stdenvNoCC.mkDerivation {
   dontUnpack = true;
   strictDeps = true;
 
-  nativeBuildInputs = [ makeBinaryWrapper ];
+  nativeBuildInputs = [
+    makeBinaryWrapper
+  ]
+  ++ lib.optional stdenvNoCC.hostPlatform.isDarwin rcodesign;
 
   installPhase = ''
     runHook preInstall
@@ -53,23 +63,19 @@ stdenvNoCC.mkDerivation {
       ${telemetryFlag}
     cp -rs --no-preserve=mode ${t3code-unwrapped}/share "$out/share"
 
-    makeWrapper ${t3code-unwrapped.desktop}/bin/t3code-desktop \
+    ${lib.optionalString stdenvNoCC.hostPlatform.isDarwin ''
+      cp -R --no-preserve=ownership ${t3code-unwrapped.app}/Applications "$desktop/"
+      chmod -R u+w "$desktop/Applications"
+      substituteInPlace "${macApp}/Contents/Info.plist" --replace-fail @providerPath@ ${providerBinPath}
+      rcodesign sign "${macApp}"
+    ''}
+    makeWrapper "${launcher}" \
       "$desktop/bin/t3code-desktop" \
       ${pathPrefixFlag} \
       ${telemetryFlag} \
       ${launcherPathFlag} \
       --inherit-argv0
     cp -rs --no-preserve=mode ${t3code-unwrapped.desktop}/share "$desktop/share"
-
-    ${lib.optionalString stdenvNoCC.hostPlatform.isDarwin ''
-      sourceApp=${lib.escapeShellArg "${t3code-unwrapped.desktop}/Applications/${t3code-unwrapped.appName}.app"}
-      targetApp="$desktop/Applications/${t3code-unwrapped.appName}.app"
-      mkdir -p "$targetApp/Contents/MacOS"
-      ln -s "$sourceApp/Contents/Info.plist" "$targetApp/Contents/Info.plist"
-      ln -s "$sourceApp/Contents/Resources" "$targetApp/Contents/Resources"
-      ln -s ../../../../bin/t3code-desktop \
-        "$targetApp/Contents/MacOS/${t3code-unwrapped.appName}"
-    ''}
 
     runHook postInstall
   '';

@@ -27,7 +27,7 @@
   vulkan-loader,
   cctools,
   libicns,
-  writeDarwinBundle,
+  writeText,
   xcbuild,
   connectEnv ? { },
 }:
@@ -120,6 +120,39 @@ let
     else
       "assets/prod/black-universal-1024.png";
 
+  macApp = {
+    appId = "com.t3tools.t3code";
+    productName = appName;
+    asar = false;
+    electronDist = "electron";
+    electronVersion = electron_44.version;
+    extraResources = [
+      {
+        from = "${resourceMonitor}/bin";
+        to = "resource-monitor";
+      }
+    ];
+    files = [ "index.js" ];
+    mac = {
+      icon = "icon.icns";
+      identity = null;
+      extendInfo = {
+        LSEnvironment = {
+          PATH = "@providerPath@:/usr/bin:/bin:/usr/sbin:/sbin";
+          T3CODE_TELEMETRY_ENABLED = "false";
+        };
+        NSAppleEventsUsageDescription = "T3 Code lets commands run by terminals and coding agents control other apps.";
+        NSLocalNetworkUsageDescription = "T3 Code connects to devices on your local network for remote environments and commands run by terminals and coding agents.";
+      };
+    };
+    protocols = [
+      {
+        name = "T3 Code";
+        schemes = [ "t3code" ];
+      }
+    ];
+  };
+
   desktopItem = makeDesktopItem {
     name = "t3code";
     desktopName = appName;
@@ -145,7 +178,8 @@ stdenv.mkDerivation {
   outputs = [
     "out"
     "desktop"
-  ];
+  ]
+  ++ lib.optional stdenv.hostPlatform.isDarwin "app";
 
   strictDeps = true;
   __structuredAttrs = true;
@@ -190,7 +224,6 @@ stdenv.mkDerivation {
   ++ lib.optionals stdenv.hostPlatform.isDarwin [
     cctools.libtool
     libicns
-    writeDarwinBundle
     xcbuild
   ];
 
@@ -207,7 +240,8 @@ stdenv.mkDerivation {
   # backend would treat the store path as the workspace root (#9182).
   postPatch = ''
     substituteInPlace apps/desktop/src/app/DesktopEnvironment.ts \
-      --replace-fail "backendCwd: input.isPackaged ? homeDirectory : appRoot," "backendCwd: homeDirectory,"
+      --replace-fail "backendCwd: input.isPackaged ? homeDirectory : appRoot," "backendCwd: homeDirectory," \
+      --replace-fail "const appRoot = input.isPackaged ? input.appPath : rootDir;" "const appRoot = rootDir;"
 
     spdxRev=$(sed -n 's/^const SPDX_LICENSE_LIST_REVISION = "\(.*\)";/\1/p' scripts/lib/third-party-licenses.ts)
     if [[ "$spdxRev" != "${spdxLicenses.rev}" ]]; then
@@ -302,10 +336,12 @@ stdenv.mkDerivation {
         -o -path '*/node-pty/third_party' \) \
       -prune -exec rm -r {} +
 
-    mkdir -p "$desktop/bin"
-    makeWrapper ${lib.getExe electron_44} "$desktop/bin/t3code-desktop" \
-      --add-flags "$desktop/libexec/t3code/apps/desktop" \
-      --inherit-argv0
+    ${lib.optionalString stdenv.hostPlatform.isLinux ''
+      mkdir -p "$desktop/bin"
+      makeWrapper ${lib.getExe electron_44} "$desktop/bin/t3code-desktop" \
+        --add-flags "$desktop/libexec/t3code/apps/desktop" \
+        --inherit-argv0
+    ''}
 
     mkdir -p "$desktop/share/icons/hicolor/scalable/apps"
     install -Dm444 ${desktopIcon} "$desktop/share/icons/t3code.png"
@@ -317,12 +353,16 @@ stdenv.mkDerivation {
         -path '*/node-pty/prebuilds/darwin-*/spawn-helper' \
         -exec chmod 755 {} +
 
-      mkdir -p "$desktop/Applications/${appName}.app/Contents/"{MacOS,Resources}
-      png2icns \
-        "$desktop/Applications/${appName}.app/Contents/Resources/t3code.icns" \
-        ${desktopIcon}
-      ${stdenv.shell} ${lib.getExe writeDarwinBundle} \
-        "$desktop" "${appName}" t3code-desktop t3code
+      mkdir mac
+      png2icns mac/icon.icns ${desktopIcon}
+      cp -R ${electron_44.dist} mac/electron
+      chmod -R u+w mac/electron
+      echo "require('$desktop/libexec/t3code/apps/desktop');" > mac/index.js
+      echo '{ "name": "t3code", "productName": "${appName}", "version": "${version}" }' > mac/package.json
+      node apps/desktop/node_modules/electron-builder/cli.js --dir --publish never \
+        --projectDir mac --config ${writeText "electron-builder.json" (builtins.toJSON macApp)}
+      mkdir -p "$app/Applications"
+      cp -R mac/dist/mac*/*.app "$app/Applications/"
     ''}
 
     runHook postInstall
