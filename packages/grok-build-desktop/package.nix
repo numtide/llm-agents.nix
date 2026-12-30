@@ -32,7 +32,7 @@ let
   };
 
   meta = {
-    description = "Grok Build (formerly Cursor) desktop code editor";
+    description = "Grok Build desktop editor, formerly Cursor (grok-build, cursor)";
     homepage = "https://cursor.com/";
     downloadPage = "https://cursor.com/download";
     changelog = "https://cursor.com/changelog";

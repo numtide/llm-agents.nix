@@ -271,17 +271,18 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
-<summary><strong>grok</strong> - Grok Build, xAI's agentic coding tool</summary>
+<summary><strong>grok</strong> - Grok Build CLI for terminal sessions (grok, agent, cursor-agent)</summary>
 
 - **Source**: binary
 - **License**: unfree
 - **Homepage**: https://grok.com/product/build
 - **Usage**: `nix run github:numtide/llm-agents.nix#grok -- --help`
 - **Nix**: [packages/grok/package.nix](packages/grok/package.nix)
+- **Documentation**: See [packages/grok/README.md](packages/grok/README.md) for detailed usage
 
 </details>
 <details>
-<summary><strong>grok-build-desktop</strong> - Grok Build (formerly Cursor) desktop code editor</summary>
+<summary><strong>grok-build-desktop</strong> - Grok Build desktop editor, formerly Cursor (grok-build, cursor)</summary>
 
 - **Source**: binary
 - **License**: unfree

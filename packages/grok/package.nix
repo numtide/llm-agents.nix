@@ -148,7 +148,7 @@ stdenv.mkDerivation {
   );
 
   meta = with lib; {
-    description = "Grok Build, xAI's agentic coding tool";
+    description = "Grok Build CLI for terminal sessions (grok, agent, cursor-agent)";
     homepage = "https://grok.com/product/build";
     changelog = "https://grok.com/product/build/changelog";
     license = flake.lib.licenses.unfree;
