@@ -1,0 +1,3 @@
+# The evaluator runs these; sources.nix is generated from qlfile.lock.
+upstream/nix/*
+!upstream/nix/sources.nix
