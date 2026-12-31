@@ -49,6 +49,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>bob-shell</strong> - IBM Bob's AI coding agent for the terminal</summary>
+
+- **Source**: binary
+- **License**: unfree
+- **Homepage**: https://bob.ibm.com/
+- **Usage**: `nix run github:numtide/llm-agents.nix#bob-shell -- --help`
+- **Nix**: [packages/bob-shell/package.nix](packages/bob-shell/package.nix)
+
+</details>
+<details>
 <summary><strong>chatgpt</strong> - Desktop application for ChatGPT and Codex</summary>
 
 - **Source**: binary
