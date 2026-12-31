@@ -1,18 +1,18 @@
 {
-  "version": "20.10192.1",
+  "version": "20.12914.0",
   "versions": {
-    "x86_64-linux": "20.10192.1",
-    "aarch64-linux": "20.10192.1",
+    "x86_64-linux": "20.12914.0",
+    "aarch64-linux": "20.12914.0",
     "aarch64-darwin": "20.12914.0"
   },
   "urls": {
-    "x86_64-linux": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.10192.1_amd64.deb",
-    "aarch64-linux": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.10192.1_arm64.deb",
+    "x86_64-linux": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.12914.0_amd64.deb",
+    "aarch64-linux": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.12914.0_arm64.deb",
     "aarch64-darwin": "https://downloads.claude.ai/releases/darwin/universal/20.12914.0/Claude-c0a659259ee1fa5e00247be63d1a97ab0588ab31.zip"
   },
   "hashes": {
-    "x86_64-linux": "sha256-DJz/qqGj0PjlK5UDUe65M48RCmfr8qLf7bAXrtBaK2E=",
-    "aarch64-linux": "sha256-dCVT/kyLJ0CKVKsC5eA2boo+E1GIlmOW2p5Iz5j0Jz4=",
+    "x86_64-linux": "sha256-66I/HywV6Ts1gVin9qdFB7hl93x6q91W2NeuyrAfBro=",
+    "aarch64-linux": "sha256-r33iEuFbKpMRhZfTwEZCjsNDPWg5X0ZDpfywKU/g2xQ=",
     "aarch64-darwin": "sha256-2WovbKUKoQouvbJW9NOw3hseZqNVUt4ktAXar6UW1bo="
   }
 }
