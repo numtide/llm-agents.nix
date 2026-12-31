@@ -60,11 +60,8 @@ stdenvNoCC.mkDerivation {
     # Keep the updater targeting the unwrapped build inputs.
     inherit (ovis-unwrapped) ptySidecar updater;
     unwrapped = ovis-unwrapped;
-    # Each links to `herdr-web-ui.js` in that agent's extensions directory, as upstream's installers write it.
-    integrations = {
-      pi = "${ovis-unwrapped}/share/ovis/integrations/pi/herdr-web-ui.js";
-      gjc = "${ovis-unwrapped}/share/ovis/integrations/gjc/herdr-web-ui.js";
-    };
+    # Links to `herdr-web-ui.js` in pi's extensions directory, as upstream's installer writes it.
+    integrations.pi = "${ovis-unwrapped}/share/ovis/integrations/pi/herdr-web-ui.js";
   };
 
   meta = ovis-unwrapped.meta // {
