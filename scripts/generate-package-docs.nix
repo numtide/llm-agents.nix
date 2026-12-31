@@ -1,6 +1,8 @@
 let
   flake = builtins.getFlake (toString ./..);
-  packages = builtins.attrNames (flake.packages.x86_64-linux);
+  # Packages only exist in the flake outputs of the systems they support, so
+  # merge all systems.
+  packages = builtins.foldl' (acc: pkgs: acc // pkgs) { } (builtins.attrValues flake.packages);
 
   extractMetadata =
     pkg:
@@ -58,7 +60,7 @@ let
       name = name;
       value =
         let
-          pkg = flake.packages.x86_64-linux.${name} or null;
+          pkg = packages.${name} or null;
           metadata = if pkg != null then extractMetadata pkg else null;
         in
         # Filter out packages with hideFromDocs = true or no mainProgram
@@ -66,7 +68,7 @@ let
           metadata
         else
           null;
-    }) packages
+    }) (builtins.attrNames packages)
   );
 in
 results
