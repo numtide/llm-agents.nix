@@ -374,6 +374,11 @@ inputs."nixpkgs".lib.extend (
         githubId = 6445619;
         name = "Ruben Cano";
       };
+      Biaogo = {
+        github = "Biaogo";
+        githubId = 56547184;
+        name = "Biaogo";
+      };
     };
   }
 )
