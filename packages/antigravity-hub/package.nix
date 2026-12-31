@@ -122,14 +122,17 @@ stdenv.mkDerivation {
 
   desktopItems = lib.optionals stdenv.hostPlatform.isLinux [
     (makeDesktopItem {
-      name = "antigravity-hub";
+      name = "antigravity-app";
       desktopName = "Antigravity";
       comment = "Manage multiple autonomous agents across independent projects";
       exec = "antigravity %U";
       icon = "antigravity";
       categories = [ "Development" ];
       mimeTypes = [ "x-scheme-handler/antigravity" ];
-      startupWMClass = "Antigravity";
+      # Matches package.json's desktopName ("antigravity-app.desktop") and the
+      # renamed binary (`antigravity-app` since 2.42.0) so Wayland/X11 docks
+      # group the window and resolve its icon.
+      startupWMClass = "antigravity-app";
     })
   ];
 
