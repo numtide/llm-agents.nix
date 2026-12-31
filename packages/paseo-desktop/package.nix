@@ -14,10 +14,11 @@
 #     @vercel/nft runtime tracer (scripts/trace-daemon.mjs, also used by their
 #     daemon package) plus a supplemental trace of the Electron entry points
 #     to ship only the files loaded at runtime.
-#   - node-pty: delete the bundled manylinux prebuilds before `npm rebuild` so
-#     node-gyp-build actually compiles it against nix libraries. The prebuilt
-#     pty.node has no rpath and needs a system libstdc++.so.6, which fails to
-#     dlopen on NixOS and silently breaks the terminal feature.
+#   - node-pty: set npm_config_build_from_source so its install script deletes
+#     the bundled manylinux prebuilds and compiles it against nix libraries,
+#     wherever npm places the package. The prebuilt pty.node has no rpath and
+#     needs a system libstdc++.so.6, which fails to dlopen on NixOS and silently
+#     breaks the terminal feature.
 #   - Darwin: follow upstream's v0.21.3 electron-builder bundle layout.
 {
   lib,
@@ -42,18 +43,18 @@ let
 in
 buildNpmPackage (finalAttrs: {
   pname = "paseo-desktop";
-  version = "0.22.4";
+  version = "0.23.2";
 
   src = fetchFromGitHub {
     owner = "getpaseo";
     repo = "paseo";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-VAvPVEfpJxt+1iOPOGrpZCbGtD+1HdnvSl5Li3sTR3c=";
+    hash = "sha256-zWVibxqoNFmB2qrE+LRzcb/JHlO5qkfyBDjbjTF4AQw=";
   };
 
   nodejs = nodejs_22;
 
-  npmDepsHash = "sha256-aOguiIDlmPC1+qQ5M8bsI3ZKpRCo/G4eX9/FRwcQCBA=";
+  npmDepsHash = "sha256-PpmmLe2yIOEi50VavueDGnPzsPeJVquwjs4N9UT2KwE=";
   npmDepsFetcherVersion = 2;
 
   # Prevent onnxruntime-node's install script from running during automatic
@@ -97,10 +98,8 @@ buildNpmPackage (finalAttrs: {
     npm run postinstall
 
     # Native deps (terminal emulation; libuv-linked on Linux).
-    # node-gyp-build skips compilation when a matching prebuilt binary exists,
-    # so remove the bundled prebuilds first to force a real build.
-    rm -rf packages/server/node_modules/node-pty/prebuilds
-    npm rebuild node-pty --workspace=@getpaseo/server
+    # Without npm_config_build_from_source, node-pty keeps its prebuilt binary.
+    npm_config_build_from_source=true npm rebuild node-pty --workspace=@getpaseo/server
 
     # Server workspaces (highlight + relay + protocol + client + server + cli)
     npm run build:server
@@ -192,6 +191,10 @@ buildNpmPackage (finalAttrs: {
           for (const f of [...fileList].sort()) console.log(f);
         ' >> runtime-files.txt
 
+        # trace-daemon.mjs lists the node-pty addon that node loads. It must be the
+        # compiled one, not a prebuild.
+        grep '/node-pty/build/Release/pty\.node$' runtime-files.txt
+
         # Files read via fs APIs rather than require(): the pre-exported Expo web
         # renderer (served through the paseo:// protocol handler), desktop assets
         # (window icons), and the agent skills directory.
@@ -200,9 +203,6 @@ buildNpmPackage (finalAttrs: {
           echo packages/app/package.json
           find packages/desktop/assets -type f
           echo packages/desktop/package.json
-          # node-pty's compiled addon: loaded via a runtime-computed path that
-          # static tracing cannot follow (build/Release is checked first).
-          find packages/server/node_modules/node-pty/build/Release -maxdepth 1 -type f
           if [ -d skills ]; then find skills -type f; fi
           # Root package.json lets node resolve the workspace layout.
           echo package.json
