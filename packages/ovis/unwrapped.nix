@@ -67,7 +67,11 @@ stdenv.mkDerivation {
       ) patchedDependencies;
     };
   # As in upstream's bunfig.toml: apps/web is no workspace and finds @ovis/sdk only in the root node_modules.
-  bunInstallFlags = [ "--linker=hoisted" ];
+  # Darwin's default clonefile copies the store cache's read-only dir perms, which blocks nested node_modules.
+  bunInstallFlags = [
+    "--linker=hoisted"
+    "--backend=hardlink"
+  ];
   dontUseBunBuild = true;
   dontUseBunInstall = true;
   dontRunLifecycleScripts = true;
