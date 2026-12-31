@@ -1,0 +1,19 @@
+{
+  "sources": {
+    "x86_64-linux": {
+      "version": "0.6.9",
+      "url": "https://download.qoder.com.cn/qoder-app/releases/0.6.9/Qoder-linux-amd64.deb",
+      "hash": "sha256-G+bHg28DdZSpGmmR3Xm3cwK+JMd/aAJb4k4mvXRLGpM="
+    },
+    "aarch64-linux": {
+      "version": "0.6.9",
+      "url": "https://download.qoder.com.cn/qoder-app/releases/0.6.9/Qoder-linux-arm64.deb",
+      "hash": "sha256-yTml/u5XGUPwdRjYbVOCuUt+efvxyhyd5AZJnFiTebg="
+    },
+    "aarch64-darwin": {
+      "version": "0.6.9",
+      "url": "https://download.qoder.com.cn/qoder-app/releases/0.6.9/Qoder-mac-arm64.zip",
+      "hash": "sha256-PSoHTmQzl/R9VSXJrlzZU9FW4q+WVICDptjCit+hhRc="
+    }
+  }
+}

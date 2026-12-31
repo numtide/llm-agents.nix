@@ -1,0 +1,19 @@
+{
+  "sources": {
+    "x86_64-linux": {
+      "version": "0.6.9",
+      "url": "https://static.qoder.com.cn/qoder-app/releases/0.6.9/Qoder-CN-linux-amd64.deb",
+      "hash": "sha256-Z+XG7TSF81kFtxu3lRaxn+2boG9g6yjqguXQA+2+AqE="
+    },
+    "aarch64-linux": {
+      "version": "0.6.9",
+      "url": "https://static.qoder.com.cn/qoder-app/releases/0.6.9/Qoder-CN-linux-arm64.deb",
+      "hash": "sha256-vPNAehRAuUO0G8Us8JW1opIRdNa1vYvhILFa8QO7Gf0="
+    },
+    "aarch64-darwin": {
+      "version": "0.6.9",
+      "url": "https://static.qoder.com.cn/qoder-app/releases/0.6.9/Qoder-CN-mac-arm64.zip",
+      "hash": "sha256-5NPFWahQacHg1Dlon99bi5OySK3oZIuehECB7Su0pd0="
+    }
+  }
+}
