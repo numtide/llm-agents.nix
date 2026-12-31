@@ -1,13 +1,5 @@
 # The C library of fff, which Autolith uses for file search.
-{
-  stdenv,
-  rustPlatform,
-  fetchFromGitHub,
-  pkg-config,
-  zlib,
-  libgit2,
-  commit,
-}:
+{ stdenv, rustPlatform, fetchFromGitHub, pkg-config, zlib, libgit2, commit }:
 
 let
   inherit (stdenv.hostPlatform.extensions) sharedLibrary;
@@ -22,19 +14,10 @@ rustPlatform.buildRustPackage {
     hash = "sha256-CKWthCiJzsonqqwrEacooZx6p1PbfXzWKprrartPfcQ=";
   };
   cargoHash = "sha256-v9Bqp7kXtMPwTaoyiaMZA47AUjAN3EkCeSa94JWauyA=";
-  cargoBuildFlags = [
-    "-p"
-    "fff-c"
-  ];
-  cargoTestFlags = [
-    "-p"
-    "fff-c"
-  ];
+  cargoBuildFlags = [ "-p" "fff-c" ];
+  cargoTestFlags = [ "-p" "fff-c" ];
   nativeBuildInputs = [ pkg-config ];
-  buildInputs = [
-    zlib
-    libgit2
-  ];
+  buildInputs = [ zlib libgit2 ];
   installPhase = ''
     runHook preInstall
     install -Dm755 \

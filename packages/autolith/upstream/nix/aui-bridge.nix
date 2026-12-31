@@ -1,15 +1,5 @@
 # Build the native bridge independently of the AUI executable.
-{
-  lib,
-  stdenv,
-  gnumake,
-  pkg-config,
-  fltk_1_4,
-  fontconfig,
-  pango,
-  src,
-  version,
-}:
+{ lib, stdenv, gnumake, pkg-config, fltk_1_4, fontconfig, pango, src, version }:
 
 let
   inherit (stdenv.hostPlatform) isLinux;
@@ -26,21 +16,9 @@ stdenv.mkDerivation {
   inherit src version;
   strictDeps = true;
   dontConfigure = true;
-  nativeBuildInputs = [
-    gnumake
-    pkg-config
-  ];
-  buildInputs = [
-    fltk
-  ]
-  ++ lib.optionals isLinux [
-    fontconfig
-    pango
-  ];
-  makeFlags = [
-    "CXX=${stdenv.cc.targetPrefix}c++"
-    "FLTK_CONFIG=${fltk}/bin/fltk-config"
-  ];
+  nativeBuildInputs = [ gnumake pkg-config ];
+  buildInputs = [ fltk ] ++ lib.optionals isLinux [ fontconfig pango ];
+  makeFlags = [ "CXX=${stdenv.cc.targetPrefix}c++" "FLTK_CONFIG=${fltk}/bin/fltk-config" ];
   buildFlags = [ "native" ];
   installPhase = ''
     runHook preInstall

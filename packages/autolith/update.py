@@ -1,6 +1,7 @@
 """Update autolith and re-vendor the Nix code its package.nix imports."""
 
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -13,7 +14,7 @@ from updater import (
     should_update,
     update_dependency_hash,
 )
-from updater.nix import nix_command, run_command
+from updater.nix import nix_command
 
 PACKAGE_DIR = Path(__file__).parent
 HASHES = PACKAGE_DIR / "hashes.json"
@@ -21,23 +22,20 @@ UPSTREAM = PACKAGE_DIR / "upstream"
 OWNER = "lambda-symbolics"
 REPO = "autolith"
 
-# nix/package.nix reads these at evaluation time.
-METADATA = ["VERSION", "sbcl-minimum.version", "qlfile.lock", "native/fff/commit"]
+# The files that nix/package.nix reads at evaluation time.
+METADATA = re.compile(r'metadataSource \+ "/([^"]+)"')
 
 
 def vendor(source: Path) -> None:
-    """Replace ./upstream with upstream's nix/ and the metadata it reads."""
+    """Replace ./upstream with upstream's Nix files and the metadata they read."""
     shutil.rmtree(UPSTREAM, ignore_errors=True)
-    shutil.copytree(source / "nix", UPSTREAM / "nix")
-    for name in METADATA:
+    (UPSTREAM / "nix").mkdir(parents=True)
+    for path in (source / "nix").glob("*.nix"):
+        shutil.copyfile(path, UPSTREAM / "nix" / path.name)
+    for name in METADATA.findall((source / "nix/package.nix").read_text()):
         target = UPSTREAM / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source / name, target)
-    # The store copy is read-only.
-    for path in UPSTREAM.rglob("*"):
-        path.chmod(0o755 if path.is_dir() else 0o644)
-    # Keep the vendored files in treefmt's style, or the treefmt check fails.
-    run_command(["nix", "fmt", "--", str(UPSTREAM)], cwd=PACKAGE_DIR.parent.parent)
 
 
 def main() -> None:
@@ -58,8 +56,12 @@ def main() -> None:
     vendor(Path(source["storePath"]))
     data |= {"version": latest, "hash": source["hash"]}
     store.write(data)
+    # path: also sees new files in ./upstream that git does not track yet.
     update_dependency_hash(
-        ".#autolith.defingerprinterNative", "defingerprinterCargoHash", HASHES, data
+        "path:.#autolith.defingerprinterNative",
+        "defingerprinterCargoHash",
+        HASHES,
+        data,
     )
     print(f"Updated to {latest}")
 

@@ -1,14 +1,11 @@
 # The tree-sitter library that ColorLisp loads to highlight source code.
-{
-  stdenv,
-  sbcl,
-  src,
-  version,
-}:
+{ stdenv, sbcl, src, version }:
 
 let
   inherit (stdenv.hostPlatform.extensions) sharedLibrary;
-  sharedLibraryFlag = if stdenv.hostPlatform.isDarwin then "-dynamiclib" else "-shared";
+  sharedLibraryFlag = if stdenv.hostPlatform.isDarwin
+    then "-dynamiclib"
+    else "-shared";
 in
 stdenv.mkDerivation {
   pname = "colorlisp-tree-sitter";

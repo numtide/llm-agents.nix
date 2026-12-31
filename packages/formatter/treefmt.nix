@@ -57,6 +57,9 @@ in
 
   settings.tree-root-file = "flake.lock";
 
+  # Vendored code stays identical to upstream.
+  settings.excludes = [ "packages/*/upstream/*" ];
+
   settings.formatter = {
     deadnix = {
       command = "deadnix";

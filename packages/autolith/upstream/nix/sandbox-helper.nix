@@ -1,12 +1,7 @@
 # Full-access execution on Linux and macOS still needs process-group
 # supervision. Linux also builds the sandbox helper for seccomp and network
 # namespaces. macOS sandboxing uses the system Seatbelt backend instead.
-{
-  lib,
-  stdenv,
-  bashNonInteractive,
-  src,
-}:
+{ lib, stdenv, bashNonInteractive, src }:
 
 stdenv.mkDerivation {
   pname = "cl-exec-sandbox-helper";
