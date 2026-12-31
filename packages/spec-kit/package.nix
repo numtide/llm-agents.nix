@@ -5,7 +5,7 @@
 }:
 
 python3.pkgs.buildPythonApplication rec {
-  pname = "spec-kit";
+  pname = "specify-cli";
   version = "1.5.1";
   pyproject = true;
 
