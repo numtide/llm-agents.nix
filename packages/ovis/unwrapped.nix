@@ -23,7 +23,6 @@ let
   # Mirrors upstream package.json; reading it from src would need IFD.
   patchedDependencies = {
     "@capacitor/barcode-scanner@3.1.5" = "apps/mobile/patches/@capacitor%2Fbarcode-scanner@3.1.5.patch";
-    "@legendapp/list@3.9.4" = "patches/@legendapp%2Flist@3.9.4.patch";
     "@tanstack/highlight@1.2.12" = "patches/@tanstack%2Fhighlight@1.2.12.patch";
   };
   # fetchBunDeps ignores overrides for packages absent from bun.nix, which would drop a patch silently.
@@ -67,6 +66,12 @@ stdenv.mkDerivation {
           ''
       ) patchedDependencies;
     };
+  # As in upstream's bunfig.toml: apps/web is no workspace and finds @ovis/sdk only in the root node_modules.
+  # Darwin's default clonefile copies the store cache's read-only dir perms, which blocks nested node_modules.
+  bunInstallFlags = [
+    "--linker=hoisted"
+    "--backend=hardlink"
+  ];
   dontUseBunBuild = true;
   dontUseBunInstall = true;
   dontRunLifecycleScripts = true;
@@ -80,10 +85,9 @@ stdenv.mkDerivation {
   buildPhase = ''
     runHook preBuild
     bun run build
-    # Upstream's own installers, so the files and their ownership banner match a manual
-    # install. They write under $HOME, which bun2nix's hook points at a scratch directory.
+    # Upstream's own installer, so the file and its ownership banner match a manual
+    # install. It writes under $HOME, which bun2nix's hook points at a scratch directory.
     bun scripts/install-pi-integration.ts
-    bun scripts/install-gjc-integration.ts
     runHook postBuild
   '';
 
@@ -91,10 +95,10 @@ stdenv.mkDerivation {
     runHook preInstall
     mkdir -p $out/share/ovis/bin
     # node_modules links every workspace, so all of apps and packages have to be there.
-    cp -r server apps packages skills dist node_modules package.json bunfig.toml $out/share/ovis/
-    # For pi's and GJC's extension directories; the server itself never loads them.
+    # The server imports install.sh as text when it starts.
+    cp -r server apps packages skills dist node_modules package.json bunfig.toml install.sh $out/share/ovis/
+    # For pi's extension directory; the server itself never loads it.
     install -Dm644 $HOME/.pi/agent/extensions/herdr-web-ui.js $out/share/ovis/integrations/pi/herdr-web-ui.js
-    install -Dm644 $HOME/.gjc/agent/extensions/herdr-web-ui.js $out/share/ovis/integrations/gjc/herdr-web-ui.js
 
     # Where the server looks without OVIS_PTY_SIDECAR_BIN, which the servers it starts for
     # herdr-core's other machines never inherit; the record vouches for this binary and version.
@@ -104,11 +108,8 @@ stdenv.mkDerivation {
       > $out/share/ovis/bin/ovis-pty-sidecar.json
     ${lib.optionalString (stdenv.hostPlatform.isLinux && !stdenv.hostPlatform.isMusl) ''
       # musl variants cannot run on the glibc host and fail ELF dependency checks.
-      find "$out/share/ovis/node_modules/.bun" \
-        -mindepth 1 -maxdepth 1 -type d -name '*-musl@*' \
-        -exec rm -rf -- {} +
       find "$out/share/ovis/node_modules" \
-        -type l -name '*-musl' -delete
+        -type d -name '*-musl' -prune -exec rm -rf -- {} +
       find "$out/share/ovis/node_modules" \
         -type f -name '*-musl.node' -delete
     ''}
