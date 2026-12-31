@@ -715,6 +715,17 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>alma</strong> - AI agent harness and the GUI client for herdr</summary>
+
+- **Source**: binary
+- **License**: MIT
+- **Homepage**: https://alma.now
+- **Usage**: `nix run github:numtide/llm-agents.nix#alma -- --help`
+- **Nix**: [packages/alma/package.nix](packages/alma/package.nix)
+- **Documentation**: See [packages/alma/README.md](packages/alma/README.md) for detailed usage
+
+</details>
+<details>
 <summary><strong>antigravity-hub</strong> - Desktop environment for managing multiple autonomous agents across independent projects</summary>
 
 - **Source**: binary
