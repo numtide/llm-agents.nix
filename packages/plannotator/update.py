@@ -1,5 +1,6 @@
 """Update script for plannotator package."""
 
+import json
 import re
 import subprocess
 import sys
@@ -20,6 +21,7 @@ from updater import (
 PKG_DIR = Path(__file__).parent
 FLAKE_ROOT = PKG_DIR.parent.parent
 HASHES_FILE = PKG_DIR / "hashes.json"
+PATCHED_DEPENDENCIES_FILE = PKG_DIR / "patched-dependencies.json"
 BUN_NIX = PKG_DIR / "bun.nix"
 STALE_LOCK_PATCH = PKG_DIR / "fix-stale-bun-lock.patch"
 
@@ -86,6 +88,17 @@ def refresh_stale_lock_patch(version: str) -> None:
             print("  bun.lock is fresh")
 
 
+def read_patched_dependencies(version: str) -> dict[str, str]:
+    """Return upstream's patchedDependencies, applied as bun2nix overrides."""
+    url = f"https://raw.githubusercontent.com/{OWNER}/{REPO}/v{version}/package.json"
+    req = urllib.request.Request(url)
+    req.add_header("User-Agent", "llm-agents-updater")
+    with urllib.request.urlopen(req, timeout=30) as response:
+        package_json = json.loads(response.read())
+    patched: dict[str, str] = package_json.get("patchedDependencies", {})
+    return patched
+
+
 def main() -> None:
     """Update the plannotator package."""
     data = load_hashes(HASHES_FILE)
@@ -121,6 +134,7 @@ def main() -> None:
         ref_prefix="v",
     )
     refresh_stale_lock_patch(latest)
+    save_hashes(PATCHED_DEPENDENCIES_FILE, read_patched_dependencies(latest))
 
     print(f"Updated plannotator to {latest}")
 
