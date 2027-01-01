@@ -111,7 +111,7 @@ let
   });
 in
 python3.pkgs.buildPythonApplication rec {
-  pname = "parallel-cli";
+  pname = "parallel-web-tools";
   inherit version;
   pyproject = true;
 

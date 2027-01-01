@@ -109,7 +109,7 @@ let
   };
 in
 python3Packages.buildPythonApplication rec {
-  pname = "hindsight";
+  pname = "hindsight-api-slim";
   version = "1.4.1";
 
   src = fetchFromGitHub {
