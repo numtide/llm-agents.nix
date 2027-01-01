@@ -7,6 +7,7 @@
 # it manually.
 {
   fetchurl,
+  fetchzip,
   ...
 }:
 {
@@ -3578,9 +3579,9 @@
     url = "https://registry.npmjs.org/tar/-/tar-7.5.22.tgz";
     hash = "sha512-MFO/QzvtAOmJbkhOaCTvbGcFN9L9b+JunIsDwaKljSOdcLMea3NJ1k9Usz/rjdfSXTq4dfzfeS7W4p4YOAAHeA==";
   };
-  "tarball:https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz" = builtins.fetchTarball {
+  "tarball:https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz" = fetchzip {
     url = "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz";
-    sha256 = "sha256-XZaAz6nUSIcOHK1QAU/LVJvRuaOV7tl+FU2YakQuHkA=";
+    hash = "sha256-XZaAz6nUSIcOHK1QAU/LVJvRuaOV7tl+FU2YakQuHkA=";
   };
   "tesseract.js-core@7.0.0" = fetchurl {
     url = "https://registry.npmjs.org/tesseract.js-core/-/tesseract.js-core-7.0.0.tgz";

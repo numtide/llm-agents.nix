@@ -46,6 +46,14 @@ def regenerate_bun_nix(
             ],
             cwd=flake_root,
         )
+        # bun2nix writes remote tarballs as builtins.fetchTarball, which downloads
+        # during evaluation. fetchzip takes the same hash.
+        bun_nix_output.write_text(
+            bun_nix_output.read_text()
+            .replace("  fetchurl,\n", "  fetchurl,\n  fetchzip,\n", 1)
+            .replace("builtins.fetchTarball {", "fetchzip {")
+            .replace("    sha256 = ", "    hash = ")
+        )
         # Run the project formatter (deadnix + nixfmt) to strip unused
         # imports and normalise style so CI doesn't fail.
         print(f"Formatting {bun_nix_output.name}...")

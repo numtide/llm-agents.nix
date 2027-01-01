@@ -105,6 +105,14 @@ Enforced by an ast-grep rule (see below).
 
 The `changelog` attribute is **required** — our updater uses it to generate release notes. Use a version-specific URL matching the upstream tag format (e.g. `v${version}`, `${version}`, `rust-v${version}`). Fall back to `/releases` when tags are inconsistent. Verify the URL doesn't 404.
 
+### No Downloads During Evaluation
+
+Do not use `builtins.fetchTarball`, `builtins.fetchTree` or another builtin
+fetcher: evaluation of the package set can then download the source of a package
+that the user did not ask for. Use the nixpkgs fetchers, and vendor files that
+evaluation must read (see `packages/autolith/upstream`). Enforced by an ast-grep
+rule (see below).
+
 ### Package Categories
 
 Every package should have a category in `passthru` for README organization:
