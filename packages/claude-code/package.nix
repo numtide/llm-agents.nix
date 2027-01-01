@@ -10,6 +10,7 @@
   mkCodesignCheck,
   bubblewrap,
   socat,
+  alsa-lib,
   mkUpdater,
   disableTelemetry ? false,
 }:
@@ -33,6 +34,12 @@ stdenv.mkDerivation {
   dontUnpack = true;
 
   nativeBuildInputs = [ makeWrapper ] ++ lib.optionals stdenv.hostPlatform.isLinux [ wrapBuddy ];
+
+  # The audio addons of /voice call are embedded in the binary and need
+  # libasound.so.2. Load it with the process, so that the linker finds it
+  # without LD_LIBRARY_PATH, which child processes would inherit.
+  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ alsa-lib ];
+  wrapBuddyExtraNeeded = lib.optionals stdenv.hostPlatform.isLinux [ "libasound.so.2" ];
 
   dontStrip = true; # do not mess with the bun runtime
 
