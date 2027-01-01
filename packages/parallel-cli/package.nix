@@ -4,6 +4,7 @@
   flake,
   python3,
   fetchFromGitHub,
+  fetchPypi,
   versionCheckHook,
   versionCheckHomeHook,
 }:
@@ -60,10 +61,9 @@ let
     version = sqlalchemyBigqueryData.version;
     pyproject = true;
 
-    src = fetchFromGitHub {
-      owner = "googleapis";
-      repo = "python-bigquery-sqlalchemy";
-      tag = "v${version}";
+    src = fetchPypi {
+      pname = "sqlalchemy_bigquery";
+      inherit version;
       hash = sqlalchemyBigqueryData.hash;
     };
 
@@ -81,7 +81,7 @@ let
 
     meta = with lib; {
       description = "SQLAlchemy dialect for BigQuery";
-      homepage = "https://github.com/googleapis/python-bigquery-sqlalchemy";
+      homepage = "https://github.com/googleapis/google-cloud-python/tree/main/packages/sqlalchemy-bigquery";
       license = licenses.mit;
       sourceProvenance = with sourceTypes; [ fromSource ];
       platforms = platforms.all;
@@ -111,7 +111,7 @@ let
   });
 in
 python3.pkgs.buildPythonApplication rec {
-  pname = "parallel-cli";
+  pname = "parallel-web-tools";
   inherit version;
   pyproject = true;
 

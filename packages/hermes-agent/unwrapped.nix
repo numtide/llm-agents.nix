@@ -590,7 +590,7 @@ let
 
 in
 python3.pkgs.buildPythonApplication {
-  pname = "hermes-agent-unwrapped";
+  pname = "hermes-agent";
   inherit version src;
   pyproject = true;
 
@@ -604,6 +604,11 @@ python3.pkgs.buildPythonApplication {
   # These re-exec sys.executable, which is the bare interpreter without Hermes'
   # dependencies under Nix. Use the wrapper-provided env.
   postPatch = ''
+    # Release tags often carry an older version here. pyprojectVersionPatchHook
+    # would fail the first update whose tag is right, so always write it.
+    sed -i '0,/^version = ".*"$/s//version = "${version}"/' pyproject.toml
+    grep -qxF 'version = "${version}"' pyproject.toml
+
     # Fail an update rather than silently keeping an SDK that upstream replaced.
     ${python3.interpreter} -c 'import tomllib; p = tomllib.load(open("pyproject.toml", "rb")); expected = "anthropic==${anthropic.version}"; actual = p["project"]["optional-dependencies"]["anthropic"]; assert actual == [expected], f"Anthropic pin changed: {actual}; review the private SDK override"'
     substituteInPlace tools/browser_use_cli.py \
@@ -687,6 +692,7 @@ python3.pkgs.buildPythonApplication {
     "croniter"
     "exa-py"
     "firecrawl-anydoc"
+    "httptools"
     "markdown"
     "pillow"
     "prompt_toolkit"
