@@ -252,6 +252,11 @@ in
     makeWrapper "$out/lib/Orca/orca-ide" "$out/bin/orca-ide" "''${launcherArgs[@]}"
     wrapProgram "$out/lib/Orca/resources/bin/orca-ide" "''${launcherArgs[@]}"
     ln -s "$out/lib/Orca/resources/bin/orca-ide" "$out/bin/orca"
+
+    # Orca offers to install its CLI as ~/.local/bin/orca-ide, which can hide
+    # the app on PATH. Upstream's entry has an absolute path too.
+    substituteInPlace $out/share/applications/orca-ide.desktop \
+      --replace-fail "Exec=orca-ide" "Exec=$out/bin/orca-ide"
   '';
 
   doInstallCheck = true;
