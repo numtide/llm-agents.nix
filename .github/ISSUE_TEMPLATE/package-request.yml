@@ -14,7 +14,7 @@ body:
         That project has the infrastructure to integrate MCP servers into various agents.
 
         See existing packages in `packages/` for examples, and `AGENTS.md` for guidelines.
-        Add yourself to `lib/default.nix` if you're not in nixpkgs maintainers.
+        Add yourself to `lib/maintainers.nix` if you're not in nixpkgs maintainers.
   - type: input
     id: tool-name
     attributes:

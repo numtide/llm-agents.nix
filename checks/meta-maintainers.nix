@@ -1,6 +1,6 @@
 # Validate that meta.maintainers resolves for every package.
 #
-# Package maintainers may reference custom entries from lib/default.nix via
+# Package maintainers may reference custom entries from lib/maintainers.nix via
 # flake.lib.maintainers.  A typo or missing `flake` passthrough silently
 # produces an "undefined variable" that only surfaces when nix-update
 # evaluates the attribute later in CI.  This check forces the evaluation
