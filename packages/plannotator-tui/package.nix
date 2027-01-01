@@ -39,9 +39,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   # The darwin cc-wrapper re-quotes non-ASCII arguments as $'\303\274', which
   # breaks linking the fake herdr in a temp dir named with "ü".
+  #
+  # The grok tests name their temp dir after the number of lines they write, so
+  # two tests with six lines each share one and can read each other's text.
   postPatch = ''
     substituteInPlace crates/plannotator-tui/tests/terminal.rs \
       --replace-fail ' ü-' ' u-'
+    substituteInPlace crates/plannotator-tui-hosts/tests/grok/updates.rs \
+      --replace-fail '{}-{}", std::process::id(), lines.len()' '{}-{:?}", std::process::id(), std::thread::current().id()'
   '';
 
   preCheck = ''
