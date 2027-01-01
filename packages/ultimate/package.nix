@@ -18,20 +18,20 @@
 # <project>/.ultimate/ still work.
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "ultimate";
-  version = "0-unstable-2026-11-29";
+  version = "2026.12.2";
 
   src = fetchFromGitHub {
     owner = "HazAT";
     repo = "ultimate";
-    rev = "8ad3d05003b58b0e0fd3d9b0898f99304aea7b38";
-    hash = "sha256-z6MKALzmbPu1SXC+NdzkfIfPIt4EM56hWmeKil3nIOE=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-uYHiTSy8M/gk/ItkJqhrmLWaqtpQTfhwsVVf3ukTHPk=";
   };
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     pnpm = pnpm_11;
     fetcherVersion = 4;
-    hash = "sha256-mkB2DoWM7jWK0iD6A2eMyMy79vFE8nzTze9NE9CYR7A=";
+    hash = "sha256-5L0xLulLBmA+dNLIQkNfRl0oSuLNvyf8iczvDwgUMFA=";
   };
 
   nativeBuildInputs = [
@@ -40,17 +40,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     pnpmConfigHook
     makeWrapper
   ];
-
-  # Vite's default loader bundles vite.config.ts into a timestamp file next to
-  # it, which the read-only store refuses. Upstream: HazAT/ultimate#449
-  postPatch = ''
-    substituteInPlace server/main.ts \
-      --replace-fail "configFile: resolvePath(ultimateRoot, 'vite.config.ts')," \
-        "configFile: resolvePath(ultimateRoot, 'vite.config.ts'), configLoader: 'native',"
-    substituteInPlace server/web-build.ts \
-      --replace-fail "configFile: resolve(request.ultimateRoot, 'vite.config.ts')," \
-        "configFile: resolve(request.ultimateRoot, 'vite.config.ts'), configLoader: 'native',"
-  '';
 
   dontBuild = true;
 
@@ -83,7 +72,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   meta = {
     description = "Local coding agent with a web UI that builds itself while it runs, on Pi Durable";
     homepage = "https://github.com/HazAT/ultimate";
-    changelog = "https://github.com/HazAT/ultimate/commits/main";
+    changelog = "https://github.com/HazAT/ultimate/releases/tag/v${finalAttrs.version}";
     license = lib.licenses.mit;
     sourceProvenance = with lib.sourceTypes; [ fromSource ];
     maintainers = with flake.lib.maintainers; [ akshatagarwl ];
