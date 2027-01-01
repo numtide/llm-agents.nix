@@ -10,6 +10,7 @@
   pnpm_10,
   pnpmConfigHook,
   electron_44,
+  formatelf,
   multica,
 }:
 
@@ -33,7 +34,11 @@ stdenv.mkDerivation (finalAttrs: {
     pnpmConfigHook
     makeWrapper
     copyDesktopItems
+    formatelf
   ];
+
+  # For the prebuilt speech engine.
+  buildInputs = [ stdenv.cc.cc.lib ];
 
   env.ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
 
@@ -53,6 +58,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   buildPhase = ''
     runHook preBuild
+    pnpm --filter @multica/desktop run bundle-voice-engine --required
     pnpm --filter @multica/desktop exec electron-vite build
     runHook postBuild
   '';
@@ -78,6 +84,14 @@ stdenv.mkDerivation (finalAttrs: {
     runHook postInstall
   '';
 
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    ELECTRON_RUN_AS_NODE=1 ${lib.getExe electron} -e 'require(process.argv[1])' \
+      $out/share/multica-desktop/resources/voice-engine/sherpa-onnx.node
+    runHook postInstallCheck
+  '';
+
   desktopItems = [
     (makeDesktopItem {
       name = "multica-desktop";
@@ -97,7 +111,10 @@ stdenv.mkDerivation (finalAttrs: {
     homepage = "https://github.com/multica-ai/multica";
     changelog = "https://github.com/multica-ai/multica/releases/tag/v${finalAttrs.version}";
     license = flake.lib.licenses.unfree;
-    sourceProvenance = with lib.sourceTypes; [ fromSource ];
+    sourceProvenance = with lib.sourceTypes; [
+      fromSource
+      binaryNativeCode # speech engine
+    ];
     maintainers = with flake.lib.maintainers; [ smdex ];
     platforms = lib.platforms.linux;
     mainProgram = "multica-desktop";
