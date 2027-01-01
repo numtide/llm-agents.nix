@@ -140,27 +140,17 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # The tools, OAuth and mail tests bind local sockets
   __darwinAllowLocalNetworking = true;
 
-  # The filesystem tests canonicalize paths under /System/Volumes/Data, which
-  # the build sandbox denies by default
-  sandboxProfile = lib.optionalString stdenv.hostPlatform.isDarwin ''
-    (allow file-read* (subpath "/System/Volumes"))
-  '';
+  # This test reads its temp directory through /System/Volumes/Data, which the
+  # macOS build sandbox denies.
+  checkFlags = lib.optionals stdenv.hostPlatform.isDarwin [
+    "--skip=a_granted_disk_root_cant_reach_protected_files_through_the_data_volume"
+  ];
 
   # tests/disclaimed_tools.rs expects the helper in its own crate's target
   # directory, but the tauri hook builds everything into one shared directory.
-  # The filesystem tests also reach their temp directory through
-  # /System/Volumes/Data, which does not contain the build directory under /nix.
   preCheck = lib.optionalString stdenv.hostPlatform.isDarwin ''
     mkdir -p tools-helper/target
     ln -s "$PWD/target/${stdenv.hostPlatform.rust.rustcTarget}/release" tools-helper/target/release
-    buildTmpdir=$TMPDIR
-    TMPDIR=$(mktemp -d /private/tmp/proton-lumo-check.XXXXXX)
-    export TMPDIR
-  '';
-  postCheck = lib.optionalString stdenv.hostPlatform.isDarwin ''
-    rm -rf "$TMPDIR"
-    TMPDIR=$buildTmpdir
-    export TMPDIR
   '';
 
   # Upstream runs its test suite in the dev profile; the release profile would
