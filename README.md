@@ -1095,6 +1095,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>caprock</strong> - Local record of coding-agent sessions, with their cost, plan limits and search</summary>
+
+- **Source**: source
+- **License**: Apache-2.0
+- **Homepage**: https://github.com/dspv/caprock
+- **Usage**: `nix run github:numtide/llm-agents.nix#caprock -- --help`
+- **Nix**: [packages/caprock/package.nix](packages/caprock/package.nix)
+
+</details>
+<details>
 <summary><strong>ccusage</strong> - Analyze coding agent CLI token usage and costs from local data</summary>
 
 - **Source**: source
