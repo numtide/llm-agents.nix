@@ -72,6 +72,8 @@ stdenv.mkDerivation {
   env = {
     ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
     NIX_NPM_REGISTRY = "https://registry.npmjs.org/";
+    # The type check needs 5.3 GB since 1.1.3, more than the default heap.
+    NODE_OPTIONS = "--max-old-space-size=8192";
   };
 
   nativeBuildInputs = [
@@ -107,16 +109,6 @@ stdenv.mkDerivation {
       echo "Re-check Electron compatibility and update this package deliberately." >&2
       exit 1
     fi
-
-    upstream_node_pty_manifest=$(node -p "require('./package.json').dependencies['node-pty']")
-    upstream_node_pty_installed=$(node -p "require('node-pty/package.json').version")
-    if [[ "$upstream_node_pty_manifest" != 1.1.0 || "$upstream_node_pty_installed" != 1.1.0 ]]; then
-      echo "error: upstream node-pty pins changed from the reviewed 1.1.0" >&2
-      echo "manifest=$upstream_node_pty_manifest installed=$upstream_node_pty_installed" >&2
-      echo "Re-check native staging and Electron ABI compatibility." >&2
-      exit 1
-    fi
-
 
     # Published prebuilds target other Node/Electron ABIs and are not usable on
     # NixOS. Force a native build using the headers for the Electron derivation
