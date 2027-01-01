@@ -66,7 +66,10 @@ stdenvNoCC.mkDerivation {
     ${lib.optionalString stdenvNoCC.hostPlatform.isDarwin ''
       cp -R --no-preserve=ownership ${t3code-unwrapped.app}/Applications "$desktop/"
       chmod -R u+w "$desktop/Applications"
-      substituteInPlace "${macApp}/Contents/Info.plist" --replace-fail @providerPath@ ${providerBinPath}
+      substituteInPlace "${macApp}/Contents/Info.plist" \
+        --replace-fail @providerPath@: ${
+          lib.escapeShellArg (lib.optionalString (providerBinPath != "") "${providerBinPath}:")
+        }
       rcodesign sign "${macApp}"
     ''}
     makeWrapper "${launcher}" \
