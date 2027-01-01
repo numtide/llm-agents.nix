@@ -73,27 +73,27 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "hex";
-  version = "3.8.1";
+  version = "3.9.1";
 
   src = fetchFromGitHub {
     owner = "anomalyco";
     repo = "hex";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Je5OBRafjyVQspQtQP07CatAWJEPwJsgupR/o8SeZ/E=";
+    hash = "sha256-/ft91arVLUUlNCcN6pXO+CSjQE9Va6NkVre3MqVfjww=";
   };
 
-  cargoHash = "sha256-sMtaDNGq5kEUtsKZSlqCfR7hfd4nfEXSWCAnWHmTtb0=";
+  cargoHash = "sha256-G86V+27QEFF0TYk8Lh0DcH95N8fd8hueXxyzYeWppRI=";
 
-  # rune-text includes its default fonts through a path relative to the rune
-  # workspace root (`../../../rune/assets`), which a vendored crate does not
-  # have. cargoSetupHook copies the vendor tree into the build directory, so
-  # point "rune" at the vendored rune package there; the same fix as
-  # anomalyco/hex's own flake (nix/package.nix). Drop this once Rune ships
-  # the fonts inside rune-text.
+  # Crates of the rune workspace read files of each other at build time
+  # through its layout: rune-text the fonts in `../rune/assets`, rune-paint
+  # the shaders in `../rune-render`. The vendor tree adds the version to each
+  # name. cargoSetupHook copies that tree into the build directory, so link
+  # each rune crate there under its plain name. Upstream's own flake links
+  # the same two crates (nix/package.nix).
   preBuild = ''
-    vendor="$NIX_BUILD_TOP/hex-${finalAttrs.version}-vendor"
-    test -d "$vendor/source-git-0/rune-0.0.1/assets"
-    ln -sfn rune-0.0.1 "$vendor/source-git-0/rune"
+    for crate in "$NIX_BUILD_TOP/hex-${finalAttrs.version}-vendor"/source-git-0/rune*-[0-9]*; do
+      ln -s "$(basename "$crate")" "''${crate%-*}"
+    done
   '';
 
   nativeBuildInputs = [
