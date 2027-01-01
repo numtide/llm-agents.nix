@@ -2088,6 +2088,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>higgsfield-cli</strong> - Generate images, videos, audio and 3D assets with Higgsfield AI from the terminal</summary>
+
+- **Source**: binary
+- **License**: MIT
+- **Homepage**: https://github.com/higgsfield-ai/cli
+- **Usage**: `nix run github:numtide/llm-agents.nix#higgsfield-cli -- --help`
+- **Nix**: [packages/higgsfield-cli/package.nix](packages/higgsfield-cli/package.nix)
+
+</details>
+<details>
 <summary><strong>hol-guard</strong> - Open-source antivirus and runtime protection for AI agents</summary>
 
 - **Source**: source
