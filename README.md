@@ -9,6 +9,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 ### AI Coding Agents
 
 <details>
+<summary><strong>air-cli</strong> - Connect AI coding agents to JetBrains Air</summary>
+
+- **Source**: binary
+- **License**: unfree
+- **Homepage**: https://www.jetbrains.com/air/
+- **Usage**: `nix run github:numtide/llm-agents.nix#air-cli -- --help`
+- **Nix**: [packages/air-cli/package.nix](packages/air-cli/package.nix)
+
+</details>
+<details>
 <summary><strong>amp</strong> - CLI for Amp, an agentic coding tool in research preview from Sourcegraph</summary>
 
 - **Source**: binary
