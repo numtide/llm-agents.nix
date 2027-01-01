@@ -73,16 +73,16 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "hex";
-  version = "3.8.1";
+  version = "3.9.1";
 
   src = fetchFromGitHub {
     owner = "anomalyco";
     repo = "hex";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Je5OBRafjyVQspQtQP07CatAWJEPwJsgupR/o8SeZ/E=";
+    hash = "sha256-/ft91arVLUUlNCcN6pXO+CSjQE9Va6NkVre3MqVfjww=";
   };
 
-  cargoHash = "sha256-sMtaDNGq5kEUtsKZSlqCfR7hfd4nfEXSWCAnWHmTtb0=";
+  cargoHash = "sha256-G86V+27QEFF0TYk8Lh0DcH95N8fd8hueXxyzYeWppRI=";
 
   # rune-text includes its default fonts through a path relative to the rune
   # workspace root (`../../../rune/assets`), which a vendored crate does not
