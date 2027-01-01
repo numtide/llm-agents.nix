@@ -6,7 +6,7 @@
     "hash": "sha256-J3DhAUuD9vtacPZZbpgj/utXgO8qjVcMxR621LOtdhY="
   },
   "sqlalchemyBigquery": {
-    "version": "1.16.0",
-    "hash": "sha256-5VfghxRnOTimWDdK6fe0RpbQNG6lnH5ynRnIr2Ze118="
+    "version": "1.19.0",
+    "hash": "sha256-d4oPKQRrbvV1oUUMNoeka1FVL0zsjXyP9bN0O5NB9VM="
   }
 }
