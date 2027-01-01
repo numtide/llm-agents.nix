@@ -7,6 +7,7 @@
   bintools,
   unzip,
   formatelf,
+  jq,
   makeWrapper,
   gobject-introspection,
   wrapGAppsHook3,
@@ -136,6 +137,7 @@ in
 
   nativeBuildInputs = [
     formatelf
+    jq
     copyDesktopItems
     makeWrapper
     gobject-introspection
@@ -232,6 +234,18 @@ in
   dontStrip = true;
   dontAutoPatchelf = true;
   postFixup = ''
+    # The template points at the app's own agent-browser, which must be patched
+    # to run here. Give the template an unpatched copy for the remote hosts.
+    pushd "$out/lib/Orca/resources/orcad-template"
+    jq -r '.targets | to_entries[] | select(.value.packagedBrowser) | "\(.key) \(.value.browserName)"' \
+      orcad-template.json |
+      while read -r target name; do
+        cp "../$name" "targets/$target/$name"
+      done
+    jq 'del(.targets[].packagedBrowser)' orcad-template.json > "$TMPDIR/orcad-template.json"
+    cp "$TMPDIR/orcad-template.json" orcad-template.json
+    popd
+
     autoPatchelf \
       $(find "$out/lib/Orca" -mindepth 1 -maxdepth 1 ! -name resources) \
       $(find "$out/lib/Orca/resources" -mindepth 1 -maxdepth 1 ! -name orcad-template)
@@ -266,6 +280,12 @@ in
     versionCheckHomeHook
   ];
   postInstallCheck = ''
+    # Orca refuses to update a remote host when this checksum is wrong.
+    pushd "$out/lib/Orca/resources/orcad-template"
+    jq -r '.targets | to_entries[] | select(.value.browserName) | "\(.value.browserSha256)  targets/\(.key)/\(.value.browserName)"' \
+      orcad-template.json | sha256sum --check
+    popd
+
     makeWrapper "${lib.getExe computerUsePython}" "$TMPDIR/check-computer-use-python" \
       "''${gappsWrapperArgs[@]}"
     "$TMPDIR/check-computer-use-python" -c '
