@@ -252,6 +252,7 @@ let
     inherit src;
     systems = [
       "autolith" "autolith/tui" "autolith/acp"
+      "autolith-systemone"
       "autolith-structural" "autolith-debug" "autolith-lsp" "autolith-emacs"
     ];
     lispLibs = map (name: lispReleases.${name}) lispSources.packageLibs;
