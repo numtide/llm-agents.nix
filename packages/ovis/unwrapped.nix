@@ -15,7 +15,7 @@ let
   versionData = builtins.fromJSON (builtins.readFile ./hashes.json);
   inherit (versionData) version hash cargoHash;
   src = fetchFromGitHub {
-    owner = "devswha";
+    owner = "ovis-sh";
     repo = "ovis";
     tag = "v${version}";
     inherit hash;
@@ -119,7 +119,7 @@ stdenv.mkDerivation {
   passthru.ptySidecar = ptySidecar;
   passthru.updater = mkUpdater {
     kind = "bun-github";
-    purl = "pkg:github/devswha/ovis";
+    purl = "pkg:github/ovis-sh/ovis";
     # Builds only the sidecar's vendor FOD to recover the hash.
     flakeAttr = ".#ovis.ptySidecar.cargoDeps";
     depHashKey = "cargoHash";
@@ -127,8 +127,8 @@ stdenv.mkDerivation {
 
   meta = with lib; {
     description = "Browser and phone client for herdr terminal workspaces";
-    homepage = "https://github.com/devswha/ovis";
-    changelog = "https://github.com/devswha/ovis/releases/tag/v${version}";
+    homepage = "https://github.com/ovis-sh/ovis";
+    changelog = "https://github.com/ovis-sh/ovis/releases/tag/v${version}";
     license = licenses.mit;
     sourceProvenance = with sourceTypes; [
       fromSource

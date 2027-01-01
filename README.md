@@ -1363,7 +1363,7 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 - **Source**: source
 - **License**: MIT
-- **Homepage**: https://github.com/devswha/ovis
+- **Homepage**: https://github.com/ovis-sh/ovis
 - **Usage**: `nix run github:numtide/llm-agents.nix#ovis -- --help`
 - **Nix**: [packages/ovis/package.nix](packages/ovis/package.nix)
 
