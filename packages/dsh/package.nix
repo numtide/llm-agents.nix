@@ -1,14 +1,18 @@
 {
   lib,
   bashInteractive,
+  bubblewrap,
   buildNpmPackage,
   fetchurl,
   flake,
+  gitMinimal,
   jq,
   makeWrapper,
   mkUpdater,
   nodejs,
+  pnpm,
   runCommand,
+  stdenv,
   versionCheckHook,
   versionCheckHomeHook,
 }:
@@ -31,6 +35,12 @@ let
     mv $out/package.json.tmp $out/package.json
     cp ${./package-lock.json} $out/package-lock.json
   '';
+
+  runtimeDeps = [
+    gitMinimal
+    pnpm
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isLinux [ bubblewrap ];
 in
 buildNpmPackage {
   pname = "dsh";
@@ -64,11 +74,19 @@ buildNpmPackage {
       $out/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-experimental-inspector/lib/index.js \
       --replace-fail 'execArgv: []' 'execArgv: ["--expose-internals"]'
 
+    # internal/bootstrap/realm stays private under --expose-internals, causing
+    # dsh-hmr to fall back to node-addon-require-builtin (broken on nixpkgs' Node).
+    # internal/test/binding exposes the same internalBinding("modules").
+    substituteInPlace \
+      $out/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-hmr/lib/index.js \
+      --replace-fail '"internal/bootstrap/realm"' '"internal/test/binding"'
+
     rm $out/bin/dsh
     makeWrapper ${lib.getExe nodejs} $out/bin/dsh \
       --argv0 dsh \
       --add-flags "--expose-internals" \
-      --add-flags "$out/lib/node_modules/@deepseek-ai/dsh/lib/bin.js"
+      --add-flags "$out/lib/node_modules/@deepseek-ai/dsh/lib/bin.js" \
+      --suffix PATH : ${lib.makeBinPath runtimeDeps}
   '';
 
   doInstallCheck = true;
