@@ -3,6 +3,7 @@
   stdenv,
   fetchFromGitHub,
   fetchurl,
+  fetchzip,
   mkUpdater,
   bun,
   bun2nixLib,
@@ -36,7 +37,7 @@ let
   #   "bsdtar: Pathname can't be converted from UTF-8 to current locale."
   # We override this package to extract it with proper locale settings,
   # bypassing bun2nix's default extractPackage which lacks locale support.
-  bunPackages = import ./bun.nix { inherit fetchurl; };
+  bunPackages = import ./bun.nix { inherit fetchurl fetchzip; };
   fastifySendAttr = lib.findFirst (lib.hasPrefix "@fastify/send@") null (
     builtins.attrNames bunPackages
   );

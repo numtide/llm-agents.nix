@@ -1,0 +1,11 @@
+id: no-eval-time-fetch
+language: nix
+severity: error
+message: >-
+  Do not fetch with a builtin. It downloads during evaluation and blocks it, also for people who only evaluate another package (#14169). Use a fetcher of nixpkgs: `fetchzip` takes the same hash as `builtins.fetchTarball`. Vendor the files that evaluation must read, as packages/autolith does.
+rule:
+  any:
+    - kind: select_expression
+      regex: '^builtins\.fetchurl$'
+    - kind: identifier
+      regex: '^(fetchClosure|fetchGit|fetchMercurial|fetchTarball|fetchTree)$'
