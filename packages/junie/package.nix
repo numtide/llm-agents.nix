@@ -9,6 +9,12 @@
   formatelf,
   versionCheckHook,
   zlib,
+  alsa-lib,
+  libX11,
+  libXext,
+  libXi,
+  libXrender,
+  libXtst,
 }:
 
 let
@@ -34,10 +40,10 @@ stdenv.mkDerivation {
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [ formatelf ];
 
-  # The bundled JRE contains modules for AWT/sound/etc that we don't need for
-  # the CLI; mark their deps optional so autoPatchelfHook doesn't fail.
+  # The bundled JRE has modules we don't use; mark their deps optional so
+  # autoPatchelfHook doesn't fail. AWT is used (e.g. when opening an image), so
+  # its X11 libraries are real dependencies.
   autoPatchelfIgnoreMissingDeps = [
-    "libasound.so.2"
     "libfreetype.so.6"
     "libharfbuzz.so.0"
     "libgif.so.7"
@@ -47,16 +53,17 @@ stdenv.mkDerivation {
     "libpcsclite.so.1"
     "libwayland-client.so.0"
     "libwayland-cursor.so.0"
-    "libX11.so.6"
-    "libXext.so.6"
-    "libXi.so.6"
-    "libXrender.so.1"
-    "libXtst.so.6"
   ];
 
   buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
     (lib.getLib stdenv.cc.cc) # libstdc++, libgcc_s
     zlib
+    alsa-lib
+    libX11
+    libXext
+    libXi
+    libXrender
+    libXtst
   ];
 
   sourceRoot = ".";
