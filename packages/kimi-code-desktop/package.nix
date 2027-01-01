@@ -191,6 +191,8 @@ stdenvNoCC.mkDerivation {
         mkdir -p "$out/libexec" "$out/bin" "$out/share"
         cp -a 'opt/Kimi Code' "$out/libexec/${pname}"
         cp -a usr/share/icons usr/share/metainfo "$out/share/"
+        # This file says "deb": with it, the updater of the app can run `dpkg -i` as root.
+        rm "$out/libexec/${pname}/resources/package-type"
 
         runHook postInstall
       ''
@@ -202,7 +204,9 @@ stdenvNoCC.mkDerivation {
       '';
 
   preFixup = lib.optionalString isLinux ''
+    # An APPIMAGE inherited from another program makes the updater replace that program's file.
     makeWrapper "$out/libexec/${pname}/kimi-code" "$out/bin/${pname}" \
+      --unset APPIMAGE \
       --prefix PATH : ${lib.makeBinPath (agentTools ++ [ xdg-utils ])} \
       "''${gappsWrapperArgs[@]}"
   '';
