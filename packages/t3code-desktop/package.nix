@@ -1,11 +1,13 @@
 {
   lib,
   flake,
-  symlinkJoin,
+  buildEnv,
   t3code,
 }:
 
-symlinkJoin {
+# buildEnv links Applications as a whole. symlinkJoin would link each file in
+# the app, and macOS needs the signed bundle in one piece.
+buildEnv {
   name = "t3code-desktop";
   paths = [ t3code.desktop ];
 
