@@ -240,6 +240,10 @@ let
       wayland
     ];
 
+    # runtimeDependencies only covers executables, and claude-native-binding.node
+    # dlopen()s libpulse-simple for the Quick Write mic.
+    appendRunpaths = [ "${lib.getLib libpulseaudio}/lib" ];
+
     desktopItems = [ desktopItem ];
 
     unpackPhase = ''
