@@ -132,21 +132,16 @@ Available categories (in display order):
 
 #### Custom Maintainers
 
-For maintainers not yet in nixpkgs, define them in `lib/default.nix`:
+For maintainers not yet in nixpkgs, add them to `lib/maintainers.nix`:
 
 ```nix
-{ inputs, ... }:
-inputs.nixpkgs.lib.extend (
-  _final: prev: {
-    maintainers = prev.maintainers // {
-      username = {
-        github = "github-username";
-        githubId = 123456; # Get from: curl -s https://api.github.com/users/username | jq -r '.id'
-        name = "Full Name";
-      };
-    };
-  }
-)
+{
+  username = {
+    github = "github-username";
+    githubId = 123456; # Get from: curl -s https://api.github.com/users/username | jq -r '.id'
+    name = "Full Name";
+  };
+}
 ```
 
 Then in `packages/<package>/package.nix`, declare `flake` as an argument (the

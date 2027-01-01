@@ -125,7 +125,7 @@ def main() -> int:
         print(
             f"::error file=packages/{name}/package.nix"
             f"::New package '{name}' has empty meta.maintainers. "
-            "Add yourself (see lib/default.nix for the local maintainer list)."
+            "Add yourself (see lib/maintainers.nix for the local maintainer list)."
         )
     return 1
 
