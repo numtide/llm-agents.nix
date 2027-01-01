@@ -4,6 +4,8 @@
   platformSource,
   mkUpdater,
   makeWrapper,
+  makeFontsConf,
+  dejavu_fonts,
   formatelf,
   libarchive,
   versionCheckHook,
@@ -61,6 +63,7 @@ let
     urlTemplate = "https://github.com/zenbu-labs/terminal-browser/releases/download/v{version}/terminal-browser-{platform}.tar.gz";
   };
   teamId = "7YBC6H852Y";
+  fallbackFontsConf = makeFontsConf { fontDirectories = [ dejavu_fonts ]; };
 in
 stdenv.mkDerivation {
   pname = "terminal-browser";
@@ -124,7 +127,9 @@ stdenv.mkDerivation {
   # everything under TERMINAL_BROWSER_DIST_ROOT, so the upstream tree stays
   # intact. Upstream's bin/terminal-browser launcher needs coreutils on PATH,
   # so it is replaced by a symlink to the wrapper. `open --split` execs that
-  # path in the new pane.
+  # path in the new pane. Without any fontconfig configuration, as on a
+  # headless NixOS host, Chromium crashes in Skia, so the wrapper falls back to
+  # one of its own. A host or user configuration takes precedence.
   installPhase = ''
     runHook preInstall
     mkdir -p $out/lib
@@ -134,6 +139,7 @@ stdenv.mkDerivation {
       --set TERMINAL_BROWSER_DIST_ROOT "$out/lib/terminal-browser" \
       --set ELECTRON_RUN_AS_NODE 1 \
       --set TERMINAL_BROWSER_NO_TELEMETRY 1 \
+      ${lib.optionalString stdenv.hostPlatform.isLinux ''--run 'if [ -z "''${FONTCONFIG_FILE-}" ] && [ -z "''${FONTCONFIG_PATH-}" ] && [ ! -e /etc/fonts/fonts.conf ]; then export FONTCONFIG_FILE=${fallbackFontsConf}; fi' ''} \
       ${lib.optionalString stdenv.hostPlatform.isDarwin ''--set-default NATIVE_SCROLL_HELPER "$out/lib/terminal-browser/bin/native-scroll-helper"''} \
       --add-flags "$out/lib/terminal-browser/cli/dist/main.js"
     runHook postInstall
@@ -146,6 +152,18 @@ stdenv.mkDerivation {
     if stdenv.hostPlatform.isDarwin then [ codesignCheckHook ] else [ versionCheckHook ];
   codesignTeamId = teamId;
   versionCheckProgramArg = "--version";
+
+  # The build sandbox has no /etc/fonts, like a headless NixOS host. Run the
+  # bundled Electron with the environment the wrapper sets up.
+  postInstallCheck = lib.optionalString stdenv.hostPlatform.isLinux ''
+    (
+      source <(sed '/^exec /d' $out/bin/terminal-browser)
+      unset ELECTRON_RUN_AS_NODE
+      export HOME=$(mktemp -d)
+      timeout 60 $out/lib/terminal-browser/${electronBinary} ${./font-smoke.cjs} \
+        --no-sandbox --disable-gpu --ozone-platform=headless
+    )
+  '';
 
   passthru.category = "Utilities";
   passthru.tests.codesign = mkCodesignCheck {
