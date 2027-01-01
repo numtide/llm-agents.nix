@@ -17,6 +17,25 @@ let
     }
   );
 
+  # Upstream caps SQLAlchemy below 2.1, which makes psycopg 3 the default
+  # driver for postgresql:// URLs; hindsight only ships psycopg2. Of the
+  # dependencies only alembic propagates it, so keep the pin out of the scope:
+  # there it would rebuild scikit-learn, geopandas and more for their tests.
+  sqlalchemy =
+    if lib.versionAtLeast python3Packages.sqlalchemy.version "2.1" then
+      python3Packages.sqlalchemy.overridePythonAttrs (old: rec {
+        version = "2.0.54";
+        src = old.src.override {
+          tag = "rel_${lib.replaceStrings [ "." ] [ "_" ] version}";
+          hash = "sha256-sAVr3h7c+S30p4SVTmz/cWCKqMlDG+H33vPHIMMlEns=";
+        };
+        # As nixpkgs did for 2.0.
+        disabledTestPaths = (old.disabledTestPaths or [ ]) ++ [ "test/ext/mypy" ];
+      })
+    else
+      python3Packages.sqlalchemy;
+  alembic = python3Packages.alembic.override { inherit sqlalchemy; };
+
   toktok-rs = python3Packages.buildPythonPackage rec {
     pname = "toktok-rs";
     version = "0.5.0";
