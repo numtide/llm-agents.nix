@@ -46,17 +46,12 @@ stdenv.mkDerivation {
   # stripping corrupts it.
   dontStrip = true;
 
+  # --watch needs a bun >= 1.3.14 runtime (modem-dev/hunk src/core/watch/runtime.ts).
   buildPhase = ''
     runHook preBuild
 
-    # --watch needs a bun >= 1.3.14 runtime (modem-dev/hunk src/core/watch/runtime.ts).
-    mkdir -p .bun-tmp .bun-install
-    cp ${bun-bin}/share/bun-bin/* "$BUN_INSTALL_CACHE_DIR"/
-    BUN_TMPDIR=$PWD/.bun-tmp \
-    BUN_INSTALL=$PWD/.bun-install \
-    ${lib.getExe bun} build --compile --no-compile-autoload-bunfig --target=${bun-bin.target} \
-      ./packages/hunk/src/main.tsx ./packages/hunk/src/highlightWorkerEntry.ts \
-      --outfile hunk-bin
+    bun run ./scripts/build/build-bin.ts \
+      --runtime-executable ${bun-bin}/share/bun-bin/${bun-bin.target}
 
     runHook postBuild
   '';
@@ -64,7 +59,7 @@ stdenv.mkDerivation {
   # hunk finds skills/ by walking up from process.execPath, hence the wrapper.
   installPhase = ''
     runHook preInstall
-    install -Dm755 ./hunk-bin $out/share/hunk/bin/hunk
+    install -Dm755 ./dist/hunk $out/share/hunk/bin/hunk
     cp -r ./packages/hunk/skills $out/share/hunk/
     makeWrapper $out/share/hunk/bin/hunk $out/bin/hunk
     runHook postInstall
