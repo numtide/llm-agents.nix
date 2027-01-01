@@ -1,0 +1,179 @@
+{
+  lib,
+  flake,
+  stdenv,
+  mkUpdater,
+  rustPlatform,
+  fetchFromGitHub,
+  fetchNpmDeps,
+  cargo-tauri,
+  nodejs,
+  npmHooks,
+  pkg-config,
+  wrapGAppsHook3,
+  makeBinaryWrapper,
+  rcodesign,
+  aws-lc,
+  dbus,
+  glib-networking,
+  gst_all_1,
+  libayatana-appindicator,
+  webkitgtk_4_1,
+  xdg-utils,
+  cacert,
+  procps,
+  ps,
+  nix-update,
+}:
+
+rustPlatform.buildRustPackage (finalAttrs: {
+  pname = "proton-lumo";
+  version = "0.5.12";
+
+  src = fetchFromGitHub {
+    owner = "ProtonLumo";
+    repo = "lumo-desktop";
+    # Upstream does not push tags; this is the merge commit of the release branch.
+    rev = "54d374ad3db80d844e22fe67ba352b788728ac31";
+    hash = "sha256-Rmim7njaHAMaFxuJSML4SIxwTS93oMPPclRW3miroKI=";
+  };
+
+  cargoRoot = "src-tauri";
+  buildAndTestSubdir = finalAttrs.cargoRoot;
+  cargoHash = "sha256-rfUrHowaG+UOJ8zV+myhktr/jPvdZrylY+TJLcBmTbI=";
+
+  npmDeps = fetchNpmDeps {
+    name = "${finalAttrs.pname}-${finalAttrs.version}-npm-deps";
+    inherit (finalAttrs) src;
+    hash = "sha256-mkloJHWIQiuGTieQguaa+nmA5C/Dx7pT/10iIkYK1Hw=";
+  };
+
+  strictDeps = true;
+  __structuredAttrs = true;
+
+  # Updates are delivered through Nix, not the in-app updater
+  buildNoDefaultFeatures = true;
+
+  postPatch =
+    lib.optionalString stdenv.hostPlatform.isLinux ''
+      substituteInPlace $cargoDepsCopy/*/libappindicator-sys-*/src/lib.rs \
+        --replace-fail "libayatana-appindicator3.so.1" "${libayatana-appindicator}/lib/libayatana-appindicator3.so.1"
+
+      # The autostart entry would otherwise point at the unwrapped binary in this store path
+      substituteInPlace $cargoDepsCopy/*/tauri-plugin-autostart-*/src/lib.rs \
+        --replace-fail "builder.set_app_path(&current_exe.display().to_string());" \
+                       'builder.set_app_path("${finalAttrs.meta.mainProgram}");'
+    ''
+    + lib.optionalString stdenv.hostPlatform.isDarwin ''
+      # The tauri hook shares one cargo target directory with the helper build.
+      # codesign is not available in the sandbox, and strip would replace the
+      # signature anyway, so postFixup signs the bundle.
+      substituteInPlace scripts/build-tools-helper.mjs \
+        --replace-fail "join(crateDir, 'target', target, 'release', 'lumo-tools')" \
+                       "join(process.env.CARGO_TARGET_DIR, target, 'release', 'lumo-tools')" \
+        --replace-fail "run('codesign', ['--force', '--sign', '-', ...launchConstraint, appDir])" ""
+    '';
+
+  nativeBuildInputs = [
+    cargo-tauri.hook
+    nodejs
+    npmHooks.npmConfigHook
+    pkg-config
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isLinux [ wrapGAppsHook3 ]
+  ++ lib.optionals stdenv.hostPlatform.isDarwin [
+    makeBinaryWrapper
+    rcodesign
+  ];
+
+  buildInputs = [
+    aws-lc
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isLinux [
+    dbus
+    glib-networking
+    libayatana-appindicator
+    webkitgtk_4_1
+    # Microphone capture for dictation
+    gst_all_1.gst-plugins-base
+    gst_all_1.gst-plugins-good
+  ];
+
+  # Proton's Developer ID is not available here; postFixup signs the bundle ad hoc
+  tauriBuildFlags = lib.optionals stdenv.hostPlatform.isDarwin [ "--no-sign" ];
+
+  # Upstream defaults to Proton's internal development environment. This origin
+  # is also the only remote page granted IPC and microphone access.
+  env.LUMO_URL = "https://lumo.proton.me";
+
+  postInstall =
+    lib.optionalString stdenv.hostPlatform.isLinux ''
+      # The bundler files the 256px icon in the directory for 512px HiDPI icons
+      mv $out/share/icons/hicolor/256x256{@2,}
+      install -Dm644 src-tauri/icons/icon.png $out/share/icons/hicolor/512x512/apps/lumo-desktop.png
+    ''
+    + lib.optionalString stdenv.hostPlatform.isDarwin ''
+      makeBinaryWrapper "$out/Applications/Lumo.app/Contents/MacOS/lumo-desktop" "$out/bin/lumo-desktop"
+    '';
+
+  # Sign-in happens in the default browser
+  preFixup = lib.optionalString stdenv.hostPlatform.isLinux ''
+    gappsWrapperArgs+=(--suffix PATH : ${lib.makeBinPath [ xdg-utils ]})
+  '';
+
+  # The helper keeps its own bundle identifier, which is what makes macOS
+  # attribute the tools to it instead of to Lumo
+  postFixup = lib.optionalString stdenv.hostPlatform.isDarwin ''
+    app="$out/Applications/Lumo.app"
+    rcodesign sign "$app/Contents/Helpers/Lumo Tools.app"
+    rcodesign sign "$app"
+  '';
+
+  nativeCheckInputs = [
+    # reqwest refuses to build a client without CA certificates
+    cacert
+  ]
+  # The bash connector tests call ps
+  ++ lib.optionals stdenv.hostPlatform.isLinux [ procps ]
+  ++ lib.optionals stdenv.hostPlatform.isDarwin [ ps ];
+
+  # The tools, OAuth and mail tests bind local sockets
+  __darwinAllowLocalNetworking = true;
+
+  # This test reads its temp directory through /System/Volumes/Data, which the
+  # macOS build sandbox denies.
+  checkFlags = lib.optionals stdenv.hostPlatform.isDarwin [
+    "--skip=a_granted_disk_root_cant_reach_protected_files_through_the_data_volume"
+  ];
+
+  # tests/disclaimed_tools.rs expects the helper in its own crate's target
+  # directory, but the tauri hook builds everything into one shared directory.
+  preCheck = lib.optionalString stdenv.hostPlatform.isDarwin ''
+    mkdir -p tools-helper/target
+    ln -s "$PWD/target/${stdenv.hostPlatform.rust.rustcTarget}/release" tools-helper/target/release
+  '';
+
+  # Upstream runs its test suite in the dev profile; the release profile would
+  # link every test binary with fat LTO
+  checkType = "debug";
+  checkFeatures = [ "test-utils" ];
+
+  passthru = {
+    category = "AI Assistants";
+    updater = mkUpdater {
+      kind = "script";
+      tools = [ nix-update ];
+    };
+  };
+
+  meta = {
+    description = "Desktop app for Lumo, Proton's AI assistant";
+    homepage = "https://proton.me/lumo";
+    changelog = "https://github.com/ProtonLumo/lumo-desktop/blob/${finalAttrs.src.rev}/changelog.md";
+    license = lib.licenses.gpl3Only;
+    sourceProvenance = with lib.sourceTypes; [ fromSource ];
+    maintainers = with flake.lib.maintainers; [ hackardoX ];
+    mainProgram = "lumo-desktop";
+    platforms = lib.platforms.all;
+  };
+})
