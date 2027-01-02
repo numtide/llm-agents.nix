@@ -112,8 +112,8 @@
   :version "git-32647f3334ac034a8f0ea81de596e6f5bd565d8e"))
 ("cl-llm-provider-api" .
  (:class qlot/source/git:source-git
-  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-llm-provider-api.git" :ref "0d6abe50831f046652c95fd18bff288fbc8b6580")
-  :version "git-0d6abe50831f046652c95fd18bff288fbc8b6580"))
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-llm-provider-api.git" :ref "2a284da6892e259bf319d5d06724b97e315356c3")
+  :version "git-2a284da6892e259bf319d5d06724b97e315356c3"))
 ("cl-lsp" .
  (:class qlot/source/git:source-git
   :initargs (:remote-url "https://github.com/lambda-symbolics/cl-lsp.git" :ref "c7895906a14c4f30581dfe7e2398e77164a680dd")
@@ -140,8 +140,8 @@
   :version "git-69a9c27a524b8cd8302516a5bf10d0ff409995ab"))
 ("cl-termdown" .
  (:class qlot/source/git:source-git
-  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-termdown.git" :ref "cfc8e6d513d4d1acee5455eaad71475c07278892")
-  :version "git-cfc8e6d513d4d1acee5455eaad71475c07278892"))
+  :initargs (:remote-url "https://github.com/lambda-symbolics/cl-termdown.git" :ref "00bc6addf064b67f09107f2d6d8436cacebf5eed")
+  :version "git-00bc6addf064b67f09107f2d6d8436cacebf5eed"))
 ("cl-worktree" .
  (:class qlot/source/git:source-git
   :initargs (:remote-url "https://github.com/lambda-symbolics/cl-worktree.git" :ref "f0cacf3e525fc6093228d67b773d2f43c9379948")
