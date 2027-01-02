@@ -43,7 +43,7 @@ git remote set-url origin "https://github.com/$repo.git"
 case $type in
 package)
   branch=update/$name
-  current_version=$(nix eval --raw ".#packages.x86_64-linux.$name.version")
+  current_version=$(nix eval --raw ".#legacyPackages.x86_64-linux.$name.version")
   ;;
 flake-input)
   branch=update-$name

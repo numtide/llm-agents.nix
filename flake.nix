@@ -190,6 +190,10 @@
 
       inherit packages devShells;
 
+      # Unlike `packages`, includes packages that do not build on the given
+      # platform: CI runs the updaters of darwin-only packages on Linux.
+      legacyPackages = allPackages;
+
       overlays.shared-nixpkgs = import ./overlays/shared-nixpkgs.nix {
         inherit mkPackagesFor;
       };
@@ -200,7 +204,10 @@
       herculesCI = import ./lib/hercules-ci.nix {
         pkgs = pkgsFor.x86_64-linux;
         site = packages.x86_64-linux.site;
-        packages = packages.x86_64-linux;
+        # Packages that build on any of our platforms, evaluated for the CI host.
+        packages = lib.filterAttrs (
+          name: _pkg: lib.any (system: packages.${system} ? ${name}) systems
+        ) allPackages.x86_64-linux;
         devShell = devShells.x86_64-linux.default;
       };
 
