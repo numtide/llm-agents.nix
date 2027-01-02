@@ -61,6 +61,14 @@ buildNpmPackage (finalAttrs: {
   # npm rebuild. We manually rebuild only node-pty in buildPhase.
   npmRebuildFlags = [ "--ignore-scripts" ];
 
+  # On Linux the app runs unpackaged, which upstream takes for a development
+  # run: it then downloads React DevTools from Google at the first start.
+  postPatch = ''
+    substituteInPlace packages/desktop/src/main.ts \
+      --replace-fail 'const { loadReactDevTools } = await import("./features/react-devtools.js");' "" \
+      --replace-fail 'await loadReactDevTools();' ""
+  '';
+
   nativeBuildInputs = [
     python3 # for node-gyp (node-pty)
     makeWrapper
