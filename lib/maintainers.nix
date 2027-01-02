@@ -389,4 +389,9 @@
     githubId = 3314323;
     name = "Felix Schröter";
   };
+  dspv = {
+    github = "dspv";
+    githubId = 26961487;
+    name = "Dima Solodukha";
+  };
 }
