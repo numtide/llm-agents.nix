@@ -11,6 +11,7 @@ let
     "aarch64-linux"
     "aarch64-darwin"
   ];
+  hostPlatforms = lib.genAttrs supportedSystems lib.systems.elaborate;
 
   metadata =
     name: pkg:
@@ -25,7 +26,7 @@ let
         category = pkg.passthru.category or "Uncategorized";
         mainProgram = pkg.meta.mainProgram;
         platforms = lib.filter (
-          s: lib.meta.availableOn (lib.systems.elaborate s) pkg && !(pkg.meta.broken or false)
+          s: lib.meta.availableOn hostPlatforms.${s} pkg && !(pkg.meta.broken or false)
         ) supportedSystems;
         hasReadme = builtins.pathExists (../. + "/${name}/README.md");
       };
