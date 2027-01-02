@@ -5,24 +5,26 @@
 }:
 
 let
-  python = python3.override {
-    self = python;
-    packageOverrides = final: prev: {
-      # fastmcp-slim 3.4.7 is marked broken against mcp >= 2, so pin the
-      # whole scope to mcp 1.x where nixpkgs ships it as `mcp_1`. Drop this
-      # once fastmcp 4.x lands (NixOS/nixpkgs#563493). Pins that predate
-      # `mcp_1` still carry mcp 1.x as `mcp`.
-      mcp = final.mcp_1 or prev.mcp;
-
-      # fastmcp test suite hangs on x86_64-linux with current nixpkgs pin
-      # (some async tests block past the 3h builder timeout). Skip checks
-      # since we only need it as a runtime dependency.
-      fastmcp = prev.fastmcp.overridePythonAttrs { doCheck = false; };
+  # fastmcp-slim 3.4.7 is marked broken against mcp >= 2, so pin mcp 1.x, which
+  # nixpkgs ships as `mcp_1`. Not with python3.override: that evaluates every
+  # Python package again. Drop this once fastmcp 4.x lands
+  # (NixOS/nixpkgs#563493). Pins that predate `mcp_1` still carry mcp 1.x as
+  # `mcp`.
+  python3Packages =
+    python3.pkgs
+    // lib.optionalAttrs (python3.pkgs ? mcp_1) rec {
+      mcp = python3.pkgs.mcp_1;
+      fastmcp = python3.pkgs.fastmcp.override {
+        fastmcp-slim = python3.pkgs.fastmcp-slim.override { inherit mcp; };
+      };
     };
-  };
 
+  # fastmcp test suite hangs on x86_64-linux with current nixpkgs pin
+  # (some async tests block past the 3h builder timeout). Skip checks
+  # since we only need it as a runtime dependency.
+  fastmcp = python3Packages.fastmcp.overridePythonAttrs { doCheck = false; };
 in
-python.pkgs.buildPythonApplication rec {
+python3Packages.buildPythonApplication rec {
   pname = "code-review-graph";
   version = "2.4.0.1";
   pyproject = true;
@@ -34,7 +36,7 @@ python.pkgs.buildPythonApplication rec {
     hash = "sha256-j4ZEQyydtcT9XTA1xvim3yT/2hXTcL5HQBoRCmh9tUM=";
   };
 
-  build-system = with python.pkgs; [
+  build-system = with python3Packages; [
     hatchling
   ];
 
@@ -42,7 +44,7 @@ python.pkgs.buildPythonApplication rec {
   # has advanced to 1.x and 6.x. The runtime deps check is overly strict.
   pypaBuildFlags = [ "--skip-dependency-check" ];
 
-  dependencies = with python.pkgs; [
+  dependencies = with python3Packages; [
     mcp
     fastmcp
     anyio
@@ -59,7 +61,7 @@ python.pkgs.buildPythonApplication rec {
     substituteInPlace code_review_graph/parser.py \
       --replace-fail '[sys.executable, *safe_path, "-c", _PARSER_PROBE_CODE, grammar]' \
         '["${
-          python.withPackages (ps: [ ps.tree-sitter-language-pack ])
+          python3.withPackages (ps: [ ps.tree-sitter-language-pack ])
         }/bin/python", *safe_path, "-c", _PARSER_PROBE_CODE, grammar]'
   '';
 

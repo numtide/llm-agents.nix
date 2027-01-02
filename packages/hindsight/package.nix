@@ -7,20 +7,26 @@
   rustPlatform,
 }:
 let
-  python3Packages = python3.pkgs.overrideScope (
-    final: prev: {
-      # fastmcp-slim 3.4.7 is marked broken against mcp >= 2, so pin the
-      # whole scope to mcp 1.x where nixpkgs ships it as `mcp_1`. Drop this
-      # once fastmcp 4.x lands (NixOS/nixpkgs#563493). Pins that predate
-      # `mcp_1` still carry mcp 1.x as `mcp`.
-      mcp = final.mcp_1 or prev.mcp;
-    }
-  );
+  # fastmcp-slim 3.4.7 is marked broken against mcp >= 2, so pin mcp 1.x, which
+  # nixpkgs ships as `mcp_1`, in the dependencies that propagate it. Not with
+  # overrideScope: that evaluates every Python package again. Drop this once
+  # fastmcp 4.x lands (NixOS/nixpkgs#563493). Pins that predate `mcp_1` still
+  # carry mcp 1.x as `mcp`.
+  python3Packages =
+    python3.pkgs
+    // lib.optionalAttrs (python3.pkgs ? mcp_1) rec {
+      mcp = python3.pkgs.mcp_1;
+      fastmcp = python3.pkgs.fastmcp.override {
+        fastmcp-slim = python3.pkgs.fastmcp-slim.override { inherit mcp; };
+      };
+      litellm = python3.pkgs.litellm.override { inherit mcp; };
+      claude-agent-sdk = python3.pkgs.claude-agent-sdk.override { inherit mcp; };
+    };
 
   # Upstream caps SQLAlchemy below 2.1, which makes psycopg 3 the default
   # driver for postgresql:// URLs; hindsight only ships psycopg2. Of the
-  # dependencies only alembic propagates it, so keep the pin out of the scope:
-  # there it would rebuild scikit-learn, geopandas and more for their tests.
+  # dependencies only alembic propagates it, so pin it only there: a scope
+  # would rebuild scikit-learn, geopandas and more for their tests.
   sqlalchemy =
     if lib.versionAtLeast python3Packages.sqlalchemy.version "2.1" then
       python3Packages.sqlalchemy.overridePythonAttrs (old: rec {

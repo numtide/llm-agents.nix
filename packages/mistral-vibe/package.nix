@@ -89,9 +89,11 @@ let
     };
   };
 
-  python = python3.override {
-    self = python;
-    packageOverrides = _pyfinal: pyprev: {
+  # Our packages on top of those of nixpkgs. Not python3.override, which
+  # evaluates every Python package again: packages of nixpkgs do not see ours,
+  # so override their inputs where it matters (see mcp below).
+  python = python3 // {
+    pkgs = python3.pkgs // {
       inherit textual-speedups tree-sitter-bash;
 
       # Upstream pins these with `==` and nixpkgs ships newer releases; keep
@@ -115,13 +117,20 @@ let
 
       # 1.40.0 added timing-sensitive tests that flake on loaded builders.
       opentelemetry-exporter-otlp-proto-http =
-        pyprev.opentelemetry-exporter-otlp-proto-http.overridePythonAttrs
+        python3.pkgs.opentelemetry-exporter-otlp-proto-http.overridePythonAttrs
           (old: {
             disabledTests = (old.disabledTests or [ ]) ++ [
               "test_retry_timeout"
               "test_shutdown_interrupts_retry_backoff"
             ];
           });
+
+      # Its tests use logfire, which uses the exporter above.
+      mcp = python3.pkgs.mcp.override {
+        logfire = python3.pkgs.logfire.override {
+          inherit (python.pkgs) opentelemetry-exporter-otlp-proto-http;
+        };
+      };
     };
   };
 
