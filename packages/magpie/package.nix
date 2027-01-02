@@ -18,16 +18,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "magpie";
-  version = "0.1.7780";
+  version = "0.1.8243";
 
   src = fetchFromGitHub {
     owner = "yetone";
     repo = "magpie";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-K3Ogq6IPb8S2hJTBjGM3Bo+n6VOZQCDXKdTerh+hSv0=";
+    hash = "sha256-9jIoyZJ2RiFvw5j3GZ//zgTjZ/n1AA/xVyLTKsBEwoc=";
   };
 
-  vendorHash = "sha256-FZ7S67zkOzScKkJloE8Rq66wtgmzhsdH89l8wPf8bY4=";
+  vendorHash = "sha256-DFFpEFMM9EaScbjF5gpa5zxn/Bco/IXdcxU1apMoN1s=";
 
   # An exec wrapper breaks the tracking of the app by Launch Services, so on
   # macOS the binary itself sets the defaults of the Linux wrapper below.
