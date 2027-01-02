@@ -16,13 +16,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "xibe";
-  version = "0.9.88";
+  version = "0.9.89";
 
   src = fetchFromGitHub {
     owner = "xibe-ai";
     repo = "xibe";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-VzNWpKvifhOllB/BD/s2VZ8PhTP/DCTst6C/uTXuBQw=";
+    hash = "sha256-tAqvg0oz5WlL/vQhutxkTwpQ+Zygyz5suUMRDsv464A=";
     fetchSubmodules = true;
   };
 
