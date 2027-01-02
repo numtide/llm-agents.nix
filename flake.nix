@@ -80,6 +80,9 @@
           # only bun-cache .drv inputs differ, so it is a one-time cache rebuild.
           pkgsBun = pkgs // {
             fetchurl = import ./lib/naked-fetchurl.nix;
+            stdenv = pkgs.stdenv // {
+              mkDerivation = import ./lib/naked-mk-derivation.nix { inherit (pkgs) lib stdenv; };
+            };
           };
 
           scope = lib.makeScope pkgs.newScope (
