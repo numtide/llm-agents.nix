@@ -8,13 +8,13 @@
 
 buildGo127Module rec {
   pname = "td";
-  version = "0.71.1";
+  version = "0.72.0";
 
   src = fetchFromGitHub {
     owner = "marcus";
     repo = "td";
     tag = "v${version}";
-    hash = "sha256-umBlSWA3r87RTkIlmOXXMT88Rb22wtaQTZB8YOMnzwc=";
+    hash = "sha256-kKvtdXLZyFMj5V+rx2nO9NS/FDxoMLV0YM14IJzspXQ=";
   };
 
   vendorHash = "sha256-/IWBYL+WfLz7vDdUs//0KY8rb9mOv4S1jBXCZbYxJRo=";
