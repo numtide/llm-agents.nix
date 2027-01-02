@@ -21,6 +21,8 @@
   xprop,
   xdg-utils,
   gdk-pixbuf,
+  libx11,
+  libxi,
 }:
 
 let
@@ -92,6 +94,12 @@ stdenv.mkDerivation {
     file
     xcbuild
     darwin.autoSignDarwinBinariesHook
+  ];
+
+  # For hud-modifier-monitor, the X11 helper of the HUD shortcut.
+  buildInputs = lib.optionals isLinux [
+    libx11
+    libxi
   ];
 
   buildPhase = ''
@@ -305,6 +313,9 @@ stdenv.mkDerivation {
         ldd "$pty_node" >&2
         exit 1
       fi
+
+      # Upstream only warns when this helper does not compile.
+      test -x "$appDir/dist/native/linux-${targetArch}/hud-modifier-monitor"
 
       test -f $out/share/applications/hermes-desktop.desktop
     ''}
